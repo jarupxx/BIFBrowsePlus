@@ -107,7 +107,7 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
     <PostBuildEvent>
-      <Command>if exist "$(SolutionDir)LICENSE" copy /Y "$(SolutionDir)LICENSE" "$(OutDir)LICENSE"
+      <Command>if exist "$(SolutionDir)LICENSE" copy /Y "$(SolutionDir)LICENSE" "$(OutDir)LICENSE.txt"
 if exist "$(SolutionDir)external\minhook\LICENSE.txt" copy /Y "$(SolutionDir)external\minhook\LICENSE.txt" "$(OutDir)MinHook-LICENSE.txt"</Command>
       <Message>Copying license files to output directory</Message>
     </PostBuildEvent>
@@ -130,7 +130,7 @@ if exist "$(SolutionDir)external\minhook\LICENSE.txt" copy /Y "$(SolutionDir)ext
       <GenerateDebugInformation>false</GenerateDebugInformation>
     </Link>
     <PostBuildEvent>
-      <Command>if exist "$(SolutionDir)LICENSE" copy /Y "$(SolutionDir)LICENSE" "$(OutDir)LICENSE"
+      <Command>if exist "$(SolutionDir)LICENSE" copy /Y "$(SolutionDir)LICENSE" "$(OutDir)LICENSE.txt"
 if exist "$(SolutionDir)external\minhook\LICENSE.txt" copy /Y "$(SolutionDir)external\minhook\LICENSE.txt" "$(OutDir)MinHook-LICENSE.txt"</Command>
       <Message>Copying license files to output directory</Message>
     </PostBuildEvent>
@@ -148,7 +148,7 @@ if exist "$(SolutionDir)external\minhook\LICENSE.txt" copy /Y "$(SolutionDir)ext
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
     <PostBuildEvent>
-      <Command>if exist "$(SolutionDir)LICENSE" copy /Y "$(SolutionDir)LICENSE" "$(OutDir)LICENSE"
+      <Command>if exist "$(SolutionDir)LICENSE" copy /Y "$(SolutionDir)LICENSE" "$(OutDir)LICENSE.txt"
 if exist "$(SolutionDir)external\minhook\LICENSE.txt" copy /Y "$(SolutionDir)external\minhook\LICENSE.txt" "$(OutDir)MinHook-LICENSE.txt"</Command>
       <Message>Copying license files to output directory</Message>
     </PostBuildEvent>
@@ -171,7 +171,7 @@ if exist "$(SolutionDir)external\minhook\LICENSE.txt" copy /Y "$(SolutionDir)ext
       <GenerateDebugInformation>false</GenerateDebugInformation>
     </Link>
     <PostBuildEvent>
-      <Command>if exist "$(SolutionDir)LICENSE" copy /Y "$(SolutionDir)LICENSE" "$(OutDir)LICENSE"
+      <Command>if exist "$(SolutionDir)LICENSE" copy /Y "$(SolutionDir)LICENSE" "$(OutDir)LICENSE.txt"
 if exist "$(SolutionDir)external\minhook\LICENSE.txt" copy /Y "$(SolutionDir)external\minhook\LICENSE.txt" "$(OutDir)MinHook-LICENSE.txt"</Command>
       <Message>Copying license files to output directory</Message>
     </PostBuildEvent>
