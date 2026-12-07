@@ -1,0 +1,40 @@
+// bbpcli.rc
+// アイコンとバージョン情報。マニフェストは bbpcli.manifest を vcxproj の Manifest 項目として
+// リンカーが埋め込むため、ここには書かない(二重指定すると CVT1100 エラーになる)。
+#include <windows.h>
+#include <winver.h>
+
+// 最小の ID を持つ ICON が、エクスプローラーに表示される exe のアイコンになる
+1 ICON "bbpcli.ico"
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 1,0,0,0
+ PRODUCTVERSION 1,0,0,0
+ FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
+#ifdef _DEBUG
+ FILEFLAGS VS_FF_DEBUG
+#else
+ FILEFLAGS 0x0L
+#endif
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_APP
+ FILESUBTYPE VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"                        // 英語(米国) / Unicode
+        BEGIN
+            VALUE "CompanyName",      "\0"
+            VALUE "FileDescription",  "BIFBrowsePlus command-line launcher\0"
+            VALUE "FileVersion",      "0.1.0.0\0"
+            VALUE "InternalName",     "bbpcli\0"
+            VALUE "OriginalFilename", "bbpcli.exe\0"
+            VALUE "ProductName",      "BIFBrowsePlus\0"
+            VALUE "ProductVersion",   "0.1.0.0\0"
+            VALUE "LegalCopyright",   "Copyright (C) 2026 jarupxx. All rights reserved.\0"        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END
