@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>BIFBrowsePlus.Tray</AssemblyName>
+    <RootNamespace>BIFBrowsePlus.Tray</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>BIFBrowsePlus.ico</ApplicationIcon>
+    <Version>0.1.0</Version>
+
+    <!-- .NET 10 self-contained / 単一ファイル。管理側は x64 (ARM64 Windows ではエミュレーション実行) -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Management" Version="10.0.0" />
+  </ItemGroup>
+
+  <!-- トレイ用アイコン(exe のリソースへ埋め込む) -->
+  <ItemGroup>
+    <EmbeddedResource Include="BIFBrowsePlus.ico" LogicalName="tray-active.ico" />
+    <EmbeddedResource Include="BIFBrowsePlus-paused.ico" LogicalName="tray-paused.ico" />
+  </ItemGroup>
+
+  <!-- native\bin に置いたヘルパー/DLL を出力フォルダー(と publish 先)の直下へコピーする -->
+  <ItemGroup>
+    <None Include="native\bin\bbpcli32.exe;native\bin\bbpcli64.exe;native\bin\BIFInject32.exe;native\bin\BIFInject64.exe;native\bin\BrowseHookx86.dll;native\bin\BrowseHookx64.dll">
+      <Link>%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>
