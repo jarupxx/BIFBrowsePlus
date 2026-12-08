@@ -20,15 +20,16 @@ internal sealed class ExclusionDialog : Form
         _store = store;
 
         Text = "除外に登録";
-        AutoScaleMode = AutoScaleMode.Dpi;
-        AutoScaleDimensions = new SizeF(96F, 96F);
+        AutoScaleMode = AutoScaleMode.None;           // 座標は S() で DPI 倍する(96dpi 基準)
+        float scale = DeviceDpi / 96f;
+        int S(int v) => (int)Math.Round(v * scale);
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
         MinimizeBox = false;
         ShowInTaskbar = false;
         TopMost = true;
         StartPosition = FormStartPosition.CenterScreen;
-        ClientSize = new Size(560, 236);
+        ClientSize = new Size(S(560), S(236));
 
         var title = new TextBox { Dock = DockStyle.Fill, ReadOnly = true, Text = target.Title };
         _name.Text = target.ExeName;
@@ -45,8 +46,8 @@ internal sealed class ExclusionDialog : Form
             ForeColor = Color.Gray
         };
 
-        var ok = new Button { Text = "登録(&R)", Size = new Size(110, 32) };
-        var cancel = new Button { Text = "キャンセル(&C)", Size = new Size(110, 32), DialogResult = DialogResult.Cancel };
+        var ok = new Button { Text = "登録(&R)", Size = new Size(S(110), S(32)) };
+        var cancel = new Button { Text = "キャンセル(&C)", Size = new Size(S(110), S(32)), DialogResult = DialogResult.Cancel };
         ok.Click += (_, _) => Register();
         AcceptButton = ok;
         CancelButton = cancel;
@@ -62,16 +63,16 @@ internal sealed class ExclusionDialog : Form
         var grid = new TableLayoutPanel
         {
             Dock = DockStyle.Fill,
-            Padding = new Padding(16, 12, 16, 8),
+            Padding = new Padding(S(16), S(12), S(16), S(8)),
             ColumnCount = 2,
             RowCount = 5
         };
-        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 110));
+        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, S(110)));
         grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 34));
-        grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 34));
-        grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 34));
-        grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 52));
+        grid.RowStyles.Add(new RowStyle(SizeType.Absolute, S(34)));
+        grid.RowStyles.Add(new RowStyle(SizeType.Absolute, S(34)));
+        grid.RowStyles.Add(new RowStyle(SizeType.Absolute, S(34)));
+        grid.RowStyles.Add(new RowStyle(SizeType.Absolute, S(52)));
         grid.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
         grid.Controls.Add(new Label { Text = "タイトル(参考):", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 0);

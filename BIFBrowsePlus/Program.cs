@@ -1,4 +1,4 @@
-using System.Security.Principal;
+﻿using System.Security.Principal;
 
 namespace BIFBrowsePlus;
 
@@ -23,6 +23,7 @@ internal static class Program
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.SetHighDpiMode(HighDpiMode.SystemAware);
+            Application.SetDefaultFont(Theme.CreateUiFont());      // すべての画面の既定フォント(最初のウィンドウより前に設定)
             Application.ThreadException += (_, e) => Log.Write(LogLevel.Error, $"UI スレッドの例外: {e.Exception}");
             AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Write(LogLevel.Error, $"未処理の例外: {e.ExceptionObject}");
 

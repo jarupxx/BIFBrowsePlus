@@ -22,8 +22,8 @@ internal sealed class SettingsForm : Form
             "実行ファイル名(大文字小文字は区別しません)を1行1件で入力してください。\r\n" +
             "例: EasyAntiCheat.exe"),
         new("除外パス",
-            "ここに載せたパスのアプリには、フックを注入しません。\r\n" +
-            "* ? と環境変数が使えます。ワイルドカードなしの場合は、そのフォルダー配下すべて(またはそのファイル)です。\r\n" +
+            "ここに載せたパスのアプリには、フックを注入しません。* ? と環境変数が使えます。\r\n" +
+            "ワイルドカードなしの場合は、そのフォルダー配下すべて(またはそのファイル)です。\r\n" +
             "例: D:\\Games\\*   /   %ProgramFiles%\\Foo"),
         new("表示",
             "ウィンドウとトレイメニューの配色を選びます。\r\n" +
@@ -37,6 +37,10 @@ internal sealed class SettingsForm : Form
     ];
 
     readonly SettingsStore _store;
+    float _scale = 1f;                       // 画面の DPI / 96
+
+    int S(int v) => (int)Math.Round(v * _scale);
+    Rectangle R(int x, int y, int w, int h) => new(S(x), S(y), S(w), S(h));
     readonly List<string>[] _lists;          // [CatNames] / [CatPaths] の作業用リスト
     int _editingIndex = -1;                  // -1 = 新規追加モード
     readonly Font _boldFont;
@@ -79,14 +83,15 @@ internal sealed class SettingsForm : Form
         var cur = store.Current.Raw;
         _lists = [new List<string>(cur.ExcludeNames), new List<string>(cur.ExcludePaths)];
 
-        AutoScaleMode = AutoScaleMode.Dpi;
-        AutoScaleDimensions = new SizeF(96F, 96F);
+        // 自動スケーリングに頼らず、座標を自分で DPI 倍する(96dpi を基準とした値を S() / R() で変換する)
+        AutoScaleMode = AutoScaleMode.None;
+        _scale = DeviceDpi / 96f;
         Text = AppTitle + " 設定";
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
         MinimizeBox = false;
         StartPosition = FormStartPosition.CenterScreen;
-        ClientSize = new Size(720, 430);
+        ClientSize = new Size(S(720), S(430));
         _boldFont = new Font(Font, FontStyle.Bold);
 
         BuildLayout();
@@ -104,26 +109,26 @@ internal sealed class SettingsForm : Form
         int panelTop = SP + 60, panelH = H - panelTop - 48;
 
         // 左: カテゴリー一覧
-        _catList.Bounds = new Rectangle(SP, SP, LW - SP * 2, H - SP * 2 - 40);
+        _catList.Bounds = R(SP, SP, LW - SP * 2, H - SP * 2 - 40);
         Controls.Add(_catList);
 
         // 右上: 説明文
-        _descLabel.Bounds = new Rectangle(RX, SP, RW, 56);
+        _descLabel.Bounds = R(RX, SP, RW, 56);
         Controls.Add(_descLabel);
 
         // ---- リスト編集パネル ----
-        const int btnW = 76;
-        _listPanel.Bounds = new Rectangle(RX, panelTop, RW, panelH);
-        _itemList.Bounds = new Rectangle(0, 0, RW - btnW - SP, panelH - 32);
+        const int btnW = 88;
+        _listPanel.Bounds = R(RX, panelTop, RW, panelH);
+        _itemList.Bounds = R(0, 0, RW - btnW - SP, panelH - 32);
         int bx = RW - btnW;
-        _btnEdit.Bounds = new Rectangle(bx, 0, btnW, 24);
-        _btnDelete.Bounds = new Rectangle(bx, 28, btnW, 24);
-        _btnUp.Bounds = new Rectangle(bx, 60, btnW, 24);
-        _btnDown.Bounds = new Rectangle(bx, 88, btnW, 24);
+        _btnEdit.Bounds = R(bx, 0, btnW, 24);
+        _btnDelete.Bounds = R(bx, 28, btnW, 24);
+        _btnUp.Bounds = R(bx, 60, btnW, 24);
+        _btnDown.Bounds = R(bx, 88, btnW, 24);
         int inputY = panelH - 28;
-        var valLabel = new Label { Text = "値:", Bounds = new Rectangle(0, inputY + 4, 28, 20) };
-        _input.Bounds = new Rectangle(30, inputY, RW - btnW - SP - 34, 24);
-        _btnAddOk.Bounds = new Rectangle(bx, inputY, btnW, 24);
+        var valLabel = new Label { Text = "値:", Bounds = R(0, inputY + 4, 28, 20) };
+        _input.Bounds = R(30, inputY, RW - btnW - SP - 34, 24);
+        _btnAddOk.Bounds = R(bx, inputY, btnW, 24);
         _listPanel.Controls.AddRange([_itemList, _btnEdit, _btnDelete, _btnUp, _btnDown, valLabel, _input, _btnAddOk]);
         Controls.Add(_listPanel);
 
@@ -138,49 +143,49 @@ internal sealed class SettingsForm : Form
         _input.Leave += (_, _) => AcceptButton = _btnSave;
 
         // ---- 表示パネル ----
-        _displayPanel.Bounds = new Rectangle(RX, panelTop, RW, panelH);
-        var lblColor = new Label { Text = "配色:", Bounds = new Rectangle(0, 4, 48, 20) };
-        _cmbColorMode.Bounds = new Rectangle(52, 0, 220, 24);
+        _displayPanel.Bounds = R(RX, panelTop, RW, panelH);
+        var lblColor = new Label { Text = "配色:", Bounds = R(0, 4, 48, 20) };
+        _cmbColorMode.Bounds = R(52, 0, 220, 24);
         _cmbColorMode.Items.AddRange(ColorModeLabels);
         var displayNote = new Label
         {
             Text = "※ 反映は、BIFBrowsePlus を再起動した後です。\r\n" +
                    "※ 変更は「保存して閉じる」または「適用」を押すと保存されます。",
-            Bounds = new Rectangle(0, 40, RW, 48)
+            Bounds = R(0, 40, RW, 48)
         };
         _displayPanel.Controls.AddRange([lblColor, _cmbColorMode, displayNote]);
         Controls.Add(_displayPanel);
 
         // ---- 自動起動パネル ----
-        _startupPanel.Bounds = new Rectangle(RX, panelTop, RW, panelH);
-        _rbAutoOff.Bounds = new Rectangle(0, 0, RW, 24);
-        _rbAutoOn.Bounds = new Rectangle(0, 26, RW, 24);
+        _startupPanel.Bounds = R(RX, panelTop, RW, panelH);
+        _rbAutoOff.Bounds = R(0, 0, RW, 24);
+        _rbAutoOn.Bounds = R(0, 26, RW, 24);
         var hintOn = new Label
         {
             Text = "ログオンの10秒後に起動します。\r\n組織の設定によっては、登録できない場合があります。",
-            Bounds = new Rectangle(22, 50, RW - 22, 40)
+            Bounds = R(22, 50, RW - 22, 40)
         };
         _lblAutoStatus.Font = _boldFont;
-        _lblAutoStatus.Bounds = new Rectangle(0, 110, RW, 56);
+        _lblAutoStatus.Bounds = R(0, 110, RW, 56);
         var autoNote = new Label
         {
             Text = "※ 実行ファイルを移動すると、次回の起動時に登録内容を自動で更新します。\r\n" +
                    "※ 変更は「保存して閉じる」または「適用」を押すと反映されます。",
-            Bounds = new Rectangle(0, 180, RW, 48)
+            Bounds = R(0, 180, RW, 48)
         };
         _startupPanel.Controls.AddRange([_rbAutoOff, _rbAutoOn, hintOn, _lblAutoStatus, autoNote]);
         Controls.Add(_startupPanel);
 
         // ---- バージョン情報パネル ----
-        _aboutPanel.Bounds = new Rectangle(RX, panelTop, RW, panelH);
+        _aboutPanel.Bounds = R(RX, panelTop, RW, panelH);
         var name = new Label
         {
             Text = AppTitle,
-            Bounds = new Rectangle(0, 0, RW, 28),
+            Bounds = R(0, 0, RW, 28),
             Font = new Font(Font.FontFamily, Font.Size + 3, FontStyle.Bold)
         };
         // 設定ファイル・ログの場所は長いので、折り返しても欠けないよう高さを確保する
-        _lblAboutInfo.Bounds = new Rectangle(0, 32, RW, 176);
+        _lblAboutInfo.Bounds = R(0, 32, RW, 176);
         _lblAboutInfo.UseMnemonic = false;
         var linkSettingsDir = MakeLink("設定フォルダーを表示📂", 0, 212,
             () => OpenFolder(ConfigStore.SettingsDirectory));
@@ -194,9 +199,9 @@ internal sealed class SettingsForm : Form
 
         // ---- 下部ボタン ----
         int btnY = H - 36;
-        _btnSave.Bounds = new Rectangle(RX, btnY, 120, 28);
-        _btnApply.Bounds = new Rectangle(RX + 124, btnY, 80, 28);
-        _btnCancel.Bounds = new Rectangle(W - SP - 80, btnY, 80, 28);
+        _btnSave.Bounds = R(RX, btnY, 120, 28);
+        _btnApply.Bounds = R(RX + 124, btnY, 80, 28);
+        _btnCancel.Bounds = R(W - SP - 80, btnY, 80, 28);
         _btnSave.Click += (_, _) => { if (SaveAll()) Close(); };
         _btnApply.Click += (_, _) => SaveAll();
         _btnCancel.Click += (_, _) => Close();
@@ -205,9 +210,9 @@ internal sealed class SettingsForm : Form
         Controls.AddRange([_btnSave, _btnApply, _btnCancel]);
     }
 
-    static LinkLabel MakeLink(string text, int x, int y, Action onClick)
+    LinkLabel MakeLink(string text, int x, int y, Action onClick)
     {
-        var l = new LinkLabel { Text = text, Location = new Point(x, y), AutoSize = true };
+        var l = new LinkLabel { Text = text, Location = new Point(S(x), S(y)), AutoSize = true };
         l.LinkClicked += (_, _) => onClick();
         Theme.StyleLink(l);
         return l;
