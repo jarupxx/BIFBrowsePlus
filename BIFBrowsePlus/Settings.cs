@@ -1,29 +1,33 @@
 using System.Text.Json;
-using System.Text.Json.Serialization;
+using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
 namespace BIFBrowsePlus;
 
+/// <summary>設定値。既定値はここには持たない(ひな形 settings.json.default だけが持つ)。
+/// required により、ConfigStore を通さずに作ることはできない。</summary>
+internal enum ColorModeSetting { System, Light, Dark }
+
 internal sealed class Settings
 {
     /// <summary>埋め込み署名(有効性は問わない)があるアプリを除外する。</summary>
-    public bool ExcludeSigned { get; set; } = true;
+    public required bool ExcludeSigned { get; set; }
 
     /// <summary>除外するアプリ名(ファイル名・大文字小文字無視)。</summary>
-    public List<string> ExcludeNames { get; set; } =
-    [
-        "EasyAntiCheat.exe", "EasyAntiCheat_EOS.exe", "BEService.exe", "BEDaemon.exe"
-    ];
+    public required List<string> ExcludeNames { get; set; }
 
     /// <summary>除外するパス。ワイルドカード(* ?)と環境変数が使える。
     /// ワイルドカードなしの場合は「そのフォルダー配下すべて(またはそのファイル)」。</summary>
-    public List<string> ExcludePaths { get; set; } = [];
+    public required List<string> ExcludePaths { get; set; }
 
     /// <summary>Error / Info / Debug。Debug では除外した理由も記録する。</summary>
-    public LogLevel LogLevel { get; set; } = LogLevel.Info;
+    public required LogLevel LogLevel { get; set; }
 
     /// <summary>プロセス起動の検知から注入までの待ち時間(ms)。0〜5000。</summary>
-    public int InjectDelayMs { get; set; } = 150;
+    public required int InjectDelayMs { get; set; }
+
+    /// <summary>配色。System=Windowsのアプリのモードに従う / Light / Dark。反映は再起動後。</summary>
+    public required ColorModeSetting ColorMode { get; set; }
 }
 
 internal sealed class CompiledSettings
@@ -36,10 +40,10 @@ internal sealed class CompiledSettings
     {
         Raw = s;
         Names = new HashSet<string>(
-            (s.ExcludeNames ?? []).Where(n => !string.IsNullOrWhiteSpace(n)).Select(n => n.Trim()),
+            s.ExcludeNames.Where(n => !string.IsNullOrWhiteSpace(n)).Select(n => n.Trim()),
             StringComparer.OrdinalIgnoreCase);
 
-        foreach (var raw in s.ExcludePaths ?? [])
+        foreach (var raw in s.ExcludePaths)
         {
             if (string.IsNullOrWhiteSpace(raw)) continue;
             var p = Environment.ExpandEnvironmentVariables(raw.Trim()).Replace('/', '\\');
@@ -58,20 +62,11 @@ internal sealed class CompiledSettings
     }
 }
 
+internal enum ExclusionKind { Name, Path }
+
 internal sealed class SettingsStore : IDisposable
 {
-    public static readonly string FilePath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "BIFBrowsePlus", "settings.json");
-
-    static readonly JsonSerializerOptions Json = new()
-    {
-        WriteIndented = true,
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        ReadCommentHandling = JsonCommentHandling.Skip,
-        AllowTrailingCommas = true,
-        Converters = { new JsonStringEnumConverter() }
-    };
+    public static string FilePath => ConfigStore.FilePath;
 
     volatile CompiledSettings _current;
     readonly FileSystemWatcher _watcher;
@@ -81,20 +76,14 @@ internal sealed class SettingsStore : IDisposable
 
     public SettingsStore()
     {
-        var dir = Path.GetDirectoryName(FilePath)!;
+        var dir = ConfigStore.SettingsDirectory;
         Directory.CreateDirectory(dir);
 
-        if (!File.Exists(FilePath))
-        {
-            try { File.WriteAllText(FilePath, JsonSerializer.Serialize(new Settings(), Json)); }
-            catch (Exception ex) { Log.Write(LogLevel.Error, $"設定ファイルの作成に失敗: {ex.Message}"); }
-        }
-
-        _current = TryLoad() ?? new CompiledSettings(new Settings());
+        _current = TryLoad() ?? new CompiledSettings(ConfigStore.DefaultSettings());
         Log.Level = _current.Raw.LogLevel;
 
         _debounce = new System.Threading.Timer(_ => Reload(), null, Timeout.Infinite, Timeout.Infinite);
-        _watcher = new FileSystemWatcher(dir, Path.GetFileName(FilePath))
+        _watcher = new FileSystemWatcher(dir, ConfigStore.FileName)
         {
             NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.FileName | NotifyFilters.Size
         };
@@ -104,9 +93,65 @@ internal sealed class SettingsStore : IDisposable
         _watcher.EnableRaisingEvents = true;
     }
 
+    /// <summary>除外リストへ追加して settings.json に保存し、即時反映する。
+    /// すでに登録済みなら false。読み込み/書き込みに失敗した場合は例外
+    /// (JSON が壊れているときは上書きしない)。保存時にコメントは失われる。</summary>
+    public bool AddExclusion(ExclusionKind kind, string value)
+    {
+        value = value.Trim();
+        if (value.Length == 0) throw new ArgumentException("値が空です。", nameof(value));
+
+        lock (ConfigStore.WriteGate)
+        {
+            // 壊れたファイルは ParseObject が例外を投げるので、上書きしない
+            var obj = File.Exists(FilePath)
+                ? ConfigStore.ParseObject(ConfigStore.ReadAllTextShared(FilePath))
+                : ConfigStore.DefaultsObject();
+            ConfigStore.Sanitize(obj, [], []);       // 不足・不正なキーはひな形の値で補う
+
+            string key = kind == ExclusionKind.Name ? ConfigSchema.ExcludeNames : ConfigSchema.ExcludePaths;
+            var list = (JsonArray)obj[key]!;
+            if (list.Any(x => string.Equals(x!.GetValue<string>().Trim(), value, StringComparison.OrdinalIgnoreCase)))
+                return false;
+            list.Add(value);
+
+            ConfigStore.WriteText(obj.ToJsonString(ConfigStore.JsonOptions));
+        }
+        Reload();
+        return true;
+    }
+
+    /// <summary>設定画面の内容(除外アプリ名・除外パス・配色)をまとめて保存する(他のキーは保持する)。
+    /// 空白・重複(大文字小文字無視)は取り除く。保存時にコメントは失われる。</summary>
+    public void SaveUiSettings(IEnumerable<string> names, IEnumerable<string> paths, ColorModeSetting colorMode)
+    {
+        lock (ConfigStore.WriteGate)
+        {
+            var obj = File.Exists(FilePath)
+                ? ConfigStore.ParseObject(ConfigStore.ReadAllTextShared(FilePath))
+                : ConfigStore.DefaultsObject();
+            ConfigStore.Sanitize(obj, [], []);
+
+            obj[ConfigSchema.ExcludeNames] = ToJsonArray(names);
+            obj[ConfigSchema.ExcludePaths] = ToJsonArray(paths);
+            obj[ConfigSchema.ColorMode] = colorMode.ToString();
+            ConfigStore.WriteText(obj.ToJsonString(ConfigStore.JsonOptions));
+        }
+        Reload();
+    }
+
+    static JsonArray ToJsonArray(IEnumerable<string> src)
+    {
+        var a = new JsonArray();
+        foreach (var s in src.Select(x => x.Trim()).Where(x => x.Length > 0)
+                             .Distinct(StringComparer.OrdinalIgnoreCase))
+            a.Add(s);
+        return a;
+    }
+
     void Schedule() => _debounce.Change(400, Timeout.Infinite);
 
-    void Reload()
+    internal void Reload()
     {
         var c = TryLoad();
         if (c is null) return;                       // 失敗時は直前の設定を維持
@@ -115,14 +160,22 @@ internal sealed class SettingsStore : IDisposable
         Log.Write(LogLevel.Info, "設定を再読み込みしました");
     }
 
+    /// <summary>読み込み結果は必ず検証済み。不足・不正なキーはひな形の値で補う(ファイルは書き換えない)。</summary>
     static CompiledSettings? TryLoad()
     {
         try
         {
-            using var fs = new FileStream(FilePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-            var s = JsonSerializer.Deserialize<Settings>(fs, Json) ?? new Settings();
-            s.InjectDelayMs = Math.Clamp(s.InjectDelayMs, 0, 5000);
-            return new CompiledSettings(s);
+            var obj = ConfigStore.ParseObject(ConfigStore.ReadAllTextShared(FilePath));
+
+            var added = new List<(string Key, string Reason)>();
+            var replaced = new List<(string Key, string Reason)>();
+            ConfigStore.Sanitize(obj, added, replaced);
+            foreach (var (k, why) in added)
+                Log.Write(LogLevel.Info, $"設定 {k} がありません。ひな形の値を使います");
+            foreach (var (k, why) in replaced)
+                Log.Write(LogLevel.Error, $"設定 {k} が不正です ({why})。ひな形の値を使います");
+
+            return new CompiledSettings(obj.Deserialize<Settings>(ConfigStore.JsonOptions)!);
         }
         catch (Exception ex)
         {

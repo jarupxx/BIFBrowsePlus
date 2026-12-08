@@ -13,6 +13,9 @@
     <Description>Folder-selection dialogs get an edit box (BIF_EDITBOX). </Description>
     <Copyright>Copyright © jarupxx 2026</Copyright>
     <Version>0.1.0</Version>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/jarupxx/BIFBrowsePlus</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/jarupxx/BIFBrowsePlus</PackageProjectUrl>
 
     <!-- .NET 10 self-contained / 単一ファイル。管理側は x64 (ARM64 Windows ではエミュレーション実行) -->
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
@@ -38,6 +41,14 @@
   <ItemGroup>
     <EmbeddedResource Include="BIFBrowsePlus.ico" LogicalName="tray-active.ico" />
     <EmbeddedResource Include="BIFBrowsePlus-paused.ico" LogicalName="tray-paused.ico" />
+  </ItemGroup>
+
+  <!-- 既定値のひな形。出力フォルダー(と publish 先)の exe の隣へコピーする -->
+  <ItemGroup>
+    <None Include="settings.json.default">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
   </ItemGroup>
 
   <!-- native\bin に置いたヘルパー/DLL を出力フォルダー(と publish 先)の直下へコピーする -->

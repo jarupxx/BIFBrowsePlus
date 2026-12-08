@@ -12,6 +12,8 @@ internal sealed class TrayApp : ApplicationContext
     readonly SettingsStore _settings;
     readonly InjectionService _service;
     readonly ProcessWatcher _watcher;
+    readonly ActiveWindowTracker _tracker;
+    SettingsForm? _configForm;
 
     public TrayApp()
     {
@@ -19,17 +21,23 @@ internal sealed class TrayApp : ApplicationContext
         _iconActive = LoadIcon("tray-active.ico", SystemIcons.Application);
         _iconPaused = LoadIcon("tray-paused.ico", SystemIcons.Warning);
         _settings = new SettingsStore();
+        Theme.Apply(_settings.Current.Raw.ColorMode);      // メニューなどのウィンドウを作る前に行う
         _service = new InjectionService(_settings);
 
         var status = new ToolStripMenuItem("BIFBrowsePlus") { Enabled = false };
         _toggle = new ToolStripMenuItem("一時停止", null, (_, _) => TogglePause());
+        var config = new ToolStripMenuItem("設定…", null, (_, _) => ShowConfig());
+        var register = new ToolStripMenuItem("直前のアプリを除外に登録…", null, (_, _) => RegisterExclusion());
+        var reset = new ToolStripMenuItem("設定をひな形に戻す…", null, (_, _) => ResetSettings());
         var openSettings = new ToolStripMenuItem("設定ファイルを開く", null, (_, _) => OpenSettings());
         var openLogs = new ToolStripMenuItem("ログフォルダーを開く", null, (_, _) => OpenLogs());
         var exit = new ToolStripMenuItem("終了", null, (_, _) => ExitApp());
 
         var menu = new ContextMenuStrip();
-        menu.Items.AddRange([status, new ToolStripSeparator(), _toggle, openSettings, openLogs,
+        menu.Items.AddRange([status, new ToolStripSeparator(), _toggle, config, register, openSettings, reset, openLogs,
                              new ToolStripSeparator(), exit]);
+
+        Theme.ApplyToMenu(menu);
 
         _icon = new NotifyIcon
         {
@@ -43,9 +51,15 @@ internal sealed class TrayApp : ApplicationContext
         Log.Write(LogLevel.Info, $"起動しました (pid={Environment.ProcessId})");
         StartupChecks();
 
+        _tracker = new ActiveWindowTracker();
+        _tracker.Start();
+
         _watcher = new ProcessWatcher();
         _watcher.ProcessStarted += _service.OnProcessStarted;
         _watcher.Start();
+
+        // 実行ファイルを移動していた場合に、自動起動の登録を現在の場所へ更新する(起動を遅らせないよう別スレッドで)
+        Task.Run(AutoStart.VerifyRegisteredPath);
     }
 
     void StartupChecks()
@@ -104,6 +118,59 @@ internal sealed class TrayApp : ApplicationContext
         }
     }
 
+    void ShowConfig()
+    {
+        if (_configForm is { IsDisposed: false })
+        {
+            _configForm.Activate();
+            return;
+        }
+        _configForm = new SettingsForm(_settings);
+        _configForm.FormClosed += (_, _) => _configForm = null;
+        _configForm.Show();
+        _configForm.Activate();
+    }
+
+    /// <summary>直前にアクティブだったアプリを、除外(アプリ名またはパス)へ登録する。</summary>
+    void RegisterExclusion()
+    {
+        var target = _tracker.Current;
+        if (target is null)
+        {
+            MessageBox.Show("登録できるアプリがありません。\n対象のアプリをアクティブにしてから、もう一度メニューを開いてください。",
+                            "BIFBrowsePlus", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        using var dialog = new ExclusionDialog(target, _settings);
+        if (dialog.ShowDialog() != DialogResult.OK) return;
+
+        string msg = dialog.Added
+            ? $"除外に登録しました: {dialog.Registered}"
+            : $"すでに登録されています: {dialog.Registered}";
+        _icon.ShowBalloonTip(5000, "BIFBrowsePlus", msg, ToolTipIcon.Info);
+    }
+
+    /// <summary>設定を settings.json.default の値に戻す(直前の内容は settings.json.bak に残す)。</summary>
+    void ResetSettings()
+    {
+        var answer = MessageBox.Show(
+            "設定をひな形の内容に戻します。除外リストも初期状態になります。\n" +
+            "現在の内容は settings.json.bak に残ります。\n\nよろしいですか?",
+            "BIFBrowsePlus", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
+        if (answer != DialogResult.Yes) return;
+
+        if (ConfigStore.TryResetToTemplate(out string error))
+        {
+            _settings.Reload();
+            _icon.ShowBalloonTip(5000, "BIFBrowsePlus", "設定をひな形の内容に戻しました", ToolTipIcon.Info);
+        }
+        else
+        {
+            _icon.ShowBalloonTip(8000, "BIFBrowsePlus", "設定を戻せませんでした: " + error, ToolTipIcon.Error);
+        }
+    }
+
     static void OpenSettings()
     {
         try { Process.Start("notepad.exe", $"\"{SettingsStore.FilePath}\""); }
@@ -124,7 +191,9 @@ internal sealed class TrayApp : ApplicationContext
     {
         // 注入済みのプロセスのフックは残る(アンロードしない)
         Log.Write(LogLevel.Info, "終了します");
+        _configForm?.Close();
         _watcher.Dispose();
+        _tracker.Dispose();
         _settings.Dispose();
         _icon.Visible = false;
         _icon.Dispose();

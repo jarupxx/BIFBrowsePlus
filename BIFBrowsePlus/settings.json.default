@@ -1,0 +1,32 @@
+// BIFBrowsePlus 設定ファイルのひな形(既定値)。アプリはこのファイルの値を既定値として使います。
+// 実際の設定は settings.json です。場所は次のとおり決まります。
+//   1. 実行ファイルと同じフォルダーに settings.json があれば、そこ(ポータブル)
+//   2. 無くて %AppData%\BIFBrowsePlus\settings.json があれば、そこ(ユーザー別)
+//   3. どちらも無い初回起動では、実行ファイルのフォルダーに BIFBrowsePlus.portable があればポータブル、
+//      無ければユーザー別に、このひな形を複製して作ります。
+// このファイルが無い、読めない、キーが足りない、値が不正な場合、アプリは起動しません。
+{
+  // 埋め込み署名(有効性は問わない)があるアプリを除外する。
+  "excludeSigned": true,
+
+  // 除外するアプリ名(ファイル名・大文字小文字無視)。
+  "excludeNames": [
+    "EasyAntiCheat.exe",
+    "EasyAntiCheat_EOS.exe",
+    "BEService.exe",
+    "BEDaemon.exe"
+  ],
+
+  // 除外するパス。ワイルドカード(* ?)と環境変数が使える。
+  // ワイルドカードなしの場合は「そのフォルダー配下すべて(またはそのファイル)」。
+  "excludePaths": [],
+
+  // Error / Info / Debug。Debug では除外した理由も記録する。
+  "logLevel": "Info",
+
+  // プロセス起動の検知から注入までの待ち時間(ms)。0〜5000。
+  "injectDelayMs": 150,
+
+  // 配色。System=Windowsのアプリのモードに従う / Light / Dark。反映は再起動後。
+  "colorMode": "System"
+}

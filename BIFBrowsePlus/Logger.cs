@@ -7,9 +7,17 @@ internal static class Log
     static readonly object Gate = new();
     public static LogLevel Level = LogLevel.Info;
 
-    public static readonly string LogDirectory = Path.Combine(
+    static readonly string UserLogDirectory = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "BIFBrowsePlus", "logs");
+
+    /// <summary>ログの保存先。設定ファイルと同じ方式で決まる(Configure を呼ぶまではユーザー別)。</summary>
+    public static string LogDirectory { get; private set; } = UserLogDirectory;
+
+    /// <summary>ポータブルなら実行フォルダー\logs、そうでなければ %LocalAppData%\BIFBrowsePlus\logs。
+    /// 起動時に ConfigStore.Initialize の後で1回だけ呼ぶ。</summary>
+    public static void Configure(bool portable) =>
+        LogDirectory = portable ? Path.Combine(AppContext.BaseDirectory, "logs") : UserLogDirectory;
 
     public static void Init(int keepDays = 7)
     {
