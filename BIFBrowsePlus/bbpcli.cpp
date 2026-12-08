@@ -78,8 +78,10 @@ static bool Inject(HANDLE hProc, const std::wstring& dll)
         VirtualFreeEx(hProc, remote, 0, MEM_RELEASE);
         return false;
     }
-    auto pLoadLibraryW = (LPTHREAD_START_ROUTINE)GetProcAddress(
-        GetModuleHandleW(L"kernel32.dll"), "LoadLibraryW");
+    HMODULE hK32 = GetModuleHandleW(L"kernel32.dll");
+    FARPROC fn = hK32 ? GetProcAddress(hK32, "LoadLibraryW") : nullptr;
+    if (!fn) return false;
+    auto pLoadLibraryW = reinterpret_cast<LPTHREAD_START_ROUTINE>(fn);
     HANDLE th = CreateRemoteThread(hProc, nullptr, 0, pLoadLibraryW, remote, 0, nullptr);
     if (!th) {
         VirtualFreeEx(hProc, remote, 0, MEM_RELEASE);

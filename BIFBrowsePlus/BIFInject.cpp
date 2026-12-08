@@ -37,16 +37,20 @@ static int InjectInto(HANDLE hProc, const std::wstring& dll)
     USHORT m = EffectiveMachine(GetCurrentProcess());
     if (t == IMAGE_FILE_MACHINE_UNKNOWN || t != m) return RC_ARCH;
 
+    HMODULE hK32 = GetModuleHandleW(L"kernel32.dll");
+    FARPROC fn = hK32 ? GetProcAddress(hK32, "LoadLibraryW") : nullptr;
+    if (!fn) return RC_THREAD;
+    auto pLoadLibraryW = reinterpret_cast<LPTHREAD_START_ROUTINE>(fn);
+
     SIZE_T bytes = (dll.size() + 1) * sizeof(wchar_t);
     LPVOID remote = VirtualAllocEx(hProc, nullptr, bytes, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+
     if (!remote) return RC_MEM;
     if (!WriteProcessMemory(hProc, remote, dll.c_str(), bytes, nullptr)) {
         VirtualFreeEx(hProc, remote, 0, MEM_RELEASE);
         return RC_MEM;
     }
 
-    auto pLoadLibraryW = (LPTHREAD_START_ROUTINE)GetProcAddress(
-        GetModuleHandleW(L"kernel32.dll"), "LoadLibraryW");
     HANDLE th = CreateRemoteThread(hProc, nullptr, 0, pLoadLibraryW, remote, 0, nullptr);
     if (!th) {
         VirtualFreeEx(hProc, remote, 0, MEM_RELEASE);
