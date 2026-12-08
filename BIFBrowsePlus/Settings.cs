@@ -58,6 +58,8 @@ internal sealed class CompiledSettings
     }
 }
 
+internal enum ExclusionKind { Name, Path }
+
 internal sealed class SettingsStore : IDisposable
 {
     public static readonly string FilePath = Path.Combine(
@@ -70,6 +72,7 @@ internal sealed class SettingsStore : IDisposable
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         ReadCommentHandling = JsonCommentHandling.Skip,
         AllowTrailingCommas = true,
+        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,   // 日本語を \uXXXX にしない
         Converters = { new JsonStringEnumConverter() }
     };
 
@@ -102,6 +105,42 @@ internal sealed class SettingsStore : IDisposable
         _watcher.Created += (_, _) => Schedule();
         _watcher.Renamed += (_, _) => Schedule();   // 一時ファイル経由で保存するエディター対策
         _watcher.EnableRaisingEvents = true;
+    }
+
+    readonly object _writeGate = new();
+
+    /// <summary>除外リストへ追加して settings.json に保存し、即時反映する。
+    /// すでに登録済みなら false。読み込み/書き込みに失敗した場合は例外
+    /// (JSON が壊れているときは上書きしない)。保存時にコメントは失われる。</summary>
+    public bool AddExclusion(ExclusionKind kind, string value)
+    {
+        value = value.Trim();
+        if (value.Length == 0) throw new ArgumentException("値が空です。", nameof(value));
+
+        lock (_writeGate)
+        {
+            Settings s;
+            if (File.Exists(FilePath))
+            {
+                using var fs = new FileStream(FilePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                s = JsonSerializer.Deserialize<Settings>(fs, Json) ?? new Settings();
+            }
+            else s = new Settings();
+
+            var list = kind == ExclusionKind.Name
+                ? (s.ExcludeNames ??= [])
+                : (s.ExcludePaths ??= []);
+            if (list.Any(x => string.Equals(x?.Trim(), value, StringComparison.OrdinalIgnoreCase)))
+                return false;
+            list.Add(value);
+
+            // 一時ファイルに書いてから置き換える(書きかけを監視側に読ませない)
+            var tmp = FilePath + ".tmp";
+            File.WriteAllText(tmp, JsonSerializer.Serialize(s, Json));
+            File.Move(tmp, FilePath, overwrite: true);
+        }
+        Reload();
+        return true;
     }
 
     void Schedule() => _debounce.Change(400, Timeout.Infinite);

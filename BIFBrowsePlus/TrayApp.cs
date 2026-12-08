@@ -12,6 +12,7 @@ internal sealed class TrayApp : ApplicationContext
     readonly SettingsStore _settings;
     readonly InjectionService _service;
     readonly ProcessWatcher _watcher;
+    readonly ActiveWindowTracker _tracker;
 
     public TrayApp()
     {
@@ -23,12 +24,13 @@ internal sealed class TrayApp : ApplicationContext
 
         var status = new ToolStripMenuItem("BIFBrowsePlus") { Enabled = false };
         _toggle = new ToolStripMenuItem("一時停止", null, (_, _) => TogglePause());
+        var register = new ToolStripMenuItem("直前のアプリを除外に登録…", null, (_, _) => RegisterExclusion());
         var openSettings = new ToolStripMenuItem("設定ファイルを開く", null, (_, _) => OpenSettings());
         var openLogs = new ToolStripMenuItem("ログフォルダーを開く", null, (_, _) => OpenLogs());
         var exit = new ToolStripMenuItem("終了", null, (_, _) => ExitApp());
 
         var menu = new ContextMenuStrip();
-        menu.Items.AddRange([status, new ToolStripSeparator(), _toggle, openSettings, openLogs,
+        menu.Items.AddRange([status, new ToolStripSeparator(), _toggle, register, openSettings, openLogs,
                              new ToolStripSeparator(), exit]);
 
         _icon = new NotifyIcon
@@ -42,6 +44,9 @@ internal sealed class TrayApp : ApplicationContext
 
         Log.Write(LogLevel.Info, $"起動しました (pid={Environment.ProcessId})");
         StartupChecks();
+
+        _tracker = new ActiveWindowTracker();
+        _tracker.Start();
 
         _watcher = new ProcessWatcher();
         _watcher.ProcessStarted += _service.OnProcessStarted;
@@ -104,6 +109,26 @@ internal sealed class TrayApp : ApplicationContext
         }
     }
 
+    /// <summary>直前にアクティブだったアプリを、除外(アプリ名またはパス)へ登録する。</summary>
+    void RegisterExclusion()
+    {
+        var target = _tracker.Current;
+        if (target is null)
+        {
+            MessageBox.Show("登録できるアプリがありません。\n対象のアプリをアクティブにしてから、もう一度メニューを開いてください。",
+                            "BIFBrowsePlus", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        using var dialog = new ExclusionDialog(target, _settings);
+        if (dialog.ShowDialog() != DialogResult.OK) return;
+
+        string msg = dialog.Added
+            ? $"除外に登録しました: {dialog.Registered}"
+            : $"すでに登録されています: {dialog.Registered}";
+        _icon.ShowBalloonTip(5000, "BIFBrowsePlus", msg, ToolTipIcon.Info);
+    }
+
     static void OpenSettings()
     {
         try { Process.Start("notepad.exe", $"\"{SettingsStore.FilePath}\""); }
@@ -125,6 +150,7 @@ internal sealed class TrayApp : ApplicationContext
         // 注入済みのプロセスのフックは残る(アンロードしない)
         Log.Write(LogLevel.Info, "終了します");
         _watcher.Dispose();
+        _tracker.Dispose();
         _settings.Dispose();
         _icon.Visible = false;
         _icon.Dispose();
