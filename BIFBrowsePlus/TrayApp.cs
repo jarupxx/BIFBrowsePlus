@@ -1,11 +1,13 @@
 using System.Diagnostics;
 using System.Security.Principal;
 
-namespace BIFBrowsePlus.Tray;
+namespace BIFBrowsePlus;
 
 internal sealed class TrayApp : ApplicationContext
 {
     readonly NotifyIcon _icon;
+    readonly Icon _iconActive;
+    readonly Icon _iconPaused;
     readonly ToolStripMenuItem _toggle;
     readonly SettingsStore _settings;
     readonly InjectionService _service;
@@ -14,6 +16,8 @@ internal sealed class TrayApp : ApplicationContext
     public TrayApp()
     {
         Log.Init();
+        _iconActive = LoadIcon("tray-active.ico", SystemIcons.Application);
+        _iconPaused = LoadIcon("tray-paused.ico", SystemIcons.Warning);
         _settings = new SettingsStore();
         _service = new InjectionService(_settings);
 
@@ -29,7 +33,7 @@ internal sealed class TrayApp : ApplicationContext
 
         _icon = new NotifyIcon
         {
-            Icon = SystemIcons.Application,
+            Icon = _iconActive,
             ContextMenuStrip = menu,
             Visible = true
         };
@@ -75,8 +79,29 @@ internal sealed class TrayApp : ApplicationContext
     {
         bool paused = _service.Paused;
         _toggle.Text = paused ? "再開" : "一時停止";
-        _icon.Icon = paused ? SystemIcons.Warning : SystemIcons.Application;
+        _icon.Icon = paused ? _iconPaused : _iconActive;
         _icon.Text = paused ? "BIFBrowsePlus - 一時停止中" : "BIFBrowsePlus - 有効";   // 63文字以内
+    }
+
+    /// <summary>exe に埋め込んだ .ico を読み込む。トレイの表示サイズ(DPI 対応)に合う画像を選ぶ。
+    /// 失敗した場合は fallback(システム共有アイコン)を返す。</summary>
+    static Icon LoadIcon(string resourceName, Icon fallback)
+    {
+        try
+        {
+            using var stream = typeof(TrayApp).Assembly.GetManifestResourceStream(resourceName);
+            if (stream is null)
+            {
+                Log.Write(LogLevel.Error, $"アイコンリソースが見つかりません: {resourceName}");
+                return fallback;
+            }
+            return new Icon(stream, SystemInformation.SmallIconSize);
+        }
+        catch (Exception ex)
+        {
+            Log.Write(LogLevel.Error, $"アイコンの読み込みに失敗 ({resourceName}): {ex.Message}");
+            return fallback;
+        }
     }
 
     static void OpenSettings()
@@ -103,6 +128,9 @@ internal sealed class TrayApp : ApplicationContext
         _settings.Dispose();
         _icon.Visible = false;
         _icon.Dispose();
+        // フォールバック時は SystemIcons の共有インスタンスなので破棄しない
+        if (!ReferenceEquals(_iconActive, SystemIcons.Application)) _iconActive.Dispose();
+        if (!ReferenceEquals(_iconPaused, SystemIcons.Warning)) _iconPaused.Dispose();
         ExitThread();
     }
 }

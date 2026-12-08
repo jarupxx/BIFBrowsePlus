@@ -1,13 +1,13 @@
 using System.Security.Principal;
 
-namespace BIFBrowsePlus.Tray;
+namespace BIFBrowsePlus;
 
 internal static class Program
 {
     [STAThread]
     static int Main()
     {
-        using var mutex = new Mutex(true, @"Local\BIFBrowsePlus.Tray", out bool created);
+        using var mutex = new Mutex(true, @"Local\BIFBrowsePlus", out bool created);
         if (!created) return 0;                              // 多重起動の防止
 
         try

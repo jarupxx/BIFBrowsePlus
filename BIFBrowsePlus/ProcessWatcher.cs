@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Management;
 
-namespace BIFBrowsePlus.Tray;
+namespace BIFBrowsePlus;
 
 /// <summary>新規プロセスの起動を通知する。WMI(Win32_ProcessStartTrace)を使い、
 /// 購読に失敗したら 250ms 間隔のポーリングに切り替える。</summary>

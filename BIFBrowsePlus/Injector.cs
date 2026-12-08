@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace BIFBrowsePlus.Tray;
+namespace BIFBrowsePlus;
 
 internal readonly record struct InjectResult(bool Success, int Code, int Attempts)
 {

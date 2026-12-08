@@ -1,9 +1,9 @@
 #Requires -RunAsAdministrator
-# ログオン時に BIFBrowsePlus.Tray.exe を最上位の特権で自動起動するタスクを登録する(UAC 確認なし)。
-# 登録:  .\Register-AutoStart.ps1 [-ExePath C:\Tools\BIFBrowsePlus\BIFBrowsePlus.Tray.exe]
+# ログオン時に BIFBrowsePlus.exe を最上位の特権で自動起動するタスクを登録する(UAC 確認なし)。
+# 登録:  .\Register-AutoStart.ps1 [-ExePath C:\Tools\BIFBrowsePlus\BIFBrowsePlus.exe]
 # 解除:  .\Register-AutoStart.ps1 -Remove
 param(
-    [string]$ExePath = (Join-Path $PSScriptRoot 'BIFBrowsePlus.Tray.exe'),
+    [string]$ExePath = (Join-Path $PSScriptRoot 'BIFBrowsePlus.exe'),
     [switch]$Remove
 )
 $name = 'BIFBrowsePlus'

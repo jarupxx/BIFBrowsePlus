@@ -1,4 +1,4 @@
-namespace BIFBrowsePlus.Tray;
+namespace BIFBrowsePlus;
 
 internal static class PeSignature
 {

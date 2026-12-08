@@ -6,10 +6,12 @@
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AssemblyName>BIFBrowsePlus.Tray</AssemblyName>
-    <RootNamespace>BIFBrowsePlus.Tray</RootNamespace>
+    <AssemblyName>BIFBrowsePlus</AssemblyName>
+    <RootNamespace>BIFBrowsePlus</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>BIFBrowsePlus.ico</ApplicationIcon>
+    <Description>Folder-selection dialogs get an edit box (BIF_EDITBOX). </Description>
+    <Copyright>Copyright © jarupxx 2026</Copyright>
     <Version>0.1.0</Version>
 
     <!-- .NET 10 self-contained / 単一ファイル。管理側は x64 (ARM64 Windows ではエミュレーション実行) -->

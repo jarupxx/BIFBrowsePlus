@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using Microsoft.Win32.SafeHandles;
 
-namespace BIFBrowsePlus.Tray;
+namespace BIFBrowsePlus;
 
 internal sealed class KernelHandle : SafeHandleZeroOrMinusOneIsInvalid
 {

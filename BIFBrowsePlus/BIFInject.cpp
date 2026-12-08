@@ -2,7 +2,6 @@
 // 使い方: BIFInject32.exe|BIFInject64.exe <pid> <dllパス>
 // 実行中のプロセスへ DLL を注入する常駐側ヘルパー。対象と同じビット数でビルドして使う。
 //   x86 ビルド → BIFInject32.exe / x64 ビルド → BIFInject64.exe
-// Windows サブシステムでビルドすること(ウィンドウは出さない)。
 // 終了コード: 0=成功, 以下は失敗(Injector.cs と対応)
 #include <windows.h>
 #include <shellapi.h>

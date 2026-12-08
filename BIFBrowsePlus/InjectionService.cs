@@ -1,4 +1,4 @@
-namespace BIFBrowsePlus.Tray;
+namespace BIFBrowsePlus;
 
 /// <summary>起動検知 → 判定 → (待機) → 注入 の流れを担当する。
 /// Paused 中に起動したプロセスには注入しない。注入済みのフックは残る。</summary>

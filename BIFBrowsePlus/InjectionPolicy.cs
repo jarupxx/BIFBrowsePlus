@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 using System.Security.Principal;
 using System.Text;
 
-namespace BIFBrowsePlus.Tray;
+namespace BIFBrowsePlus;
 
 internal readonly record struct Decision(bool Inject, string Reason, int Bits = 0, string Path = "");
 
