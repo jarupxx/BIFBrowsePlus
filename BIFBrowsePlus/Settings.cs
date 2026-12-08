@@ -116,6 +116,33 @@ internal sealed class SettingsStore : IDisposable
         return true;
     }
 
+    /// <summary>設定画面から、除外アプリ名と除外パスをまとめて置き換えて保存する(他のキーは保持する)。
+    /// 空白・重複(大文字小文字無視)は取り除く。保存時にコメントは失われる。</summary>
+    public void SetExclusions(IEnumerable<string> names, IEnumerable<string> paths)
+    {
+        lock (ConfigStore.WriteGate)
+        {
+            var obj = File.Exists(FilePath)
+                ? ConfigStore.ParseObject(ConfigStore.ReadAllTextShared(FilePath))
+                : ConfigStore.DefaultsObject();
+            ConfigStore.Sanitize(obj, [], []);
+
+            obj[ConfigSchema.ExcludeNames] = ToJsonArray(names);
+            obj[ConfigSchema.ExcludePaths] = ToJsonArray(paths);
+            ConfigStore.WriteText(obj.ToJsonString(ConfigStore.JsonOptions));
+        }
+        Reload();
+    }
+
+    static JsonArray ToJsonArray(IEnumerable<string> src)
+    {
+        var a = new JsonArray();
+        foreach (var s in src.Select(x => x.Trim()).Where(x => x.Length > 0)
+                             .Distinct(StringComparer.OrdinalIgnoreCase))
+            a.Add(s);
+        return a;
+    }
+
     void Schedule() => _debounce.Change(400, Timeout.Infinite);
 
     internal void Reload()

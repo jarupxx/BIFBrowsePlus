@@ -13,6 +13,7 @@ internal sealed class TrayApp : ApplicationContext
     readonly InjectionService _service;
     readonly ProcessWatcher _watcher;
     readonly ActiveWindowTracker _tracker;
+    SettingsForm? _configForm;
 
     public TrayApp()
     {
@@ -24,6 +25,7 @@ internal sealed class TrayApp : ApplicationContext
 
         var status = new ToolStripMenuItem("BIFBrowsePlus") { Enabled = false };
         _toggle = new ToolStripMenuItem("一時停止", null, (_, _) => TogglePause());
+        var config = new ToolStripMenuItem("設定…", null, (_, _) => ShowConfig());
         var register = new ToolStripMenuItem("直前のアプリを除外に登録…", null, (_, _) => RegisterExclusion());
         var reset = new ToolStripMenuItem("設定をひな形に戻す…", null, (_, _) => ResetSettings());
         var openSettings = new ToolStripMenuItem("設定ファイルを開く", null, (_, _) => OpenSettings());
@@ -31,7 +33,7 @@ internal sealed class TrayApp : ApplicationContext
         var exit = new ToolStripMenuItem("終了", null, (_, _) => ExitApp());
 
         var menu = new ContextMenuStrip();
-        menu.Items.AddRange([status, new ToolStripSeparator(), _toggle, register, openSettings, reset, openLogs,
+        menu.Items.AddRange([status, new ToolStripSeparator(), _toggle, config, register, openSettings, reset, openLogs,
                              new ToolStripSeparator(), exit]);
 
         _icon = new NotifyIcon
@@ -52,6 +54,9 @@ internal sealed class TrayApp : ApplicationContext
         _watcher = new ProcessWatcher();
         _watcher.ProcessStarted += _service.OnProcessStarted;
         _watcher.Start();
+
+        // 実行ファイルを移動していた場合に、自動起動の登録を現在の場所へ更新する(起動を遅らせないよう別スレッドで)
+        Task.Run(AutoStart.VerifyRegisteredPath);
     }
 
     void StartupChecks()
@@ -108,6 +113,19 @@ internal sealed class TrayApp : ApplicationContext
             Log.Write(LogLevel.Error, $"アイコンの読み込みに失敗 ({resourceName}): {ex.Message}");
             return fallback;
         }
+    }
+
+    void ShowConfig()
+    {
+        if (_configForm is { IsDisposed: false })
+        {
+            _configForm.Activate();
+            return;
+        }
+        _configForm = new SettingsForm(_settings);
+        _configForm.FormClosed += (_, _) => _configForm = null;
+        _configForm.Show();
+        _configForm.Activate();
     }
 
     /// <summary>直前にアクティブだったアプリを、除外(アプリ名またはパス)へ登録する。</summary>
@@ -170,6 +188,7 @@ internal sealed class TrayApp : ApplicationContext
     {
         // 注入済みのプロセスのフックは残る(アンロードしない)
         Log.Write(LogLevel.Info, "終了します");
+        _configForm?.Close();
         _watcher.Dispose();
         _tracker.Dispose();
         _settings.Dispose();
