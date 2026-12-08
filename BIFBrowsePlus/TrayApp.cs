@@ -21,6 +21,7 @@ internal sealed class TrayApp : ApplicationContext
         _iconActive = LoadIcon("tray-active.ico", SystemIcons.Application);
         _iconPaused = LoadIcon("tray-paused.ico", SystemIcons.Warning);
         _settings = new SettingsStore();
+        BackupService.StartMonitor(_settings);
         Theme.Apply(_settings.Current.Raw.ColorMode);      // メニューなどのウィンドウを作る前に行う
         _service = new InjectionService(_settings);
 
@@ -37,6 +38,7 @@ internal sealed class TrayApp : ApplicationContext
         menu.Items.AddRange([status, new ToolStripSeparator(), _toggle, config, register, openSettings, reset, openLogs,
                              new ToolStripSeparator(), exit]);
 
+        menu.Font = Control.DefaultFont;                       // メニューは既定フォントを自動では引き継がない
         Theme.ApplyToMenu(menu);
 
         _icon = new NotifyIcon
@@ -151,12 +153,12 @@ internal sealed class TrayApp : ApplicationContext
         _icon.ShowBalloonTip(5000, "BIFBrowsePlus", msg, ToolTipIcon.Info);
     }
 
-    /// <summary>設定を settings.json.default の値に戻す(直前の内容は settings.json.bak に残す)。</summary>
+    /// <summary>設定を settings.json.default の値に戻す(直前の内容は backup フォルダーに残す)。</summary>
     void ResetSettings()
     {
         var answer = MessageBox.Show(
             "設定をひな形の内容に戻します。除外リストも初期状態になります。\n" +
-            "現在の内容は settings.json.bak に残ります。\n\nよろしいですか?",
+            "現在の内容は、backup フォルダーに「復元前の設定」として残ります。\n\nよろしいですか?",
             "BIFBrowsePlus", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
         if (answer != DialogResult.Yes) return;
 

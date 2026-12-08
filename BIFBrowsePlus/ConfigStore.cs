@@ -13,9 +13,12 @@ internal static class ConfigSchema
     public const string LogLevelKey = "logLevel";
     public const string InjectDelayMs = "injectDelayMs";
     public const string ColorMode = "colorMode";
+    public const string BackupStableHours = "backupStableHours";
+    public const string BackupKeep = "backupKeep";
 
     public static readonly string[] Keys =
-        [ExcludeSigned, ExcludeNames, ExcludePaths, LogLevelKey, InjectDelayMs, ColorMode];
+        [ExcludeSigned, ExcludeNames, ExcludePaths, LogLevelKey, InjectDelayMs, ColorMode,
+         BackupStableHours, BackupKeep];
 
     public static string? Check(string key, JsonNode? v)
     {
@@ -39,6 +42,14 @@ internal static class ConfigSchema
                 return v is JsonValue c && c.TryGetValue<string>(out var mode) && mode is not null
                        && Enum.GetNames<ColorModeSetting>().Contains(mode, StringComparer.OrdinalIgnoreCase)
                     ? null : "System / Light / Dark のいずれかで指定してください";
+
+            case BackupStableHours:
+                return v is JsonValue h && h.TryGetValue<double>(out double hv) && hv >= 0 && hv <= 8760
+                    ? null : "0〜8760 の数値で指定してください";
+
+            case BackupKeep:
+                return v is JsonValue k && k.TryGetValue<int>(out int kv) && kv is >= 1 and <= 50
+                    ? null : "1〜50 の整数で指定してください";
 
             case InjectDelayMs:
                 return v is JsonValue n && n.TryGetValue<int>(out int ms) && ms is >= 0 and <= 5000
@@ -278,14 +289,14 @@ internal static class ConfigStore
         return r;
     }
 
-    /// <summary>設定を Defaults(ひな形の値)に戻す。直前の内容は settings.json.bak に残す。</summary>
+    /// <summary>設定を Defaults(ひな形の値)に戻す。直前の内容は backup フォルダーに「復元前の設定」として残す。</summary>
     public static bool TryResetToTemplate(out string error)
     {
         lock (WriteGate)
         {
             try
             {
-                if (File.Exists(FilePath)) File.Copy(FilePath, FilePath + ".bak", overwrite: true);
+                BackupService.SnapshotCurrentAsPreRestore();      // 元に戻せるよう、リセット前の設定を backup フォルダーへ残す
                 WriteText(DefaultsObject().ToJsonString(JsonOptions));
                 error = "";
                 return true;
@@ -330,7 +341,7 @@ internal static class ConfigStore
         File.Move(tmp, FilePath, overwrite: true);
     }
 
-    static string? TryBackupBroken()
+    internal static string? TryBackupBroken()
     {
         try
         {

@@ -1,4 +1,4 @@
-﻿using System.Security.Principal;
+using System.Security.Principal;
 
 namespace BIFBrowsePlus;
 
@@ -38,12 +38,21 @@ internal static class Program
             Log.Write(LogLevel.Info,
                 $"設定ファイル: {ConfigStore.FilePath} ({(ConfigStore.IsPortable ? "ポータブル" : "ユーザー別")})");
 
+            // 設定ファイルが読めない場合は、バックアップから復元する(不足キーの補完より前に行う)
+            var startup = BackupService.OnStartup();
+            if (startup.Recovered)
+                MessageBox.Show("設定ファイルを読み込めなかったため、バックアップから復元しました。\n\n" +
+                                "復元元: " + startup.From +
+                                (startup.BrokenCopy is not null ? "\n元のファイル: " + startup.BrokenCopy : ""),
+                                "BIFBrowsePlus", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+
             // 設定ファイルの不足キーの補完と不正値の置き換え
             var repair = ConfigStore.RepairUserConfig();
             if (repair.ToMessage() is { } repairMessage)
                 MessageBox.Show(repairMessage, "BIFBrowsePlus", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 
             Application.Run(new TrayApp());
+            BackupService.OnExit();                          // 終了時に、最新のバックアップを更新する
             return 0;
         }
         finally
