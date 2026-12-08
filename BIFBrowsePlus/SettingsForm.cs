@@ -18,16 +18,16 @@ internal sealed class SettingsForm : Form
     static readonly Category[] Categories =
     [
         new("除外アプリ名",
-            "ここに載せたアプリには、フックを注入しません。\r\n" +
-            "実行ファイル名(大文字小文字は区別しません)を1行1件で入力してください。\r\n" +
+            "指定したアプリでは、BIFBrowsePlusの機能を適用しません。\r\n" +
+            "実行ファイル名を1行に1件ずつ入力してください。大文字・小文字は区別しません。\r\n" +
             "例: EasyAntiCheat.exe"),
         new("除外パス",
-            "ここに載せたパスのアプリには、フックを注入しません。* ? と環境変数が使えます。\r\n" +
-            "ワイルドカードなしの場合は、そのフォルダー配下すべて(またはそのファイル)です。\r\n" +
-            "例: D:\\Games\\*   /   %ProgramFiles%\\Foo"),
-        new("表示",
+            "指定した場所にあるアプリでは、BIFBrowsePlusの機能を適用しません。\r\n" +
+            "パスにはワイルドカード（*、?）や環境変数を使用できます。\r\n" +
+            "ワイルドカードなしの場合、フォルダーは配下すべて、ファイルはそのファイルだけが対象です。"),
+        new("テーマ",
             "ウィンドウとトレイメニューの配色を選びます。\r\n" +
-            "「Windowsの設定に従う」を選ぶと、Windowsのアプリのモード(ライト/ダーク)に合わせます。"),
+            "「システム」を選ぶと、Windowsのアプリのモード(ライト/ダーク)に合わせます。"),
         new("自動起動",
             "Windowsへのログオン時に、BIFBrowsePlus をタスクスケジューラで自動起動します。\r\n" +
             "このアプリは管理者権限で動作するため、管理者権限(最上位の特権)で登録します。"),
@@ -58,7 +58,7 @@ internal sealed class SettingsForm : Form
     readonly TextBox _input = new();
     readonly Button _btnAddOk = new() { Text = "リストへ追加" };
 
-    static readonly string[] ColorModeLabels = ["Windowsの設定に従う", "ライト", "ダーク"];   // ColorModeSetting の順
+    static readonly string[] ColorModeLabels = ["システム", "ライト", "ダーク"];   // ColorModeSetting の順
     readonly Panel _displayPanel = new();
     readonly ComboBox _cmbColorMode = new() { DropDownStyle = ComboBoxStyle.DropDownList };
 
