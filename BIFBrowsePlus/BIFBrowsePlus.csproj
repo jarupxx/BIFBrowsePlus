@@ -40,6 +40,14 @@
     <EmbeddedResource Include="BIFBrowsePlus-paused.ico" LogicalName="tray-paused.ico" />
   </ItemGroup>
 
+  <!-- 既定値のひな形。出力フォルダー(と publish 先)の exe の隣へコピーする -->
+  <ItemGroup>
+    <None Include="settings.json.default">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+  </ItemGroup>
+
   <!-- native\bin に置いたヘルパー/DLL を出力フォルダー(と publish 先)の直下へコピーする -->
   <ItemGroup>
     <None Include="native\bin\bbpcli32.exe;native\bin\bbpcli64.exe;native\bin\BIFInject32.exe;native\bin\BIFInject64.exe;native\bin\BrowseHookx86.dll;native\bin\BrowseHookx64.dll">

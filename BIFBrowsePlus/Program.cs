@@ -26,6 +26,22 @@ internal static class Program
             Application.ThreadException += (_, e) => Log.Write(LogLevel.Error, $"UI スレッドの例外: {e.Exception}");
             AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Write(LogLevel.Error, $"未処理の例外: {e.ExceptionObject}");
 
+            // 設定ファイルの場所を決め、ひな形を検証する(SettingsStore を作る前に行う)。
+            // ひな形に問題があれば起動しない
+            if (!ConfigStore.Initialize(out string initError))
+            {
+                MessageBox.Show(initError, "BIFBrowsePlus", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return 1;
+            }
+            Log.Configure(ConfigStore.IsPortable);
+            Log.Write(LogLevel.Info,
+                $"設定ファイル: {ConfigStore.FilePath} ({(ConfigStore.IsPortable ? "ポータブル" : "ユーザー別")})");
+
+            // 設定ファイルの不足キーの補完と不正値の置き換え
+            var repair = ConfigStore.RepairUserConfig();
+            if (repair.ToMessage() is { } repairMessage)
+                MessageBox.Show(repairMessage, "BIFBrowsePlus", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+
             Application.Run(new TrayApp());
             return 0;
         }

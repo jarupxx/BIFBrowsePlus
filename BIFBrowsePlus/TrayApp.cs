@@ -25,12 +25,13 @@ internal sealed class TrayApp : ApplicationContext
         var status = new ToolStripMenuItem("BIFBrowsePlus") { Enabled = false };
         _toggle = new ToolStripMenuItem("一時停止", null, (_, _) => TogglePause());
         var register = new ToolStripMenuItem("直前のアプリを除外に登録…", null, (_, _) => RegisterExclusion());
+        var reset = new ToolStripMenuItem("設定をひな形に戻す…", null, (_, _) => ResetSettings());
         var openSettings = new ToolStripMenuItem("設定ファイルを開く", null, (_, _) => OpenSettings());
         var openLogs = new ToolStripMenuItem("ログフォルダーを開く", null, (_, _) => OpenLogs());
         var exit = new ToolStripMenuItem("終了", null, (_, _) => ExitApp());
 
         var menu = new ContextMenuStrip();
-        menu.Items.AddRange([status, new ToolStripSeparator(), _toggle, register, openSettings, openLogs,
+        menu.Items.AddRange([status, new ToolStripSeparator(), _toggle, register, openSettings, reset, openLogs,
                              new ToolStripSeparator(), exit]);
 
         _icon = new NotifyIcon
@@ -127,6 +128,26 @@ internal sealed class TrayApp : ApplicationContext
             ? $"除外に登録しました: {dialog.Registered}"
             : $"すでに登録されています: {dialog.Registered}";
         _icon.ShowBalloonTip(5000, "BIFBrowsePlus", msg, ToolTipIcon.Info);
+    }
+
+    /// <summary>設定を settings.json.default の値に戻す(直前の内容は settings.json.bak に残す)。</summary>
+    void ResetSettings()
+    {
+        var answer = MessageBox.Show(
+            "設定をひな形の内容に戻します。除外リストも初期状態になります。\n" +
+            "現在の内容は settings.json.bak に残ります。\n\nよろしいですか?",
+            "BIFBrowsePlus", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
+        if (answer != DialogResult.Yes) return;
+
+        if (ConfigStore.TryResetToTemplate(out string error))
+        {
+            _settings.Reload();
+            _icon.ShowBalloonTip(5000, "BIFBrowsePlus", "設定をひな形の内容に戻しました", ToolTipIcon.Info);
+        }
+        else
+        {
+            _icon.ShowBalloonTip(8000, "BIFBrowsePlus", "設定を戻せませんでした: " + error, ToolTipIcon.Error);
+        }
     }
 
     static void OpenSettings()
