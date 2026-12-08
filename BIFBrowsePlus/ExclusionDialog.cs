@@ -42,7 +42,7 @@ internal sealed class ExclusionDialog : Form
             Dock = DockStyle.Fill,
             Text = "パスは * ? と環境変数が使えます。ワイルドカードなしのフォルダーは配下すべてが対象です。\n" +
                    "反映は、これから起動するプロセスからです(注入済みのフックは残ります)。",
-            ForeColor = SystemColors.GrayText
+            ForeColor = Color.Gray
         };
 
         var ok = new Button { Text = "登録(&R)", Size = new Size(110, 32) };
@@ -74,7 +74,7 @@ internal sealed class ExclusionDialog : Form
         grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 52));
         grid.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
-        grid.Controls.Add(new Label { Text = "タイトル:", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 0);
+        grid.Controls.Add(new Label { Text = "タイトル(参考):", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 0);
         grid.Controls.Add(title, 1, 0);
         grid.Controls.Add(_rbName, 0, 1);
         grid.Controls.Add(_name, 1, 1);

@@ -11,7 +11,7 @@ internal sealed class SettingsForm : Form
     const string ReleasesUrl = RepoUrl + "/releases";
     const string AppTitle = "BIFBrowsePlus";
 
-    const int CatNames = 0, CatPaths = 1, CatAutoStart = 2, CatAbout = 3;
+    const int CatNames = 0, CatPaths = 1, CatDisplay = 2, CatAutoStart = 3, CatAbout = 4;
 
     readonly record struct Category(string Label, string Desc);
 
@@ -25,6 +25,9 @@ internal sealed class SettingsForm : Form
             "ここに載せたパスのアプリには、フックを注入しません。\r\n" +
             "* ? と環境変数が使えます。ワイルドカードなしの場合は、そのフォルダー配下すべて(またはそのファイル)です。\r\n" +
             "例: D:\\Games\\*   /   %ProgramFiles%\\Foo"),
+        new("表示",
+            "ウィンドウとトレイメニューの配色を選びます。\r\n" +
+            "「Windowsの設定に従う」を選ぶと、Windowsのアプリのモード(ライト/ダーク)に合わせます。"),
         new("自動起動",
             "Windowsへのログオン時に、BIFBrowsePlus をタスクスケジューラで自動起動します。\r\n" +
             "このアプリは管理者権限で動作するため、管理者権限(最上位の特権)で登録します。"),
@@ -50,6 +53,10 @@ internal sealed class SettingsForm : Form
     readonly Button _btnDown = new() { Text = "↓ 下へ" };
     readonly TextBox _input = new();
     readonly Button _btnAddOk = new() { Text = "リストへ追加" };
+
+    static readonly string[] ColorModeLabels = ["Windowsの設定に従う", "ライト", "ダーク"];   // ColorModeSetting の順
+    readonly Panel _displayPanel = new();
+    readonly ComboBox _cmbColorMode = new() { DropDownStyle = ComboBoxStyle.DropDownList };
 
     readonly Panel _startupPanel = new();
     readonly RadioButton _rbAutoOff = new() { Text = "自動起動しない" };
@@ -83,6 +90,7 @@ internal sealed class SettingsForm : Form
         _boldFont = new Font(Font, FontStyle.Bold);
 
         BuildLayout();
+        _cmbColorMode.SelectedIndex = (int)cur.ColorMode;
 
         foreach (var c in Categories) _catList.Items.Add(c.Label);
         _catList.SelectedIndexChanged += (_, _) => RenderCategory(_catList.SelectedIndex);
@@ -128,6 +136,20 @@ internal sealed class SettingsForm : Form
         // 入力欄でEnterを押したら、「保存して閉じる」ではなく追加/更新にする
         _input.Enter += (_, _) => AcceptButton = _btnAddOk;
         _input.Leave += (_, _) => AcceptButton = _btnSave;
+
+        // ---- 表示パネル ----
+        _displayPanel.Bounds = new Rectangle(RX, panelTop, RW, panelH);
+        var lblColor = new Label { Text = "配色:", Bounds = new Rectangle(0, 4, 48, 20) };
+        _cmbColorMode.Bounds = new Rectangle(52, 0, 220, 24);
+        _cmbColorMode.Items.AddRange(ColorModeLabels);
+        var displayNote = new Label
+        {
+            Text = "※ 反映は、BIFBrowsePlus を再起動した後です。\r\n" +
+                   "※ 変更は「保存して閉じる」または「適用」を押すと保存されます。",
+            Bounds = new Rectangle(0, 40, RW, 48)
+        };
+        _displayPanel.Controls.AddRange([lblColor, _cmbColorMode, displayNote]);
+        Controls.Add(_displayPanel);
 
         // ---- 自動起動パネル ----
         _startupPanel.Bounds = new Rectangle(RX, panelTop, RW, panelH);
@@ -187,6 +209,7 @@ internal sealed class SettingsForm : Form
     {
         var l = new LinkLabel { Text = text, Location = new Point(x, y), AutoSize = true };
         l.LinkClicked += (_, _) => onClick();
+        Theme.StyleLink(l);
         return l;
     }
 
@@ -197,6 +220,7 @@ internal sealed class SettingsForm : Form
         if (index < 0) return;
         _descLabel.Text = Categories[index].Desc;
         _listPanel.Visible = index is CatNames or CatPaths;
+        _displayPanel.Visible = index == CatDisplay;
         _startupPanel.Visible = index == CatAutoStart;
         _aboutPanel.Visible = index == CatAbout;
 
@@ -379,7 +403,7 @@ internal sealed class SettingsForm : Form
     {
         try
         {
-            _store.SetExclusions(_lists[CatNames], _lists[CatPaths]);
+            _store.SaveUiSettings(_lists[CatNames], _lists[CatPaths], (ColorModeSetting)_cmbColorMode.SelectedIndex);
         }
         catch (Exception ex)
         {

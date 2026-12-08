@@ -21,6 +21,7 @@ internal sealed class TrayApp : ApplicationContext
         _iconActive = LoadIcon("tray-active.ico", SystemIcons.Application);
         _iconPaused = LoadIcon("tray-paused.ico", SystemIcons.Warning);
         _settings = new SettingsStore();
+        Theme.Apply(_settings.Current.Raw.ColorMode);      // メニューなどのウィンドウを作る前に行う
         _service = new InjectionService(_settings);
 
         var status = new ToolStripMenuItem("BIFBrowsePlus") { Enabled = false };
@@ -35,6 +36,8 @@ internal sealed class TrayApp : ApplicationContext
         var menu = new ContextMenuStrip();
         menu.Items.AddRange([status, new ToolStripSeparator(), _toggle, config, register, openSettings, reset, openLogs,
                              new ToolStripSeparator(), exit]);
+
+        Theme.ApplyToMenu(menu);
 
         _icon = new NotifyIcon
         {

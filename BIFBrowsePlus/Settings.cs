@@ -6,6 +6,8 @@ namespace BIFBrowsePlus;
 
 /// <summary>設定値。既定値はここには持たない(ひな形 settings.json.default だけが持つ)。
 /// required により、ConfigStore を通さずに作ることはできない。</summary>
+internal enum ColorModeSetting { System, Light, Dark }
+
 internal sealed class Settings
 {
     /// <summary>埋め込み署名(有効性は問わない)があるアプリを除外する。</summary>
@@ -23,6 +25,9 @@ internal sealed class Settings
 
     /// <summary>プロセス起動の検知から注入までの待ち時間(ms)。0〜5000。</summary>
     public required int InjectDelayMs { get; set; }
+
+    /// <summary>配色。System=Windowsのアプリのモードに従う / Light / Dark。反映は再起動後。</summary>
+    public required ColorModeSetting ColorMode { get; set; }
 }
 
 internal sealed class CompiledSettings
@@ -116,9 +121,9 @@ internal sealed class SettingsStore : IDisposable
         return true;
     }
 
-    /// <summary>設定画面から、除外アプリ名と除外パスをまとめて置き換えて保存する(他のキーは保持する)。
+    /// <summary>設定画面の内容(除外アプリ名・除外パス・配色)をまとめて保存する(他のキーは保持する)。
     /// 空白・重複(大文字小文字無視)は取り除く。保存時にコメントは失われる。</summary>
-    public void SetExclusions(IEnumerable<string> names, IEnumerable<string> paths)
+    public void SaveUiSettings(IEnumerable<string> names, IEnumerable<string> paths, ColorModeSetting colorMode)
     {
         lock (ConfigStore.WriteGate)
         {
@@ -129,6 +134,7 @@ internal sealed class SettingsStore : IDisposable
 
             obj[ConfigSchema.ExcludeNames] = ToJsonArray(names);
             obj[ConfigSchema.ExcludePaths] = ToJsonArray(paths);
+            obj[ConfigSchema.ColorMode] = colorMode.ToString();
             ConfigStore.WriteText(obj.ToJsonString(ConfigStore.JsonOptions));
         }
         Reload();

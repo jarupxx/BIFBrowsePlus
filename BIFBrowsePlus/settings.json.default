@@ -25,5 +25,8 @@
   "logLevel": "Info",
 
   // プロセス起動の検知から注入までの待ち時間(ms)。0〜5000。
-  "injectDelayMs": 150
+  "injectDelayMs": 150,
+
+  // 配色。System=Windowsのアプリのモードに従う / Light / Dark。反映は再起動後。
+  "colorMode": "System"
 }

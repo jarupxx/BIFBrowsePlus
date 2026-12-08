@@ -12,9 +12,10 @@ internal static class ConfigSchema
     public const string ExcludePaths = "excludePaths";
     public const string LogLevelKey = "logLevel";
     public const string InjectDelayMs = "injectDelayMs";
+    public const string ColorMode = "colorMode";
 
     public static readonly string[] Keys =
-        [ExcludeSigned, ExcludeNames, ExcludePaths, LogLevelKey, InjectDelayMs];
+        [ExcludeSigned, ExcludeNames, ExcludePaths, LogLevelKey, InjectDelayMs, ColorMode];
 
     public static string? Check(string key, JsonNode? v)
     {
@@ -33,6 +34,11 @@ internal static class ConfigSchema
                 return v is JsonValue l && l.TryGetValue<string>(out var name) && name is not null
                        && Enum.GetNames<LogLevel>().Contains(name, StringComparer.OrdinalIgnoreCase)
                     ? null : "Error / Info / Debug のいずれかで指定してください";
+
+            case ColorMode:
+                return v is JsonValue c && c.TryGetValue<string>(out var mode) && mode is not null
+                       && Enum.GetNames<ColorModeSetting>().Contains(mode, StringComparer.OrdinalIgnoreCase)
+                    ? null : "System / Light / Dark のいずれかで指定してください";
 
             case InjectDelayMs:
                 return v is JsonValue n && n.TryGetValue<int>(out int ms) && ms is >= 0 and <= 5000
