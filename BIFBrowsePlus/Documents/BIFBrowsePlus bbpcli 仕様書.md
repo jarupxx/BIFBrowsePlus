@@ -190,7 +190,7 @@ settings.json を監視し（400 ms のデバウンス）、変更を自動で�
 
 ## 12. ビルド
 
-- 常駐アプリ: .NET 10 SDK（net10.0-windows、WinForms、System.Management 10.0.0）。自己完結・単一ファイルで publish する。
+- 常駐アプリ: .NET 10 SDK（net10.0-windows10.0.22000.0、WinForms、System.Management 10.0.0）。自己完結・単一ファイルで publish する。
 - ネイティブ（C++）: BrowseHook.cpp（MinHook が必要）、BIFInject.cpp、bbpcli.cpp を x86 と x64 でビルドし、`native\bin` に置く。publish 時に exe の隣へコピーされる。
 - 配布: https://github.com/jarupxx/BIFBrowsePlus（MIT License、Copyright © jarupxx 2026）。
 
