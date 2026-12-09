@@ -5,8 +5,14 @@ namespace BIFBrowsePlus;
 internal static class Program
 {
     [STAThread]
-    static int Main()
+    static int Main(string[] args)
     {
+        // 管理用コマンド(インストーラーなどから呼ばれる。常駐は開始しない)
+        //   --exit              起動中のBIFBrowsePlusを、「常駐の終了」と同じ手順で終了させる
+        //   --remove-autostart  自動起動の登録(タスクスケジューラ)を解除する
+        // 終了コード: 0=成功 / 1=失敗 / 2=管理者権限が必要 / 3=引数が不正
+        if (args.Length > 0) return AdminCommands.Run(args);
+
         using var mutex = new Mutex(true, @"Local\BIFBrowsePlus", out bool created);
         if (!created) return 0;                              // 多重起動の防止
 

@@ -14,6 +14,10 @@ internal sealed class TrayApp : ApplicationContext
     readonly ProcessWatcher _watcher;
     readonly ActiveWindowTracker _tracker;
     SettingsForm? _configForm;
+    readonly Control _ui = new();                  // 別スレッドからの要求を UI スレッドへ戻すための足場
+    EventWaitHandle? _exitEvent;
+    RegisteredWaitHandle? _exitWait;
+    bool _exiting;
 
     public TrayApp()
     {
@@ -59,6 +63,8 @@ internal sealed class TrayApp : ApplicationContext
         _watcher = new ProcessWatcher();
         _watcher.ProcessStarted += _service.OnProcessStarted;
         _watcher.Start();
+
+        ListenForExitRequest();
 
         // 実行ファイルを移動していた場合に、自動起動の登録を現在の場所へ更新する(起動を遅らせないよう別スレッドで)
         Task.Run(AutoStart.VerifyRegisteredPath);
@@ -117,6 +123,27 @@ internal sealed class TrayApp : ApplicationContext
         {
             Log.Write(LogLevel.Error, $"アイコンの読み込みに失敗 ({resourceName}): {ex.Message}");
             return fallback;
+        }
+    }
+
+    /// <summary>`BIFBrowsePlus.exe --exit` からの終了要求を待ち受ける(「終了」メニューと同じ ExitApp を実行する)。</summary>
+    void ListenForExitRequest()
+    {
+        try
+        {
+            _ = _ui.Handle;                        // UI スレッドであるこのスレッドで、ハンドルを作っておく
+            _exitEvent = new EventWaitHandle(false, EventResetMode.ManualReset, AdminCommands.ExitEventName);
+            _exitWait = ThreadPool.RegisterWaitForSingleObject(_exitEvent,
+                (_, _) =>
+                {
+                    try { _ui.BeginInvoke((Action)ExitApp); }
+                    catch (Exception ex) when (ex is ObjectDisposedException or InvalidOperationException) { }
+                },
+                null, Timeout.Infinite, executeOnlyOnce: true);
+        }
+        catch (Exception ex)
+        {
+            Log.Write(LogLevel.Error, $"終了要求の待ち受けを開始できません: {ex.Message}");
         }
     }
 
@@ -191,6 +218,9 @@ internal sealed class TrayApp : ApplicationContext
 
     void ExitApp()
     {
+        if (_exiting) return;                      // メニューと --exit が重なっても、1 回だけ実行する
+        _exiting = true;
+
         // 注入済みのプロセスのフックは残る(アンロードしない)
         Log.Write(LogLevel.Info, "終了します");
         _configForm?.Close();
@@ -199,6 +229,9 @@ internal sealed class TrayApp : ApplicationContext
         _settings.Dispose();
         _icon.Visible = false;
         _icon.Dispose();
+        _exitWait?.Unregister(null);
+        _exitEvent?.Dispose();
+        _ui.Dispose();
         // フォールバック時は SystemIcons の共有インスタンスなので破棄しない
         if (!ReferenceEquals(_iconActive, SystemIcons.Application)) _iconActive.Dispose();
         if (!ReferenceEquals(_iconPaused, SystemIcons.Warning)) _iconPaused.Dispose();

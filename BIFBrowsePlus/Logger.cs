@@ -7,6 +7,9 @@ internal static class Log
     static readonly object Gate = new();
     public static LogLevel Level = LogLevel.Info;
 
+    /// <summary>false なら、何も書き込まない(インストーラーから呼ばれる管理用コマンド用)。</summary>
+    public static bool Enabled = true;
+
     static readonly string UserLogDirectory = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "BIFBrowsePlus", "logs");
@@ -33,7 +36,7 @@ internal static class Log
 
     public static void Write(LogLevel level, string message)
     {
-        if (level > Level) return;
+        if (!Enabled || level > Level) return;
         try
         {
             var now = DateTime.Now;
