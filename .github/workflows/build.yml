@@ -1,0 +1,39 @@
+name: Build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build native (C++)
+        uses: ./.github/actions/build-native
+
+      - name: Setup Inno Setup 7
+        id: inno
+        uses: ./.github/actions/setup-inno-setup
+
+      # dotnet publish → インストーラー作成まで通す（ビルドとスクリプトの確認）
+      - name: Build installer
+        shell: pwsh
+        run: ./installer/build.ps1 -Iscc "${{ steps.inno.outputs.iscc }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BIFBrowsePlus-setup
+          path: installer/Output/*-setup.exe
+          retention-days: 7

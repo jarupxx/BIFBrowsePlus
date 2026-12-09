@@ -8,8 +8,8 @@
 1 ICON "bbpcli.ico"
 
 VS_VERSION_INFO VERSIONINFO
- FILEVERSION 1,0,0,0
- PRODUCTVERSION 1,0,0,0
+ FILEVERSION 0,1,0,0
+ PRODUCTVERSION 0,1,0,0
  FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
 #ifdef _DEBUG
  FILEFLAGS VS_FF_DEBUG
@@ -31,7 +31,8 @@ BEGIN
             VALUE "OriginalFilename", "bbpcli.exe\0"
             VALUE "ProductName",      "BIFBrowsePlus\0"
             VALUE "ProductVersion",   "0.1.0.0\0"
-            VALUE "LegalCopyright",   "Copyright (C) 2026 jarupxx. All rights reserved.\0"        END
+            VALUE "LegalCopyright",   "Copyright (C) 2026 jarupxx. All rights reserved.\0"
+        END
     END
     BLOCK "VarFileInfo"
     BEGIN
