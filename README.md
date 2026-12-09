@@ -1,7 +1,7 @@
 # BIFBrowsePlus
 <div align="center">
   <img
-    src="https://github.com/user-attachments/assets/9556bae7-3423-4464-a67b-97fc09263f75"
+    src="https://github.com/user-attachments/assets/a92120c0-ac17-46a7-b129-ebbaf278e008"
     alt="BIFBrowsePlusの4コマ漫画 画像生成：Canva（AI）"
     width="472"
   />
