@@ -14,7 +14,7 @@ InstallModes:
 - silentWithProgress
 UpgradeBehavior: install
 MinimumOSVersion: 10.0.0.0
-ProductCode: '{3C391D6A-BAFD-4E22-8B2C-C7C7E02E0459}_is1'
+ProductCode: '{76F2C3FF-C2AE-4B58-BCF9-5C1E5CB9C117}_is1'
 Dependencies:
   PackageDependencies:
   - PackageIdentifier: Microsoft.DotNet.DesktopRuntime.10

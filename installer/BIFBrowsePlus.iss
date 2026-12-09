@@ -22,7 +22,7 @@
 
 [Setup]
 ; AppId は、バージョンが変わっても変えないこと（変えると、別のアプリとして扱われます）
-AppId={{3C391D6A-BAFD-4E22-8B2C-C7C7E02E0459}
+AppId={{76F2C3FF-C2AE-4B58-BCF9-5C1E5CB9C117}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher=jarupxx
