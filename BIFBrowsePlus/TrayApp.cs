@@ -31,15 +31,14 @@ internal sealed class TrayApp : ApplicationContext
 
         var status = new ToolStripMenuItem("BIFBrowsePlus") { Enabled = false };
         _toggle = new ToolStripMenuItem("一時停止", null, (_, _) => TogglePause());
-        var config = new ToolStripMenuItem("設定…", null, (_, _) => ShowConfig());
-        var register = new ToolStripMenuItem("直前のアプリを除外に登録…", null, (_, _) => RegisterExclusion());
+        var config = new ToolStripMenuItem("設定を表示(&C)", null, (_, _) => ShowConfig());
+        var register = new ToolStripMenuItem("除外アプリに登録", null, (_, _) => RegisterExclusion());
         var reset = new ToolStripMenuItem("設定をひな形に戻す…", null, (_, _) => ResetSettings());
         var openSettings = new ToolStripMenuItem("設定ファイルを開く", null, (_, _) => OpenSettings());
-        var openLogs = new ToolStripMenuItem("ログフォルダーを開く", null, (_, _) => OpenLogs());
-        var exit = new ToolStripMenuItem("終了", null, (_, _) => ExitApp());
+        var exit = new ToolStripMenuItem("常駐の終了(&X)", null, (_, _) => ExitApp());
 
         var menu = new ContextMenuStrip();
-        menu.Items.AddRange([status, new ToolStripSeparator(), _toggle, config, register, openSettings, reset, openLogs,
+        menu.Items.AddRange([status, new ToolStripSeparator(), _toggle, config, register, openSettings, reset,
                              new ToolStripSeparator(), exit]);
 
         menu.Font = Control.DefaultFont;                       // メニューは既定フォントを自動では引き継がない
