@@ -1,4 +1,4 @@
-﻿; BIFBrowsePlus インストーラー（Inno Setup 6.3 以上。7.x でもコンパイルできる書き方にしてある）
+; BIFBrowsePlus インストーラー（Inno Setup 6.3 以上。7.x でもコンパイルできる書き方にしてある）
 ; ビルド: installer\build.ps1（dotnet publish のあと、このスクリプトを ISCC でコンパイルします）
 ; 個別に実行する場合: ISCC /DMyAppVersion=0.1.0 /DPublishDir=publish BIFBrowsePlus.iss
 ;
@@ -17,7 +17,7 @@
   #define MyAppVersion "0.0.0"
 #endif
 #ifndef PublishDir
-  #define PublishDir "..\BIFBrowsePlus\bin\Release\net10.0-windows10.0.22000.0\win-x64\publish"
+  #define PublishDir "..\BIFBrowsePlus\bin\Release\net10.0-windows\win-x64\publish"
 #endif
 
 [Setup]
