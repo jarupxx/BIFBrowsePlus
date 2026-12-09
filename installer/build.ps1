@@ -2,13 +2,13 @@
 # Requires: .NET 10 SDK, Inno Setup 6.3 or later, including 7.x (ISCC.exe)
 # Usage:    pwsh .\installer\build.ps1            (or: powershell -File .\installer\build.ps1)
 #           .\installer\build.ps1 -Iscc "D:\Tools\Inno Setup 7\ISCC.exe"
-#           .\installer\build.ps1 -PublishDir publish -Tag v0.6.8     (CI: package an existing publish folder)
+#           .\installer\build.ps1 -PublishDir publish -Tag v0.1.0     (CI: package an existing publish folder)
 
 param(
     [string]$Iscc = "",
     # If given, "dotnet publish" is skipped and this folder is packaged as is.
     [string]$PublishDir = "",
-    # If given (for example v0.6.8 or v0.7.0-beta.1), it must match VersionPrefix in the csproj.
+    # If given (for example v0.1.0 or v0.1.0-beta.1), it must match VersionPrefix in the csproj.
     [string]$Tag = ""
 )
 
