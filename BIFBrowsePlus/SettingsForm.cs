@@ -11,26 +11,30 @@ internal sealed class SettingsForm : Form
     const string ReleasesUrl = RepoUrl + "/releases";
     const string AppTitle = "BIFBrowsePlus";
 
-    const int CatNames = 0, CatPaths = 1, CatDisplay = 2, CatAutoStart = 3, CatAbout = 4;
+    const int CatNames = 0, CatPaths = 1, CatDisplay = 2, CatAutoStart = 3, CatBackup = 4, CatAbout = 5;
 
     readonly record struct Category(string Label, string Desc);
 
     static readonly Category[] Categories =
     [
         new("除外アプリ名",
-            "指定したアプリでは、BIFBrowsePlusの機能を適用しません。\r\n" +
-            "実行ファイル名を1行に1件ずつ入力してください。大文字・小文字は区別しません。\r\n" +
+            "ここに載せたアプリには、フックを注入しません。\r\n" +
+            "実行ファイル名(大文字小文字は区別しません)を1行1件で入力してください。\r\n" +
             "例: EasyAntiCheat.exe"),
         new("除外パス",
-            "指定した場所にあるアプリでは、BIFBrowsePlusの機能を適用しません。\r\n" +
-            "パスにはワイルドカード（*、?）や環境変数を使用できます。\r\n" +
-            "ワイルドカードなしの場合、フォルダーは配下すべて、ファイルはそのファイルだけが対象です。"),
-        new("テーマ",
+            "ここに載せたパスのアプリには、フックを注入しません。\r\n" +
+            "* ? と環境変数が使えます。ワイルドカードなしの場合は、そのフォルダー配下すべて(またはそのファイル)です。\r\n" +
+            "例: D:\\Games\\*   /   %ProgramFiles%\\Foo"),
+        new("表示",
             "ウィンドウとトレイメニューの配色を選びます。\r\n" +
-            "「システム」を選ぶと、Windowsのアプリのモード(ライト/ダーク)に合わせます。"),
+            "「Windowsの設定に従う」を選ぶと、Windowsのアプリのモード(ライト/ダーク)に合わせます。"),
         new("自動起動",
             "Windowsへのログオン時に、BIFBrowsePlus をタスクスケジューラで自動起動します。\r\n" +
             "このアプリは管理者権限で動作するため、管理者権限(最上位の特権)で登録します。"),
+        new("バックアップ",
+            "設定ファイルのバックアップと復元を行います。\r\n" +
+            "保存先は設定ファイルと同じ場所の backup フォルダーです。\r\n" +
+            "バックアップの対象は保存済みの設定です。"),
         new("バージョン情報",
             "BIFBrowsePlus のバージョンと、設定・ログの保存場所です。\r\n" +
             "問い合わせの際は、この内容をお知らせください。"),
@@ -58,9 +62,25 @@ internal sealed class SettingsForm : Form
     readonly TextBox _input = new();
     readonly Button _btnAddOk = new() { Text = "リストへ追加" };
 
-    static readonly string[] ColorModeLabels = ["システム", "ライト", "ダーク"];   // ColorModeSetting の順
+    static readonly string[] ColorModeLabels = ["Windowsの設定に従う", "ライト", "ダーク"];   // ColorModeSetting の順
     readonly Panel _displayPanel = new();
     readonly ComboBox _cmbColorMode = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+
+    static readonly double[] BackupHoursChoices = [1, 6, 12, 24, 48, 72];
+    static readonly int[] BackupKeepChoices = [3, 5, 10, 20, 50];
+    static readonly string[] RestoreScopeLabels = ["すべての設定", "除外リストのみ", "それ以外の設定のみ"];   // BackupService.RestoreScope の順
+
+    readonly Panel _backupPanel = new();
+    readonly ComboBox _cmbBackupHours = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+    readonly ComboBox _cmbBackupKeep = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+    readonly ComboBox _cmbRestoreDate = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+    readonly ComboBox _cmbRestoreScope = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+    readonly List<double> _backupHoursValues = [];
+    readonly List<int> _backupKeepValues = [];
+    List<BackupService.BackupEntry> _backupChoices = [];
+    readonly Label _lblBackupLatest = new();
+    readonly Button _btnRestore = new() { Text = "復元する", Enabled = false };
+    readonly Font _italicFont;
 
     readonly Panel _startupPanel = new();
     readonly RadioButton _rbAutoOff = new() { Text = "自動起動しない" };
@@ -93,9 +113,11 @@ internal sealed class SettingsForm : Form
         StartPosition = FormStartPosition.CenterScreen;
         ClientSize = new Size(S(720), S(430));
         _boldFont = new Font(Font, FontStyle.Bold);
+        _italicFont = new Font(Font, FontStyle.Italic);
 
         BuildLayout();
         _cmbColorMode.SelectedIndex = (int)cur.ColorMode;
+        LoadBackupSettings();
 
         foreach (var c in Categories) _catList.Items.Add(c.Label);
         _catList.SelectedIndexChanged += (_, _) => RenderCategory(_catList.SelectedIndex);
@@ -176,6 +198,34 @@ internal sealed class SettingsForm : Form
         _startupPanel.Controls.AddRange([_rbAutoOff, _rbAutoOn, hintOn, _lblAutoStatus, autoNote]);
         Controls.Add(_startupPanel);
 
+        // ---- バックアップパネル ----
+        int comboW = (int)(RW * 0.42), restoreW = (int)(RW * 0.7);
+        _backupPanel.Bounds = R(RX, panelTop, RW, panelH);
+        var hdrAuto = new Label { Text = "自動バックアップ", Font = _boldFont, Bounds = R(0, 0, RW, 20) };
+        var lblHours = new Label { Text = "安定版の作成タイミング", Bounds = R(0, 32, RW - comboW - SP, 20) };
+        _cmbBackupHours.Bounds = R(RW - comboW, 28, comboW, 24);
+        var lblKeep = new Label { Text = "バックアップの最大数", Bounds = R(0, 60, RW - comboW - SP, 20) };
+        _cmbBackupKeep.Bounds = R(RW - comboW, 56, comboW, 24);
+        var linkBackupFolder = MakeLink("バックアップフォルダーを表示📂", 0, 92, OpenBackupFolder);
+        var linkBackupNow = MakeLink("今すぐバックアップ💾", 210, 92, BackupNowClicked);
+        _lblBackupLatest.Font = _italicFont;
+        _lblBackupLatest.Bounds = R(0, 116, RW, 40);
+        var separator = new Label { BorderStyle = BorderStyle.Fixed3D, Bounds = R(0, 160, RW, 2) };
+        var hdrRestore = new Label { Text = "バックアップの復元", Font = _boldFont, Bounds = R(0, 168, RW, 20) };
+        _cmbRestoreDate.Bounds = R(0, 192, restoreW, 24);
+        _cmbRestoreScope.Bounds = R(0, 220, restoreW, 24);
+        _cmbRestoreScope.Items.Add("復元オプションを選択");
+        _cmbRestoreScope.Items.AddRange(RestoreScopeLabels);
+        _cmbRestoreScope.SelectedIndex = 0;
+        _btnRestore.Bounds = R(0, 250, restoreW, 26);
+        _cmbRestoreDate.SelectedIndexChanged += (_, _) => UpdateRestoreButton();
+        _cmbRestoreScope.SelectedIndexChanged += (_, _) => UpdateRestoreButton();
+        _btnRestore.Click += (_, _) => RestoreSelectedBackup();
+        _backupPanel.Controls.AddRange([hdrAuto, lblHours, _cmbBackupHours, lblKeep, _cmbBackupKeep,
+            linkBackupFolder, linkBackupNow, _lblBackupLatest, separator,
+            hdrRestore, _cmbRestoreDate, _cmbRestoreScope, _btnRestore]);
+        Controls.Add(_backupPanel);
+
         // ---- バージョン情報パネル ----
         _aboutPanel.Bounds = R(RX, panelTop, RW, panelH);
         var name = new Label
@@ -227,6 +277,7 @@ internal sealed class SettingsForm : Form
         _listPanel.Visible = index is CatNames or CatPaths;
         _displayPanel.Visible = index == CatDisplay;
         _startupPanel.Visible = index == CatAutoStart;
+        _backupPanel.Visible = index == CatBackup;
         _aboutPanel.Visible = index == CatAbout;
 
         if (index is CatNames or CatPaths)
@@ -237,6 +288,10 @@ internal sealed class SettingsForm : Form
         else if (index == CatAutoStart)
         {
             if (!_autoLoaded) LoadAutoStartState();       // タスクスケジューラへの問い合わせがあるので、初めて開いたときだけ
+        }
+        else if (index == CatBackup)
+        {
+            RefreshBackupPanel();
         }
         else if (index == CatAbout)
         {
@@ -402,13 +457,129 @@ internal sealed class SettingsForm : Form
         LoadAutoStartState();                                       // 実際の登録状態を読み直して反映する
     }
 
+    // ================================================================ バックアップ
+
+    /// <summary>設定の値を、コンボボックスへ読み込む(一覧にない値は選択肢として追加する)。</summary>
+    void LoadBackupSettings()
+    {
+        var cur = _store.Current.Raw;
+
+        double hours = cur.BackupStableHours;
+        var hoursList = new List<double>(BackupHoursChoices);
+        if (!hoursList.Contains(hours)) { hoursList.Add(hours); hoursList.Sort(); }
+        _backupHoursValues.Clear();
+        _cmbBackupHours.Items.Clear();
+        foreach (double v in hoursList)
+        {
+            _backupHoursValues.Add(v);
+            _cmbBackupHours.Items.Add(v == 0 ? "確認のたびに作成" : $"変更後 {v:0.##}時間動作したら");
+        }
+        _cmbBackupHours.SelectedIndex = _backupHoursValues.IndexOf(hours);
+
+        int keep = Math.Clamp(cur.BackupKeep, 1, 50);
+        var keepList = new List<int>(BackupKeepChoices);
+        if (!keepList.Contains(keep)) { keepList.Add(keep); keepList.Sort(); }
+        _backupKeepValues.Clear();
+        _cmbBackupKeep.Items.Clear();
+        foreach (int v in keepList)
+        {
+            _backupKeepValues.Add(v);
+            _cmbBackupKeep.Items.Add(v.ToString());
+        }
+        _cmbBackupKeep.SelectedIndex = _backupKeepValues.IndexOf(keep);
+    }
+
+    /// <summary>最新のバックアップの表示と、復元できる一覧を更新する。</summary>
+    void RefreshBackupPanel()
+    {
+        _backupChoices = BackupService.GetBackups();
+
+        _cmbRestoreDate.Items.Clear();
+        _cmbRestoreDate.Items.Add("日付を選択");
+        foreach (var entry in _backupChoices) _cmbRestoreDate.Items.Add(BackupService.Describe(entry));
+        _cmbRestoreDate.SelectedIndex = 0;
+        _cmbRestoreScope.SelectedIndex = 0;
+
+        var latest = _backupChoices.FirstOrDefault(b => b.Kind == BackupService.BackupKind.Latest);
+        var stable = _backupChoices.FirstOrDefault(b => b.Kind == BackupService.BackupKind.Stable);
+        _lblBackupLatest.Text =
+            "最新のバックアップ: " + (latest is not null ? latest.SavedUtc.ToLocalTime().ToString("yyyy年M月d日 HH:mm") : "なし") + "\r\n" +
+            "最新の安定版: " + (stable is not null
+                ? $"#{stable.Seq}({stable.SavedUtc.ToLocalTime():yyyy年M月d日 HH:mm})"
+                : "なし");
+        UpdateRestoreButton();
+    }
+
+    void UpdateRestoreButton() =>
+        _btnRestore.Enabled = _cmbRestoreDate.SelectedIndex > 0 && _cmbRestoreScope.SelectedIndex > 0;
+
+    void OpenBackupFolder()
+    {
+        string dir = BackupService.BackupDirectory;
+        if (!Directory.Exists(dir))
+        {
+            MessageBox.Show(this, "バックアップフォルダーがありません。", AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+        OpenFolder(dir);
+    }
+
+    void BackupNowClicked()
+    {
+        bool ok = BackupService.BackupNow(out string message);
+        RefreshBackupPanel();
+        MessageBox.Show(this, message, "バックアップ", MessageBoxButtons.OK,
+                        ok ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+    }
+
+    void RestoreSelectedBackup()
+    {
+        int dateIdx = _cmbRestoreDate.SelectedIndex - 1;
+        int scopeIdx = _cmbRestoreScope.SelectedIndex - 1;
+        if (dateIdx < 0 || dateIdx >= _backupChoices.Count || scopeIdx < 0) return;
+        var entry = _backupChoices[dateIdx];
+        var scope = (BackupService.RestoreScope)scopeIdx;
+
+        string confirm = $"「{BackupService.Describe(entry)}」から復元します。\n復元する範囲: {RestoreScopeLabels[scopeIdx]}\n\n" +
+                         "現在の設定は「復元前の設定」として残します。\nこの画面で保存していない変更は失われます。\n\n復元しますか?";
+        if (MessageBox.Show(this, confirm, "バックアップの復元", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+            return;
+
+        if (!BackupService.RestoreFrom(entry, scope, out string error))
+        {
+            MessageBox.Show(this, "復元できませんでした。\n\n" + error, "バックアップの復元",
+                            MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return;
+        }
+
+        ReloadFromStore();                       // 復元した内容を、この画面へ反映する
+        RenderCategory(_catList.SelectedIndex);
+        MessageBox.Show(this, "復元しました。\n配色の変更は、再起動後に反映されます。", "バックアップの復元",
+                        MessageBoxButtons.OK, MessageBoxIcon.Information);
+    }
+
+    /// <summary>設定ファイルの現在の内容(復元後など)で、この画面の編集中の値を置き換える。</summary>
+    void ReloadFromStore()
+    {
+        var cur = _store.Current.Raw;
+        _lists[CatNames].Clear();
+        _lists[CatNames].AddRange(cur.ExcludeNames);
+        _lists[CatPaths].Clear();
+        _lists[CatPaths].AddRange(cur.ExcludePaths);
+        ResetEditMode();
+        _cmbColorMode.SelectedIndex = (int)cur.ColorMode;
+        LoadBackupSettings();
+    }
+
     // ================================================================ 保存
 
     bool SaveAll()
     {
         try
         {
-            _store.SaveUiSettings(_lists[CatNames], _lists[CatPaths], (ColorModeSetting)_cmbColorMode.SelectedIndex);
+            _store.SaveUiSettings(_lists[CatNames], _lists[CatPaths], (ColorModeSetting)_cmbColorMode.SelectedIndex,
+                                  _backupHoursValues[Math.Max(0, _cmbBackupHours.SelectedIndex)],
+                                  _backupKeepValues[Math.Max(0, _cmbBackupKeep.SelectedIndex)]);
         }
         catch (Exception ex)
         {
@@ -497,7 +668,11 @@ internal sealed class SettingsForm : Form
 
     protected override void Dispose(bool disposing)
     {
-        if (disposing) _boldFont.Dispose();
+        if (disposing)
+        {
+            _boldFont.Dispose();
+            _italicFont.Dispose();
+        }
         base.Dispose(disposing);
     }
 }

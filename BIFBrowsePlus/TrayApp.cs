@@ -14,6 +14,10 @@ internal sealed class TrayApp : ApplicationContext
     readonly ProcessWatcher _watcher;
     readonly ActiveWindowTracker _tracker;
     SettingsForm? _configForm;
+    readonly Control _ui = new();                  // 別スレッドからの要求を UI スレッドへ戻すための足場
+    EventWaitHandle? _exitEvent;
+    RegisteredWaitHandle? _exitWait;
+    bool _exiting;
 
     public TrayApp()
     {
@@ -21,6 +25,7 @@ internal sealed class TrayApp : ApplicationContext
         _iconActive = LoadIcon("tray-active.ico", SystemIcons.Application);
         _iconPaused = LoadIcon("tray-paused.ico", SystemIcons.Warning);
         _settings = new SettingsStore();
+        BackupService.StartMonitor(_settings);
         Theme.Apply(_settings.Current.Raw.ColorMode);      // メニューなどのウィンドウを作る前に行う
         _service = new InjectionService(_settings);
 
@@ -37,6 +42,7 @@ internal sealed class TrayApp : ApplicationContext
         menu.Items.AddRange([status, new ToolStripSeparator(), _toggle, config, register, openSettings, reset, openLogs,
                              new ToolStripSeparator(), exit]);
 
+        menu.Font = Control.DefaultFont;                       // メニューは既定フォントを自動では引き継がない
         Theme.ApplyToMenu(menu);
 
         _icon = new NotifyIcon
@@ -57,6 +63,8 @@ internal sealed class TrayApp : ApplicationContext
         _watcher = new ProcessWatcher();
         _watcher.ProcessStarted += _service.OnProcessStarted;
         _watcher.Start();
+
+        ListenForExitRequest();
 
         // 実行ファイルを移動していた場合に、自動起動の登録を現在の場所へ更新する(起動を遅らせないよう別スレッドで)
         Task.Run(AutoStart.VerifyRegisteredPath);
@@ -118,6 +126,27 @@ internal sealed class TrayApp : ApplicationContext
         }
     }
 
+    /// <summary>`BIFBrowsePlus.exe --exit` からの終了要求を待ち受ける(「終了」メニューと同じ ExitApp を実行する)。</summary>
+    void ListenForExitRequest()
+    {
+        try
+        {
+            _ = _ui.Handle;                        // UI スレッドであるこのスレッドで、ハンドルを作っておく
+            _exitEvent = new EventWaitHandle(false, EventResetMode.ManualReset, AdminCommands.ExitEventName);
+            _exitWait = ThreadPool.RegisterWaitForSingleObject(_exitEvent,
+                (_, _) =>
+                {
+                    try { _ui.BeginInvoke((Action)ExitApp); }
+                    catch (Exception ex) when (ex is ObjectDisposedException or InvalidOperationException) { }
+                },
+                null, Timeout.Infinite, executeOnlyOnce: true);
+        }
+        catch (Exception ex)
+        {
+            Log.Write(LogLevel.Error, $"終了要求の待ち受けを開始できません: {ex.Message}");
+        }
+    }
+
     void ShowConfig()
     {
         if (_configForm is { IsDisposed: false })
@@ -151,12 +180,12 @@ internal sealed class TrayApp : ApplicationContext
         _icon.ShowBalloonTip(5000, "BIFBrowsePlus", msg, ToolTipIcon.Info);
     }
 
-    /// <summary>設定を settings.json.default の値に戻す(直前の内容は settings.json.bak に残す)。</summary>
+    /// <summary>設定を settings.json.default の値に戻す(直前の内容は backup フォルダーに残す)。</summary>
     void ResetSettings()
     {
         var answer = MessageBox.Show(
             "設定をひな形の内容に戻します。除外リストも初期状態になります。\n" +
-            "現在の内容は settings.json.bak に残ります。\n\nよろしいですか?",
+            "現在の内容は、backup フォルダーに「復元前の設定」として残ります。\n\nよろしいですか?",
             "BIFBrowsePlus", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
         if (answer != DialogResult.Yes) return;
 
@@ -189,6 +218,9 @@ internal sealed class TrayApp : ApplicationContext
 
     void ExitApp()
     {
+        if (_exiting) return;                      // メニューと --exit が重なっても、1 回だけ実行する
+        _exiting = true;
+
         // 注入済みのプロセスのフックは残る(アンロードしない)
         Log.Write(LogLevel.Info, "終了します");
         _configForm?.Close();
@@ -197,6 +229,9 @@ internal sealed class TrayApp : ApplicationContext
         _settings.Dispose();
         _icon.Visible = false;
         _icon.Dispose();
+        _exitWait?.Unregister(null);
+        _exitEvent?.Dispose();
+        _ui.Dispose();
         // フォールバック時は SystemIcons の共有インスタンスなので破棄しない
         if (!ReferenceEquals(_iconActive, SystemIcons.Application)) _iconActive.Dispose();
         if (!ReferenceEquals(_iconPaused, SystemIcons.Warning)) _iconPaused.Dispose();

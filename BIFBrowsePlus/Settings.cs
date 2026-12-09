@@ -28,6 +28,12 @@ internal sealed class Settings
 
     /// <summary>配色。System=Windowsのアプリのモードに従う / Light / Dark。反映は再起動後。</summary>
     public required ColorModeSetting ColorMode { get; set; }
+
+    /// <summary>設定を変更してから、この時間(時間単位)動作し続けたら安定版バックアップを作る。0 なら確認のたびに作る。</summary>
+    public required double BackupStableHours { get; set; }
+
+    /// <summary>保持する安定版バックアップの世代数(1〜50)。</summary>
+    public required int BackupKeep { get; set; }
 }
 
 internal sealed class CompiledSettings
@@ -121,9 +127,10 @@ internal sealed class SettingsStore : IDisposable
         return true;
     }
 
-    /// <summary>設定画面の内容(除外アプリ名・除外パス・配色)をまとめて保存する(他のキーは保持する)。
+    /// <summary>設定画面の内容(除外アプリ名・除外パス・配色・バックアップ)をまとめて保存する(他のキーは保持する)。
     /// 空白・重複(大文字小文字無視)は取り除く。保存時にコメントは失われる。</summary>
-    public void SaveUiSettings(IEnumerable<string> names, IEnumerable<string> paths, ColorModeSetting colorMode)
+    public void SaveUiSettings(IEnumerable<string> names, IEnumerable<string> paths, ColorModeSetting colorMode,
+                               double backupStableHours, int backupKeep)
     {
         lock (ConfigStore.WriteGate)
         {
@@ -135,6 +142,8 @@ internal sealed class SettingsStore : IDisposable
             obj[ConfigSchema.ExcludeNames] = ToJsonArray(names);
             obj[ConfigSchema.ExcludePaths] = ToJsonArray(paths);
             obj[ConfigSchema.ColorMode] = colorMode.ToString();
+            obj[ConfigSchema.BackupStableHours] = backupStableHours;
+            obj[ConfigSchema.BackupKeep] = backupKeep;
             ConfigStore.WriteText(obj.ToJsonString(ConfigStore.JsonOptions));
         }
         Reload();
