@@ -1,4 +1,4 @@
-﻿namespace BIFBrowsePlus;
+namespace BIFBrowsePlus;
 
 /// <summary>配色(ライト/ダーク)。WinForms 標準のカラーモード(.NET 9 以降)を使う。
 /// フォームのタイトルバーと標準コントロールは自動でダークになる。
@@ -16,7 +16,7 @@ internal static class Theme
         return installed ? new Font(UiFontName, UiFontSize) : (Font)SystemFonts.MessageBoxFont!.Clone();
     }
 
-    /// <summary>実際にダークで表示されているか(「Windowsの設定に従う」の結果を含む)。</summary>
+    /// <summary>実際にダークで表示されているか(「システム」の結果を含む)。</summary>
     public static bool IsDark { get; private set; }
 
     /// <summary>最初のウィンドウ(トレイメニューなど)を作る前に1回だけ呼ぶ。</summary>
