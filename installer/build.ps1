@@ -1,4 +1,4 @@
-﻿# BIFBrowsePlus installer build script (run on Windows)
+# BIFBrowsePlus installer build script (run on Windows)
 # Requires: .NET 10 SDK, Inno Setup 6.3 or later, including 7.x (ISCC.exe)
 # Usage:    pwsh .\installer\build.ps1            (or: powershell -File .\installer\build.ps1)
 #           .\installer\build.ps1 -Iscc "D:\Tools\Inno Setup 7\ISCC.exe"
@@ -59,7 +59,7 @@ else {
 }
 
 # Required files must be present before packaging
-foreach ($f in @("BIFBrowsePlus.exe", "BIFBrowsePlus.dll", "BIFBrowsePlus.runtimeconfig.json", "BIFBrowsePlus.dll.config.default", "LICENSE.txt")) {
+foreach ($f in @("BIFBrowsePlus.exe", "BIFBrowsePlus.dll", "BIFBrowsePlus.runtimeconfig.json", "settings.json.default", "LICENSE.txt")) {
     if (-not (Test-Path (Join-Path $publish $f))) { throw "Missing in publish output: $f" }
 }
 
