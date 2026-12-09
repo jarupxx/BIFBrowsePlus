@@ -1,0 +1,27 @@
+name: Build native binaries
+description: Build the C++ projects (BrowseHook / BIFInject / bbpcli) for x64 and x86 into BIFBrowsePlus/native/bin
+
+runs:
+  using: composite
+  steps:
+    - shell: pwsh
+      run: |
+        $ErrorActionPreference = 'Stop'
+
+        # MSBuild は PATH に無いので、vswhere で探す（windows-latest は Visual Studio 2026 / v145）
+        $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+        $msbuild = & $vswhere -latest -products * -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1
+        if (-not $msbuild) { throw 'MSBuild.exe was not found' }
+        Write-Host "MSBuild: $msbuild"
+
+        # C# プロジェクトは含めず、C++ の3つだけを、x64 と x86（Win32）でビルドする
+        foreach ($plat in 'x64', 'x86') {
+          & $msbuild BIFBrowsePlus.sln -m -nologo -v:m -t:"BrowseHook;BIFInject;bbpcli" -p:Configuration=Release -p:Platform=$plat
+          if ($LASTEXITCODE -ne 0) { throw "Native build failed ($plat)" }
+        }
+
+        # csproj が publish フォルダーへコピーするファイルが、全部できたか確認する
+        $bin = 'BIFBrowsePlus\native\bin'
+        foreach ($f in 'bbpcli32.exe', 'bbpcli64.exe', 'BIFInject32.exe', 'BIFInject64.exe', 'BrowseHookx86.dll', 'BrowseHookx64.dll') {
+          if (-not (Test-Path (Join-Path $bin $f))) { throw "Missing native output: $f" }
+        }
