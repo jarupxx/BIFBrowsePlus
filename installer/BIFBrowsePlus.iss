@@ -17,7 +17,7 @@
   #define MyAppVersion "0.0.0"
 #endif
 #ifndef PublishDir
-  #define PublishDir "..\BIFBrowsePlus\bin\Release\net10.0-windows\win-x64\publish"
+  #define PublishDir "..\BIFBrowsePlus\bin\Release\net10.0-windows10.0.22000.0\win-x64\publish"
 #endif
 
 [Setup]
