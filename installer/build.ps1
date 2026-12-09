@@ -54,7 +54,7 @@ else {
     # Publish (framework-dependent, x64). The .NET 10 Desktop Runtime is required on the target PC.
     $publish = Join-Path $PSScriptRoot "publish"
     if (Test-Path $publish) { Remove-Item -LiteralPath $publish -Recurse -Force }
-    dotnet publish $csproj -c Release -r win-x64 --self-contained false -o $publish
+    dotnet publish $csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=false -o $publish
     if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed" }
 }
 
