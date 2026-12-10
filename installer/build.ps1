@@ -59,7 +59,7 @@ else {
 }
 
 # Required files must be present before packaging
-foreach ($f in @("BIFBrowsePlus.exe", "BIFBrowsePlus.dll", "BIFBrowsePlus.runtimeconfig.json", "bbpsettings.json.default", "LICENSE.txt")) {
+foreach ($f in @("BIFBrowsePlus.exe", "BIFBrowsePlus.dll", "BIFBrowsePlus.runtimeconfig.json", "bbpsettings.json.default", "LICENSE.txt", "BbpcliHelper.exe", "BbpcliHelper.dll", "BbpcliHelper.runtimeconfig.json", "BbpcliHelper.deps.json")) {
     if (-not (Test-Path (Join-Path $publish $f))) { throw "Missing in publish output: $f" }
 }
 
