@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 
 namespace BIFBrowsePlus;
 
-/// <summary>設定値。既定値はここには持たない(ひな形 settings.json.default だけが持つ)。
+/// <summary>設定値。既定値はここには持たない(ひな形 bbpsettings.json.default だけが持つ)。
 /// required により、ConfigStore を通さずに作ることはできない。</summary>
 internal enum ColorModeSetting { System, Light, Dark }
 
@@ -99,7 +99,7 @@ internal sealed class SettingsStore : IDisposable
         _watcher.EnableRaisingEvents = true;
     }
 
-    /// <summary>除外リストへ追加して settings.json に保存し、即時反映する。
+    /// <summary>除外リストへ追加して bbpsettings.json に保存し、即時反映する。
     /// すでに登録済みなら false。読み込み/書き込みに失敗した場合は例外
     /// (JSON が壊れているときは上書きしない)。保存時にコメントは失われる。</summary>
     public bool AddExclusion(ExclusionKind kind, string value)
@@ -188,7 +188,7 @@ internal sealed class SettingsStore : IDisposable
         }
         catch (Exception ex)
         {
-            Log.Write(LogLevel.Error, $"settings.json の読み込みに失敗(直前の設定を維持): {ex.Message}");
+            Log.Write(LogLevel.Error, $"bbpsettings.json の読み込みに失敗(直前の設定を維持): {ex.Message}");
             return null;
         }
     }

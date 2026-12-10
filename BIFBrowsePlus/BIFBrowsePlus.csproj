@@ -45,7 +45,7 @@
 
   <!-- 既定値のひな形。出力フォルダー(と publish 先)の exe の隣へコピーする -->
   <ItemGroup>
-    <None Include="settings.json.default">
+    <None Include="bbpsettings.json.default">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </None>

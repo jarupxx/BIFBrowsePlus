@@ -179,7 +179,7 @@ internal sealed class TrayApp : ApplicationContext
         _icon.ShowBalloonTip(5000, "BIFBrowsePlus", msg, ToolTipIcon.Info);
     }
 
-    /// <summary>設定を settings.json.default の値に戻す(直前の内容は backup フォルダーに残す)。</summary>
+    /// <summary>設定を bbpsettings.json.default の値に戻す(直前の内容は backup フォルダーに残す)。</summary>
     void ResetSettings()
     {
         var answer = MessageBox.Show(

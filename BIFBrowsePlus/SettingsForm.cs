@@ -584,7 +584,7 @@ internal sealed class SettingsForm : Form
         catch (Exception ex)
         {
             Log.Write(LogLevel.Error, $"設定の保存に失敗: {ex.Message}");
-            MessageBox.Show(this, "settings.json に保存できませんでした。\n\n" + ex.Message,
+            MessageBox.Show(this, "bbpsettings.json に保存できませんでした。\n\n" + ex.Message,
                             AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
             return false;
         }

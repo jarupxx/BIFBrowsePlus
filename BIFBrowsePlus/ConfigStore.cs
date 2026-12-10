@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 
 namespace BIFBrowsePlus;
 
-/// <summary>settings.json の各キーの検証ルール。値が正しければ null、不正なら理由を返す。</summary>
+/// <summary>bbpsettings.json の各キーの検証ルール。値が正しければ null、不正なら理由を返す。</summary>
 internal static class ConfigSchema
 {
     public const string ExcludeSigned = "excludeSigned";
@@ -61,17 +61,17 @@ internal static class ConfigSchema
     }
 }
 
-/// <summary>設定ファイル(settings.json)の保存場所と、既定値(ひな形)の管理。
+/// <summary>設定ファイル(bbpsettings.json)の保存場所と、既定値(ひな形)の管理。
 ///
 /// 保存場所(利用者への確認はしない):
 ///   ポータブル  : 実行ファイルと同じフォルダー
 ///   ユーザー別  : %AppData%\BIFBrowsePlus
-///   1. 実行フォルダーに settings.json があれば、ポータブル
+///   1. 実行フォルダーに bbpsettings.json があれば、ポータブル
 ///   2. 無くて、ユーザー別の場所にあれば、ユーザー別
 ///   3. どちらにも無い初回起動では、実行フォルダーにマーカーファイル(BIFBrowsePlus.portable)があれば
 ///      ポータブル、無ければユーザー別で作る
 ///
-/// 既定値(リセットの戻し先を含む)は、ひな形ファイル(settings.json.default)だけが持つ。
+/// 既定値(リセットの戻し先を含む)は、ひな形ファイル(bbpsettings.json.default)だけが持つ。
 ///   ・起動時にひな形を読み込み、ConfigSchema で全キーを検証する。無い・読めない・キーが不足・
 ///     値が不正のいずれかなら、アプリは起動しない(ひな形の異常には関与しない)。
 ///   ・検証済みの値は Defaults としてメモリに保持し、以降はファイルを読み直さない。
@@ -79,12 +79,12 @@ internal static class ConfigSchema
 ///     リセットは TryResetToTemplate() が、Defaults を使って行う。</summary>
 internal static class ConfigStore
 {
-    public const string FileName = "settings.json";
-    public const string TemplateName = "settings.json.default";
+    public const string FileName = "bbpsettings.json";
+    public const string TemplateName = "bbpsettings.json.default";
     public const string MarkerName = "BIFBrowsePlus.portable";
     const string AppName = "BIFBrowsePlus";
 
-    /// <summary>settings.json への書き込みを直列化する(RepairUserConfig / リセット / 除外の追加)。</summary>
+    /// <summary>bbpsettings.json への書き込みを直列化する(RepairUserConfig / リセット / 除外の追加)。</summary>
     public static readonly object WriteGate = new();
 
     public static readonly JsonSerializerOptions JsonOptions = new()

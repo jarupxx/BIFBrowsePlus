@@ -1,7 +1,7 @@
 namespace BIFBrowsePlus;
 
 /// <summary>直前のアプリを ExcludeNames(アプリ名)または ExcludePaths(パス)へ登録するダイアログ。
-/// 「登録」を押すと settings.json へ保存する。</summary>
+/// 「登録」を押すと bbpsettings.json へ保存する。</summary>
 internal sealed class ExclusionDialog : Form
 {
     readonly SettingsStore _store;
@@ -118,7 +118,7 @@ internal sealed class ExclusionDialog : Form
         catch (Exception ex)
         {
             Log.Write(LogLevel.Error, $"除外の登録に失敗: {ex.Message}");
-            MessageBox.Show(this, "settings.json に保存できませんでした。\n" + ex.Message,
+            MessageBox.Show(this, "bbpsettings.json に保存できませんでした。\n" + ex.Message,
                             Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
