@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 
 namespace BIFBrowsePlus;
 
-/// <summary>設定ファイル(settings.json)のバックアップと復元。保存先は設定ファイルと同じ場所の backup フォルダー。
+/// <summary>設定ファイル(bbpsettings.json)のバックアップと復元。保存先は設定ファイルと同じ場所の backup フォルダー。
 ///
 /// バックアップの種類:
 ///   最新の設定      settings.latest.json … 終了時と「今すぐバックアップ」で上書きする(1件)
