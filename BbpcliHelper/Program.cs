@@ -1,0 +1,315 @@
+using System.Runtime.InteropServices;
+
+namespace BbpcliHelper;
+
+internal static class Program
+{
+    [STAThread]
+    private static void Main()
+    {
+        ApplicationConfiguration.Initialize();
+        Application.Run(new MainForm());
+    }
+}
+
+internal sealed class MainForm : Form
+{
+    private const string Bbpcli32Name = "bbpcli32.exe";
+    private const string Bbpcli64Name = "bbpcli64.exe";
+    private const string Suffix = " (bbpcli)";
+
+    [DllImport("user32.dll")]
+    private static extern uint GetDpiForSystem();
+
+    private readonly double _scale;
+    private readonly Label _drop;
+    private readonly RadioButton _rbRewrite;
+    private readonly RadioButton _rbSendTo;
+    private readonly RadioButton _rbDesktop;
+    private readonly CheckBox _chkSuffix;
+    private readonly TextBox _log;
+    private bool _loading = true;
+
+    private static readonly string SettingsPath =
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "BIFBrowsePlus", "Helper.cfg");
+
+    /// <summary>96dpi 基準の座標をシステム DPI 倍にする。</summary>
+    private int S(int v) => (int)Math.Round(v * _scale);
+
+    public MainForm()
+    {
+        uint dpi;
+        try { dpi = GetDpiForSystem(); } catch { dpi = 96; }
+        _scale = (dpi == 0 ? 96 : dpi) / 96.0;
+
+        AutoScaleMode = AutoScaleMode.None; // 自動スケーリングは使わず、座標を自前で DPI 倍する
+        Font = new Font("Meiryo", 9f); // 子コントロールは自動で継承する(pt 指定なのでフォントは DPI に追従)
+        Text = "bbpcli ヘルパー";
+        FormBorderStyle = FormBorderStyle.Sizable;
+        StartPosition = FormStartPosition.Manual;
+
+StartPosition = FormStartPosition.Manual;
+
+var area = Screen.FromPoint(Cursor.Position).WorkingArea;
+int x = area.Left + (int)(area.Width * 0.65);
+int y = area.Top + (int)(area.Height * 0.40);
+Location = new Point(x, y);
+
+        Location = new Point(x, y);
+        ClientSize = new Size(S(340), S(372));
+        MinimumSize = new Size(S(300), S(300));
+        TopMost = true;
+        AllowDrop = true;
+
+        _drop = new Label
+        {
+            Left = S(8), Top = S(8), Width = S(324), Height = S(110),
+            Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+            Text = "ここに .lnk または .exe ファイルを\nドラッグ&ドロップ",
+            TextAlign = ContentAlignment.MiddleCenter,
+            BorderStyle = BorderStyle.FixedSingle
+        };
+
+        var group = new GroupBox
+        {
+            Text = "設定",
+            Left = S(8), Top = S(126), Width = S(324), Height = S(162),
+            Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
+        };
+        _rbRewrite = new RadioButton { Text = "元のショートカットを書き換える", Left = S(12), Top = S(20), Width = S(300), Height = S(22) };
+        _rbSendTo = new RadioButton { Text = "「送る」に登録する", Left = S(12), Top = S(44), Width = S(300), Height = S(22) };
+        _rbDesktop = new RadioButton { Text = "デスクトップにショートカットを作成する\n※ .exe ファイルの場合はデスクトップに作成。", Left = S(12), Top = S(68), Width = S(300), Height = S(44) };
+        _chkSuffix = new CheckBox { Text = "ショートカットに (bbpcli) を追加する", Left = S(12), Top = S(122), Width = S(300), Height = S(22) };
+        group.Controls.AddRange(new Control[] { _rbRewrite, _rbSendTo, _rbDesktop, _chkSuffix });
+
+        _log = new TextBox
+        {
+            Left = S(8), Top = S(276), Width = S(324), Height = S(88),
+            Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
+            Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical
+        };
+
+        Controls.AddRange(new Control[] { _drop, group, _log });
+
+        foreach (Control c in new Control[] { this, _drop, group, _log })
+        {
+            c.AllowDrop = true;
+            c.DragEnter += OnDragEnter;
+            c.DragDrop += OnDragDrop;
+        }
+
+        LoadSettings();
+        UpdateSuffixEnabled();
+        _loading = false;
+
+        foreach (var rb in new[] { _rbRewrite, _rbSendTo, _rbDesktop })
+            rb.CheckedChanged += (_, _) => { UpdateSuffixEnabled(); SaveSettings(); };
+        _chkSuffix.CheckedChanged += (_, _) => SaveSettings();
+    }
+
+    // ---- 設定 ----
+
+    // 元のリンクを書き換える場合はファイル名を変えないので、接尾辞の設定は無効にする
+    private void UpdateSuffixEnabled() => _chkSuffix.Enabled = !_rbRewrite.Checked;
+
+    private void LoadSettings()
+    {
+        string mode = "desktop";
+        bool suffix = true;
+        try
+        {
+            if (File.Exists(SettingsPath))
+            {
+                var lines = File.ReadAllLines(SettingsPath);
+                if (lines.Contains("rewrite")) mode = "rewrite";
+                else if (lines.Contains("sendto")) mode = "sendto";
+                suffix = !lines.Contains("nosuffix");
+            }
+        }
+        catch { }
+        _rbRewrite.Checked = mode == "rewrite";
+        _rbSendTo.Checked = mode == "sendto";
+        _rbDesktop.Checked = mode == "desktop";
+        _chkSuffix.Checked = suffix;
+    }
+
+    private void SaveSettings()
+    {
+        if (_loading) return;
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
+            File.WriteAllLines(SettingsPath, new[]
+            {
+                _rbRewrite.Checked ? "rewrite" : _rbSendTo.Checked ? "sendto" : "desktop",
+                _chkSuffix.Checked ? "suffix" : "nosuffix"
+            });
+        }
+        catch (Exception ex) { Log($"× 設定を保存できません: {ex.Message}"); }
+    }
+
+    // ---- D&D ----
+
+    private void OnDragEnter(object? sender, DragEventArgs e) =>
+        e.Effect = e.Data?.GetDataPresent(DataFormats.FileDrop) == true ? DragDropEffects.Copy : DragDropEffects.None;
+
+    private void OnDragDrop(object? sender, DragEventArgs e)
+    {
+        if (e.Data?.GetData(DataFormats.FileDrop) is not string[] files) return;
+        foreach (var f in files)
+        {
+            try { Log(Process(f)); }
+            catch (Exception ex) { Log($"× {Path.GetFileName(f)}: {ex.Message}"); }
+        }
+    }
+
+    // ---- 本体 ----
+
+    private string Process(string file)
+    {
+        string ext = Path.GetExtension(file).ToLowerInvariant();
+        string target, args, workDir, icon, name;
+        int style = 1;
+        bool isLnk = ext == ".lnk";
+
+        if (isLnk)
+        {
+            (target, args, workDir, icon, style) = ReadShortcut(file);
+            name = Path.GetFileNameWithoutExtension(file);
+
+            string tn = Path.GetFileName(target);
+            if (tn.Equals(Bbpcli32Name, StringComparison.OrdinalIgnoreCase) ||
+                tn.Equals(Bbpcli64Name, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("すでに bbpcli 経由のショートカットです");
+        }
+        else if (ext == ".exe")
+        {
+            target = file;
+            args = "";
+            workDir = Path.GetDirectoryName(file) ?? "";
+            icon = file + ",0";
+            name = Path.GetFileNameWithoutExtension(file);
+        }
+        else
+        {
+            throw new InvalidOperationException(".lnk か .exe を指定してください");
+        }
+
+        if (!File.Exists(target)) throw new FileNotFoundException($"リンク先が見つかりません: {target}");
+        if (!target.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException($"リンク先が実行ファイルではありません: {target}");
+
+        var arch = PeInfo.Detect(target);
+        string bbpcli = arch switch
+        {
+            PeArch.X86 => ResolveBbpcli(Bbpcli32Name),
+            PeArch.X64 or PeArch.AnyCpu => ResolveBbpcli(Bbpcli64Name),
+            PeArch.Arm64 => throw new InvalidOperationException("ARM64 は未対応です"),
+            _ => throw new InvalidOperationException("32/64ビットを判定できませんでした")
+        };
+
+        // bbpcli32.exe アプリパス 引数
+        string cmdArgs = string.IsNullOrWhiteSpace(args) ? $"\"{target}\"" : $"\"{target}\" {args}";
+        string desc = $"bbpcli 経由で起動: {target}";
+        string linkName = name + (_chkSuffix.Checked ? Suffix : "");
+        string result;
+
+        if (isLnk && _rbRewrite.Checked)
+        {
+            SaveShortcut(file, bbpcli, cmdArgs, workDir, icon, style, desc);
+            result = "元のリンクを書き換え";
+        }
+        else if (isLnk && _rbSendTo.Checked)
+        {
+            // 「送る」はショートカットの引数の末尾に、送られたファイルのパスを付けて起動する。
+            // 同名は再登録とみなして上書きする。
+            string sendTo = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.SendTo), linkName + ".lnk");
+            SaveShortcut(sendTo, bbpcli, cmdArgs, workDir, icon, 1, desc);
+            result = $"「送る」に {Path.GetFileName(sendTo)} を登録";
+        }
+        else
+        {
+            string desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+            string lnkPath = UniquePath(Path.Combine(desktop, linkName + ".lnk"));
+            SaveShortcut(lnkPath, bbpcli, cmdArgs, workDir, icon, style, desc);
+            result = $"デスクトップに {Path.GetFileName(lnkPath)}";
+        }
+
+        return $"○ {name}: {PeInfo.Describe(arch)} → {result}";
+    }
+
+    private static string ResolveBbpcli(string name)
+    {
+        string p = Path.Combine(AppContext.BaseDirectory, name);
+        if (!File.Exists(p)) throw new FileNotFoundException($"{name} がヘルパーと同じフォルダーにありません");
+        return p;
+    }
+
+    private static (string target, string args, string workDir, string icon, int style) ReadShortcut(string lnkFile)
+    {
+        var t = Type.GetTypeFromProgID("WScript.Shell") ?? throw new InvalidOperationException("WScript.Shell が使えません");
+        dynamic sh = Activator.CreateInstance(t)!;
+        dynamic lnk = null!;
+        try
+        {
+            lnk = sh.CreateShortcut(lnkFile);
+            string target = Environment.ExpandEnvironmentVariables((string)lnk.TargetPath ?? "");
+            string args = (string)lnk.Arguments ?? "";
+            string wd = Environment.ExpandEnvironmentVariables((string)lnk.WorkingDirectory ?? "");
+            string icon = (string)lnk.IconLocation ?? "";
+            int style = (int)lnk.WindowStyle;
+
+            if (string.IsNullOrEmpty(target))
+                throw new InvalidOperationException("リンク先を取得できません(ストアアプリや特殊フォルダーは非対応)");
+
+            // IconLocation が空・",N" 形式なら元のリンク先のアイコンを使う
+            if (string.IsNullOrWhiteSpace(icon)) icon = target + ",0";
+            else if (icon.StartsWith(",")) icon = target + icon;
+            if (string.IsNullOrEmpty(wd)) wd = Path.GetDirectoryName(target) ?? "";
+            return (target, args, wd, icon, style);
+        }
+        finally
+        {
+            if (lnk is not null) Marshal.FinalReleaseComObject(lnk);
+            Marshal.FinalReleaseComObject(sh);
+        }
+    }
+
+    /// <summary>新規作成・既存 .lnk の上書きの両方に使う。</summary>
+    private static void SaveShortcut(string path, string exe, string args, string workDir, string icon, int style, string desc)
+    {
+        var t = Type.GetTypeFromProgID("WScript.Shell") ?? throw new InvalidOperationException("WScript.Shell が使えません");
+        dynamic sh = Activator.CreateInstance(t)!;
+        dynamic lnk = null!;
+        try
+        {
+            lnk = sh.CreateShortcut(path);
+            lnk.TargetPath = exe;
+            lnk.Arguments = args;
+            lnk.WorkingDirectory = workDir;
+            lnk.IconLocation = icon;
+            lnk.WindowStyle = style;
+            lnk.Description = desc;
+            lnk.Save();
+        }
+        finally
+        {
+            if (lnk is not null) Marshal.FinalReleaseComObject(lnk);
+            Marshal.FinalReleaseComObject(sh);
+        }
+    }
+
+    private static string UniquePath(string path)
+    {
+        if (!File.Exists(path)) return path;
+        string dir = Path.GetDirectoryName(path)!;
+        string stem = Path.GetFileNameWithoutExtension(path);
+        for (int i = 2; ; i++)
+        {
+            string p = Path.Combine(dir, $"{stem} ({i}).lnk");
+            if (!File.Exists(p)) return p;
+        }
+    }
+
+    private void Log(string line) => _log.AppendText(line + "\r\n");
+}

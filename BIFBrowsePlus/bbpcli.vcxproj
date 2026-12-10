@@ -185,9 +185,6 @@ if exist "$(SolutionDir)external\minhook\LICENSE.txt" copy /Y "$(SolutionDir)ext
     <ResourceCompile Include="bbpcli.rc" />
   </ItemGroup>
   <ItemGroup>
-    <Image Include="bbpcli.ico" />
-  </ItemGroup>
-  <ItemGroup>
     <Manifest Include="bbpcli.manifest" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
