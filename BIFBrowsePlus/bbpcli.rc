@@ -4,9 +4,6 @@
 #include <windows.h>
 #include <winver.h>
 
-// 最小の ID を持つ ICON が、エクスプローラーに表示される exe のアイコンになる
-1 ICON "bbpcli.ico"
-
 VS_VERSION_INFO VERSIONINFO
  FILEVERSION 0,1,0,0
  PRODUCTVERSION 0,1,0,0
