@@ -94,7 +94,7 @@ internal sealed class MainForm : Form
         _rbSendTo = new RadioButton { Text = "「送る」に登録する", Left = S(12), Top = S(20), Width = S(400), Height = S(22) };
         _rbOpenWith = new RadioButton { Text = "「プログラムから開く」に登録する", Left = S(12), Top = S(44), Width = S(400), Height = S(22) };
         _lblExt = new Label { Text = "拡張子(; 区切り):", Left = S(32), Top = S(70), Width = S(130), Height = S(22), TextAlign = ContentAlignment.MiddleLeft };
-        _txtExt = new TextBox { Left = S(164), Top = S(70), Width = S(246), Height = S(22), Text = DefaultExt };
+        _txtExt = new TextBox { Left = S(164), Top = S(70), Width = S(246), Height = S(22), Text = DefaultExt, ImeMode = ImeMode.Disable };
         _rbRewrite = new RadioButton { Text = "元のショートカットを書き換える", Left = S(12), Top = S(96), Width = S(400), Height = S(22) };
         _rbDesktop = new RadioButton { Text = "デスクトップにショートカットを作成する", Left = S(12), Top = S(120), Width = S(400), Height = S(22) };
         _chkSuffix = new CheckBox { Text = "ショートカットに (bbpcli) を追加する", Left = S(12), Top = S(148), Width = S(400), Height = S(22) };
