@@ -1,6 +1,6 @@
 ; BIFBrowsePlus インストーラー（Inno Setup 6.3 以上。7.x でもコンパイルできる書き方にしてある）
 ; ビルド: installer\build.ps1（dotnet publish のあと、このスクリプトを ISCC でコンパイルします）
-; 個別に実行する場合: ISCC /DMyAppVersion=0.1.0 /DPublishDir=publish BIFBrowsePlus.iss
+; 個別に実行する場合: ISCC /DMyAppVersion=0.1.1 /DPublishDir=publish BIFBrowsePlus.iss
 ;
 ; 方針
 ;  ・既定は、現在のユーザーだけに入れます（管理者権限は不要。%LOCALAPPDATA%\Programs\BIFBrowsePlus）。

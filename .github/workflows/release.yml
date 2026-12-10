@@ -1,6 +1,6 @@
 name: Release
 
-# 例: git tag v0.1.0 && git push origin v0.1.0
+# 例: git tag v0.1.1 && git push origin v0.1.1
 on:
   push:
     tags:
@@ -38,7 +38,7 @@ jobs:
         id: inno
         uses: ./.github/actions/setup-inno-setup
 
-      # タグ（v0.1.0）が csproj の VersionPrefix と一致しないときは、ここで失敗する（zip より先に確認）
+      # タグ（v0.1.1）が csproj の VersionPrefix と一致しないときは、ここで失敗する（zip より先に確認）
       - name: Build installer
         shell: pwsh
         env:
