@@ -12,6 +12,8 @@
 
 #define MyAppName "BIFBrowsePlus"
 #define MyAppExe "BIFBrowsePlus.exe"
+#define MyHelperName "BbpcliHelper"
+#define MyHelperExe "BbpcliHelper.exe"
 #define MyAppUrl "https://github.com/jarupxx/BIFBrowsePlus"
 #ifndef MyAppVersion
   #define MyAppVersion "0.0.0"
@@ -54,6 +56,7 @@ Name: "japanese"; MessagesFile: "compiler:Languages\Japanese.isl"
 [Files]
 ; 設定ファイル（BIFBrowsePlus.dll.config）と BIFBrowsePlus.portable は、含めません。
 ; 含めると、ポータブル動作になったり、利用者の設定を上書きしたりします。
+; BbpcliHelper.exe / .dll / .runtimeconfig.json / .deps.json と bbpcli32/64.exe は、publish フォルダーに入っているので、この1行でまとめて入ります。
 Source: "{#PublishDir}\*"; DestDir: "{app}"; Excludes: "*.pdb,BIFBrowsePlus.portable,BIFBrowsePlus.dll.config"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [InstallDelete]
@@ -62,6 +65,8 @@ Type: filesandordirs; Name: "{app}\Resources"
 
 [Icons]
 Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExe}"
+; bbpcli 支援ツール（常駐しない。.lnk / 実行ファイルを入れると、bbpcli 経由で起動できるようにする）
+Name: "{autoprograms}\{#MyHelperName}"; Filename: "{app}\{#MyHelperExe}"
 
 [Run]
 ; 対話式のインストールの最後に、起動するかを選べる

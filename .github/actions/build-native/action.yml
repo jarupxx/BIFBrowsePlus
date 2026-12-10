@@ -1,5 +1,5 @@
 name: Build native binaries
-description: Build the C++ projects (BrowseHook / BIFInject / bbpcli) for x64 and x86 into BIFBrowsePlus/native/bin
+description: Build the C++ projects (BrowseHook / BIFInject / bbpcli) for x64 and x86, and the .NET BbpcliHelper, into BIFBrowsePlus/native/bin
 
 runs:
   using: composite
@@ -19,6 +19,11 @@ runs:
           & $msbuild BIFBrowsePlus.sln -m -nologo -v:m -t:"BrowseHook;BIFInject;bbpcli" -p:Configuration=Release -p:Platform=$plat
           if ($LASTEXITCODE -ne 0) { throw "Native build failed ($plat)" }
         }
+
+        # BbpcliHelper（.NET 10 / AnyCPU）は1回だけビルドする。
+        # csproj の CopyToNativeBin ターゲットが、exe/dll/runtimeconfig/deps を BIFBrowsePlus\native\bin へコピーする
+        dotnet build BbpcliHelper\BbpcliHelper.csproj -c Release --nologo -v:m
+        if ($LASTEXITCODE -ne 0) { throw 'BbpcliHelper build failed' }
 
         # csproj が publish フォルダーへコピーするファイルが、全部できたか確認する
         $bin = 'BIFBrowsePlus\native\bin'
