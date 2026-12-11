@@ -1,3 +1,4 @@
+using Microsoft.Win32;
 using System.Runtime.InteropServices;
 
 namespace BbpcliHelper;
@@ -18,13 +19,21 @@ internal sealed class MainForm : Form
     private const string Bbpcli64Name = "bbpcli64.exe";
     private const string Suffix = " (bbpcli)";
 
+    private const string DefaultExt = ".png;.jpg;.jpeg;.bmp;.gif;.webp";
+
     [DllImport("user32.dll")]
     private static extern uint GetDpiForSystem();
+
+    [DllImport("shell32.dll")]
+    private static extern void SHChangeNotify(int wEventId, uint uFlags, IntPtr dwItem1, IntPtr dwItem2);
 
     private readonly double _scale;
     private readonly Label _drop;
     private readonly RadioButton _rbRewrite;
     private readonly RadioButton _rbSendTo;
+    private readonly RadioButton _rbOpenWith;
+    private readonly Label _lblExt;
+    private readonly TextBox _txtExt;
     private readonly RadioButton _rbDesktop;
     private readonly CheckBox _chkSuffix;
     private readonly TextBox _log;
@@ -48,22 +57,25 @@ internal sealed class MainForm : Form
         FormBorderStyle = FormBorderStyle.Sizable;
         StartPosition = FormStartPosition.Manual;
 
-StartPosition = FormStartPosition.Manual;
+        StartPosition = FormStartPosition.Manual;
 
-var area = Screen.FromPoint(Cursor.Position).WorkingArea;
-int x = area.Left + (int)(area.Width * 0.65);
-int y = area.Top + (int)(area.Height * 0.40);
-Location = new Point(x, y);
+        var area = Screen.FromPoint(Cursor.Position).WorkingArea;
+        int x = area.Left + (int)(area.Width * 0.65);
+        int y = area.Top + (int)(area.Height * 0.40);
+        Location = new Point(x, y);
 
         Location = new Point(x, y);
-        ClientSize = new Size(S(340), S(372));
+        ClientSize = new Size(S(360), S(372));
         MinimumSize = new Size(S(300), S(300));
         TopMost = true;
         AllowDrop = true;
 
         _drop = new Label
         {
-            Left = S(8), Top = S(8), Width = S(324), Height = S(110),
+            Left = S(8),
+            Top = S(8),
+            Width = S(344),
+            Height = S(110),
             Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
             Text = "ここに .lnk または .exe ファイルを\nドラッグ&ドロップ",
             TextAlign = ContentAlignment.MiddleCenter,
@@ -73,20 +85,31 @@ Location = new Point(x, y);
         var group = new GroupBox
         {
             Text = "設定",
-            Left = S(8), Top = S(126), Width = S(324), Height = S(162),
+            Left = S(8),
+            Top = S(126),
+            Width = S(344),
+            Height = S(176),
             Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
         };
-        _rbRewrite = new RadioButton { Text = "元のショートカットを書き換える", Left = S(12), Top = S(20), Width = S(300), Height = S(22) };
-        _rbSendTo = new RadioButton { Text = "「送る」に登録する", Left = S(12), Top = S(44), Width = S(300), Height = S(22) };
-        _rbDesktop = new RadioButton { Text = "デスクトップにショートカットを作成する\n※ .exe ファイルの場合はデスクトップに作成。", Left = S(12), Top = S(68), Width = S(300), Height = S(44) };
-        _chkSuffix = new CheckBox { Text = "ショートカットに (bbpcli) を追加する", Left = S(12), Top = S(122), Width = S(300), Height = S(22) };
-        group.Controls.AddRange(new Control[] { _rbRewrite, _rbSendTo, _rbDesktop, _chkSuffix });
+        _rbSendTo = new RadioButton { Text = "「送る」に登録する", Left = S(12), Top = S(20), Width = S(320), Height = S(22) };
+        _rbOpenWith = new RadioButton { Text = "「プログラムから開く」に登録する", Left = S(12), Top = S(44), Width = S(320), Height = S(22) };
+        _lblExt = new Label { Text = "拡張子(; 区切り):", Left = S(32), Top = S(70), Width = S(110), Height = S(22), TextAlign = ContentAlignment.MiddleLeft };
+        _txtExt = new TextBox { Left = S(144), Top = S(70), Width = S(186), Height = S(22), Text = DefaultExt, ImeMode = ImeMode.Disable };
+        _rbRewrite = new RadioButton { Text = "元のショートカットを書き換える", Left = S(12), Top = S(96), Width = S(320), Height = S(22) };
+        _rbDesktop = new RadioButton { Text = "デスクトップにショートカットを作成する", Left = S(12), Top = S(120), Width = S(320), Height = S(22) };
+        _chkSuffix = new CheckBox { Text = "ショートカットに (bbpcli) を追加する", Left = S(12), Top = S(148), Width = S(320), Height = S(22) };
+        group.Controls.AddRange(new Control[] { _rbSendTo, _rbOpenWith, _lblExt, _txtExt, _rbRewrite, _rbDesktop, _chkSuffix });
 
         _log = new TextBox
         {
-            Left = S(8), Top = S(276), Width = S(324), Height = S(88),
+            Left = S(8),
+            Top = S(310),
+            Width = S(344),
+            Height = S(88),
             Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
-            Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical
+            Multiline = true,
+            ReadOnly = true,
+            ScrollBars = ScrollBars.Vertical
         };
 
         Controls.AddRange(new Control[] { _drop, group, _log });
@@ -102,19 +125,25 @@ Location = new Point(x, y);
         UpdateSuffixEnabled();
         _loading = false;
 
-        foreach (var rb in new[] { _rbRewrite, _rbSendTo, _rbDesktop })
+        foreach (var rb in new[] { _rbRewrite, _rbSendTo, _rbOpenWith, _rbDesktop })
             rb.CheckedChanged += (_, _) => { UpdateSuffixEnabled(); SaveSettings(); };
         _chkSuffix.CheckedChanged += (_, _) => SaveSettings();
+        _txtExt.TextChanged += (_, _) => SaveSettings();
     }
 
     // ---- 設定 ----
 
     // 元のリンクを書き換える場合はファイル名を変えないので、接尾辞の設定は無効にする
-    private void UpdateSuffixEnabled() => _chkSuffix.Enabled = !_rbRewrite.Checked;
+    private void UpdateSuffixEnabled()
+    {
+        _chkSuffix.Enabled = !_rbRewrite.Checked;
+        _txtExt.Enabled = _rbOpenWith.Checked;
+        _lblExt.Enabled = _rbOpenWith.Checked;
+    }
 
     private void LoadSettings()
     {
-        string mode = "desktop";
+        string mode = "desktop", ext = DefaultExt;
         bool suffix = true;
         try
         {
@@ -123,14 +152,19 @@ Location = new Point(x, y);
                 var lines = File.ReadAllLines(SettingsPath);
                 if (lines.Contains("rewrite")) mode = "rewrite";
                 else if (lines.Contains("sendto")) mode = "sendto";
+                else if (lines.Contains("openwith")) mode = "openwith";
                 suffix = !lines.Contains("nosuffix");
+                var e = lines.FirstOrDefault(l => l.StartsWith("ext="));
+                if (e is not null) ext = e[4..];
             }
         }
         catch { }
         _rbRewrite.Checked = mode == "rewrite";
         _rbSendTo.Checked = mode == "sendto";
+        _rbOpenWith.Checked = mode == "openwith";
         _rbDesktop.Checked = mode == "desktop";
         _chkSuffix.Checked = suffix;
+        _txtExt.Text = ext;
     }
 
     private void SaveSettings()
@@ -141,8 +175,9 @@ Location = new Point(x, y);
             Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
             File.WriteAllLines(SettingsPath, new[]
             {
-                _rbRewrite.Checked ? "rewrite" : _rbSendTo.Checked ? "sendto" : "desktop",
-                _chkSuffix.Checked ? "suffix" : "nosuffix"
+                _rbRewrite.Checked ? "rewrite" : _rbSendTo.Checked ? "sendto" : _rbOpenWith.Checked ? "openwith" : "desktop",
+                _chkSuffix.Checked ? "suffix" : "nosuffix",
+                "ext=" + _txtExt.Text
             });
         }
         catch (Exception ex) { Log($"× 設定を保存できません: {ex.Message}"); }
@@ -184,6 +219,13 @@ Location = new Point(x, y);
         }
         else if (ext == ".exe")
         {
+            if (_rbRewrite.Checked)
+            {
+                MessageBox.Show(this, "ショートカットではありません。\r\n.exe は「元のショートカットを書き換える」の対象外です。",
+                    Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                throw new InvalidOperationException("ショートカットではありません");
+            }
+
             target = file;
             args = "";
             workDir = Path.GetDirectoryName(file) ?? "";
@@ -219,13 +261,20 @@ Location = new Point(x, y);
             SaveShortcut(file, bbpcli, cmdArgs, workDir, icon, style, desc);
             result = "元のリンクを書き換え";
         }
-        else if (isLnk && _rbSendTo.Checked)
+        else if (_rbSendTo.Checked)
         {
             // 「送る」はショートカットの引数の末尾に、送られたファイルのパスを付けて起動する。
             // 同名は再登録とみなして上書きする。
             string sendTo = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.SendTo), linkName + ".lnk");
             SaveShortcut(sendTo, bbpcli, cmdArgs, workDir, icon, 1, desc);
             result = $"「送る」に {Path.GetFileName(sendTo)} を登録";
+        }
+        else if (_rbOpenWith.Checked)
+        {
+            // 「プログラムから開く」はコマンド末尾の "%1" に、選ばれたファイルのパスが入る
+            var exts = ParseExtensions(_txtExt.Text);
+            RegisterOpenWith(name, linkName, bbpcli, cmdArgs, icon, exts);
+            result = $"「プログラムから開く」に登録 ({string.Join(' ', exts)})";
         }
         else
         {
@@ -236,6 +285,47 @@ Location = new Point(x, y);
         }
 
         return $"○ {name}: {PeInfo.Describe(arch)} → {result}";
+    }
+
+    private static List<string> ParseExtensions(string text)
+    {
+        var invalid = Path.GetInvalidFileNameChars();
+        var list = new List<string>();
+        foreach (var raw in text.Split(new[] { ';', ',', ' ', '\t', '、' }, StringSplitOptions.RemoveEmptyEntries))
+        {
+            string e = raw.Trim();
+            if (!e.StartsWith('.')) e = "." + e;
+            if (e.Length < 2 || e.IndexOfAny(invalid) >= 0) throw new InvalidOperationException($"拡張子が不正です: {raw}");
+            if (!list.Contains(e, StringComparer.OrdinalIgnoreCase)) list.Add(e.ToLowerInvariant());
+        }
+        if (list.Count == 0) throw new InvalidOperationException("拡張子を入力してください");
+        return list;
+    }
+
+    /// <summary>HKCU に ProgID を作り、各拡張子の OpenWithProgids に登録する(管理者権限不要)。</summary>
+    private static void RegisterOpenWith(string name, string display, string bbpcli, string cmdArgs, string icon, List<string> exts)
+    {
+        string safe = new string(name.Select(c => char.IsLetterOrDigit(c) || c == '-' || c == '_' ? c : '_').ToArray());
+        string progId = "BbpcliApp." + safe;
+        string root = @"Software\Classes\" + progId;
+
+        using (var k = Registry.CurrentUser.CreateSubKey(root)) k.SetValue("", display);
+        using (var k = Registry.CurrentUser.CreateSubKey(root + @"\DefaultIcon")) k.SetValue("", icon);
+        using (var k = Registry.CurrentUser.CreateSubKey(root + @"\shell\open"))
+        {
+            k.SetValue("FriendlyAppName", display);
+            k.SetValue("Icon", icon); // 「プログラムから開く」のアイコンに使われるかは未確認(実機で試す)
+        }
+        using (var k = Registry.CurrentUser.CreateSubKey(root + @"\shell\open\command"))
+            k.SetValue("", $"\"{bbpcli}\" {cmdArgs} \"%1\"");
+
+        foreach (var ext in exts)
+        {
+            using var k = Registry.CurrentUser.CreateSubKey($@"Software\Classes\{ext}\OpenWithProgids");
+            k.SetValue(progId, "", RegistryValueKind.String);
+        }
+
+        SHChangeNotify(0x08000000 /* SHCNE_ASSOCCHANGED */, 0, IntPtr.Zero, IntPtr.Zero);
     }
 
     private static string ResolveBbpcli(string name)
