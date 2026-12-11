@@ -65,7 +65,7 @@ internal sealed class MainForm : Form
         Location = new Point(x, y);
 
         Location = new Point(x, y);
-        ClientSize = new Size(S(440), S(372));
+        ClientSize = new Size(S(360), S(372));
         MinimumSize = new Size(S(300), S(300));
         TopMost = true;
         AllowDrop = true;
@@ -74,7 +74,7 @@ internal sealed class MainForm : Form
         {
             Left = S(8),
             Top = S(8),
-            Width = S(424),
+            Width = S(344),
             Height = S(110),
             Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
             Text = "ここに .lnk または .exe ファイルを\nドラッグ&ドロップ",
@@ -87,24 +87,24 @@ internal sealed class MainForm : Form
             Text = "設定",
             Left = S(8),
             Top = S(126),
-            Width = S(424),
+            Width = S(344),
             Height = S(176),
             Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
         };
-        _rbSendTo = new RadioButton { Text = "「送る」に登録する", Left = S(12), Top = S(20), Width = S(400), Height = S(22) };
-        _rbOpenWith = new RadioButton { Text = "「プログラムから開く」に登録する", Left = S(12), Top = S(44), Width = S(400), Height = S(22) };
-        _lblExt = new Label { Text = "拡張子(; 区切り):", Left = S(32), Top = S(70), Width = S(130), Height = S(22), TextAlign = ContentAlignment.MiddleLeft };
-        _txtExt = new TextBox { Left = S(164), Top = S(70), Width = S(246), Height = S(22), Text = DefaultExt, ImeMode = ImeMode.Disable };
-        _rbRewrite = new RadioButton { Text = "元のショートカットを書き換える", Left = S(12), Top = S(96), Width = S(400), Height = S(22) };
-        _rbDesktop = new RadioButton { Text = "デスクトップにショートカットを作成する", Left = S(12), Top = S(120), Width = S(400), Height = S(22) };
-        _chkSuffix = new CheckBox { Text = "ショートカットに (bbpcli) を追加する", Left = S(12), Top = S(148), Width = S(400), Height = S(22) };
+        _rbSendTo = new RadioButton { Text = "「送る」に登録する", Left = S(12), Top = S(20), Width = S(320), Height = S(22) };
+        _rbOpenWith = new RadioButton { Text = "「プログラムから開く」に登録する", Left = S(12), Top = S(44), Width = S(320), Height = S(22) };
+        _lblExt = new Label { Text = "拡張子(; 区切り):", Left = S(32), Top = S(70), Width = S(110), Height = S(22), TextAlign = ContentAlignment.MiddleLeft };
+        _txtExt = new TextBox { Left = S(144), Top = S(70), Width = S(186), Height = S(22), Text = DefaultExt, ImeMode = ImeMode.Disable };
+        _rbRewrite = new RadioButton { Text = "元のショートカットを書き換える", Left = S(12), Top = S(96), Width = S(320), Height = S(22) };
+        _rbDesktop = new RadioButton { Text = "デスクトップにショートカットを作成する", Left = S(12), Top = S(120), Width = S(320), Height = S(22) };
+        _chkSuffix = new CheckBox { Text = "ショートカットに (bbpcli) を追加する", Left = S(12), Top = S(148), Width = S(320), Height = S(22) };
         group.Controls.AddRange(new Control[] { _rbSendTo, _rbOpenWith, _lblExt, _txtExt, _rbRewrite, _rbDesktop, _chkSuffix });
 
         _log = new TextBox
         {
             Left = S(8),
             Top = S(310),
-            Width = S(424),
+            Width = S(344),
             Height = S(88),
             Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
             Multiline = true,
