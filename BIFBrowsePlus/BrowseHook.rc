@@ -1,0 +1,65 @@
+// BrowseHook.rc
+// BrowseHookc32 / BrowseHookc64(Classic)と BrowseHookm32 / BrowseHookm64(Modern)の
+// 4つのフックDLLで共用するバージョン情報。DLL にはマニフェストを埋め込まない。
+//
+// 構成ごとの切り替えは、vcxproj の「リソース」→「プリプロセッサの定義」で行う。
+//   BBP_MODERN : Modern(BrowseHookm*)の構成にだけ定義する。未定義なら Classic(BrowseHookc*)
+//   BBP_X64    : x64 の構成にだけ定義する(_WIN64 が rc に渡る環境ではなくても動く)
+#include <windows.h>
+#include <winver.h>
+#include "BBPVersion.h"
+
+#ifdef BBP_MODERN
+ #if defined(_WIN64) || defined(BBP_X64)
+  #define BBP_INTERNAL_STR "BrowseHookm64\0"
+  #define BBP_ORIGINAL_STR "BrowseHookm64.dll\0"
+  #define BBP_DESC_STR     "BIFBrowsePlus hook DLL (Modern, 64-bit)\0"
+ #else
+  #define BBP_INTERNAL_STR "BrowseHookm32\0"
+  #define BBP_ORIGINAL_STR "BrowseHookm32.dll\0"
+  #define BBP_DESC_STR     "BIFBrowsePlus hook DLL (Modern, 32-bit)\0"
+ #endif
+#else
+ #if defined(_WIN64) || defined(BBP_X64)
+  #define BBP_INTERNAL_STR "BrowseHookc64\0"
+  #define BBP_ORIGINAL_STR "BrowseHookc64.dll\0"
+  #define BBP_DESC_STR     "BIFBrowsePlus hook DLL (Classic, 64-bit)\0"
+ #else
+  #define BBP_INTERNAL_STR "BrowseHookc32\0"
+  #define BBP_ORIGINAL_STR "BrowseHookc32.dll\0"
+  #define BBP_DESC_STR     "BIFBrowsePlus hook DLL (Classic, 32-bit)\0"
+ #endif
+#endif
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION BBP_VER_NUM
+ PRODUCTVERSION BBP_VER_NUM
+ FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
+#ifdef _DEBUG
+ FILEFLAGS VS_FF_DEBUG
+#else
+ FILEFLAGS 0x0L
+#endif
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_DLL
+ FILESUBTYPE VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"                        // 英語(米国) / Unicode
+        BEGIN
+            VALUE "CompanyName",      "\0"
+            VALUE "FileDescription",  BBP_DESC_STR
+            VALUE "FileVersion",      BBP_VER_STR
+            VALUE "InternalName",     BBP_INTERNAL_STR
+            VALUE "OriginalFilename", BBP_ORIGINAL_STR
+            VALUE "ProductName",      BBP_PRODUCT_STR
+            VALUE "ProductVersion",   BBP_VER_STR
+            VALUE "LegalCopyright",   BBP_COPYRIGHT
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END

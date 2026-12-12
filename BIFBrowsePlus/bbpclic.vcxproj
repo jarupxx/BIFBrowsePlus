@@ -161,6 +161,9 @@ if exist "$(SolutionDir)external\minhook\LICENSE.txt" copy /Y "$(SolutionDir)ext
 if exist "$(SolutionDir)external\minhook\LICENSE.txt" copy /Y "$(SolutionDir)external\minhook\LICENSE.txt" "$(OutDir)MinHook-LICENSE.txt"</Command>
       <Message>Copying license files to output directory</Message>
     </PostBuildEvent>
+    <ResourceCompile>
+      <PreprocessorDefinitions>_UNICODE;UNICODE;%(PreprocessorDefinitions);BBP_X64</PreprocessorDefinitions>
+    </ResourceCompile>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
@@ -186,6 +189,9 @@ if exist "$(SolutionDir)external\minhook\LICENSE.txt" copy /Y "$(SolutionDir)ext
 if exist "$(SolutionDir)external\minhook\LICENSE.txt" copy /Y "$(SolutionDir)external\minhook\LICENSE.txt" "$(OutDir)MinHook-LICENSE.txt"</Command>
       <Message>Copying license files to output directory</Message>
     </PostBuildEvent>
+    <ResourceCompile>
+      <PreprocessorDefinitions>_UNICODE;UNICODE;%(PreprocessorDefinitions);BBP_X64</PreprocessorDefinitions>
+    </ResourceCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="bbpcli.cpp" />
