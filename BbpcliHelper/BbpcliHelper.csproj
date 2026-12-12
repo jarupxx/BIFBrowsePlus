@@ -26,7 +26,7 @@
     <DebugType>none</DebugType>
   </PropertyGroup>
 
-  <Target Name="CopyToNativeBin" AfterTargets="Build">
+  <Target Name="CopyToNativeBin" AfterTargets="Build;Publish">
     <PropertyGroup>
       <NativeBinDir>$(MSBuildThisFileDirectory)..\BIFBrowsePlus\native\bin\</NativeBinDir>
     </PropertyGroup>
