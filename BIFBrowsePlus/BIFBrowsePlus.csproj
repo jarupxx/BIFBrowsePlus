@@ -53,7 +53,7 @@
 
   <!-- native\bin に置いたヘルパー/DLL を出力フォルダー(と publish 先)の直下へコピーする -->
   <ItemGroup>
-    <None Include="native\bin\bbpcli32.exe;native\bin\bbpcli64.exe;native\bin\BIFInject32.exe;native\bin\BIFInject64.exe;native\bin\BrowseHookcx86.dll;native\bin\BrowseHookcx64.dll;native\bin\BbpcliHelper.deps.json;native\bin\BbpcliHelper.dll;native\bin\BbpcliHelper.exe;native\bin\BbpcliHelper.runtimeconfig.json;">
+    <None Include="native\bin\bbpcli32.exe;native\bin\bbpcli64.exe;native\bin\BIFInject32.exe;native\bin\BIFInject64.exe;native\bin\BrowseHookcx86.dll;native\bin\BrowseHookcx64.dll;native\bin\BrowseHookmx86.dll;native\bin\BrowseHookmx64.dll;native\bin\BbpcliHelper.deps.json;native\bin\BbpcliHelper.dll;native\bin\BbpcliHelper.exe;native\bin\BbpcliHelper.runtimeconfig.json;">
       <Link>%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
