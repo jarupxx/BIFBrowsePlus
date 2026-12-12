@@ -22,6 +22,7 @@
 #include <shlwapi.h>
 #include <string>
 #include <MinHook.h>
+#include "BrowseHookGuard.h"
 
 #pragma comment(lib, "ole32.lib")
 #pragma comment(lib, "shell32.lib")
@@ -409,6 +410,7 @@ static DWORD WINAPI InitThread(LPVOID)
 BOOL APIENTRY DllMain(HMODULE hModule, DWORD reason, LPVOID)
 {
     if (reason == DLL_PROCESS_ATTACH) {
+        if (!BBP_ClaimHookSlot()) return FALSE;   // 既に Classic/Modern のどちらかが入っている
         g_hMod = hModule;
         DisableThreadLibraryCalls(hModule);
         if (HANDLE t = CreateThread(nullptr, 0, InitThread, nullptr, 0, nullptr))
