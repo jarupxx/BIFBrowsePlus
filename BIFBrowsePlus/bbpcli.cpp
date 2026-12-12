@@ -1,6 +1,6 @@
-﻿// bbpcli.cpp
+// bbpcli.cpp
 // 使い方: bbpcli.exe <target.exe> [args...]
-// 同じフォルダーの BrowseHookx86.dll / BrowseHookx64.dll を対象プロセスへ注入する。
+// 同じフォルダーの BrowseHookcx86.dll / BrowseHookcx64.dll を対象プロセスへ注入する。
 // 注意: ランチャーと対象アプリのビット数(32/64)を合わせること。
 // 動作要件: Windows 10 1709 以降 (IsWow64Process2 を使用)
 #include <windows.h>
@@ -10,9 +10,9 @@
 #pragma comment(lib, "shlwapi.lib")
 
 #ifdef _WIN64
-static constexpr const wchar_t* kHookDllName = L"BrowseHookx64.dll";
+static constexpr const wchar_t* kHookDllName = L"BrowseHookcx64.dll";
 #else
-static constexpr const wchar_t* kHookDllName = L"BrowseHookx86.dll";
+static constexpr const wchar_t* kHookDllName = L"BrowseHookcx86.dll";
 #endif
 
 static bool IsBlank(wchar_t c) { return c == L' ' || c == L'\t'; }

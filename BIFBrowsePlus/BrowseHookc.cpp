@@ -1,4 +1,4 @@
-﻿// BrowseHook.cpp
+// BrowseHookc.cpp
 // SHBrowseForFolderA/W をフックし、ulFlags に BIF_EDITBOX を追加する DLL
 // 依存: MinHook (https://github.com/TsudaKageyu/minhook)
 #include <windows.h>

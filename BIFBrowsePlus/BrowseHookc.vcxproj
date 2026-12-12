@@ -159,7 +159,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="BrowseHook.cpp" />
+    <ClCompile Include="BrowseHookc.cpp" />
     <ClCompile Include="..\external\minhook\src\buffer.c" />
     <ClCompile Include="..\external\minhook\src\hook.c" />
     <ClCompile Include="..\external\minhook\src\trampoline.c" />
