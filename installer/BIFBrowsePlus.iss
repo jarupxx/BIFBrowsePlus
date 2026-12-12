@@ -31,7 +31,7 @@ AppPublisher=jarupxx
 AppPublisherURL={#MyAppUrl}
 AppSupportURL={#MyAppUrl}/issues
 AppUpdatesURL={#MyAppUrl}/releases
-AppCopyright=Copyright (C) jarupxx 2024-2026
+AppCopyright=Copyright (C) jarupxx 2026
 DefaultDirName={autopf}\{#MyAppName}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
@@ -54,10 +54,10 @@ RestartApplications=no
 Name: "japanese"; MessagesFile: "compiler:Languages\Japanese.isl"
 
 [Files]
-; 設定ファイル（BIFBrowsePlus.dll.config）と BIFBrowsePlus.portable は、含めません。
+; 設定ファイル（bbpsettings.json / Helper.cfg）と BIFBrowsePlus.portable は、含めません。
 ; 含めると、ポータブル動作になったり、利用者の設定を上書きしたりします。
 ; BbpcliHelper.exe / .dll / .runtimeconfig.json / .deps.json と bbpcli32/64.exe は、publish フォルダーに入っているので、この1行でまとめて入ります。
-Source: "{#PublishDir}\*"; DestDir: "{app}"; Excludes: "*.pdb,BIFBrowsePlus.portable,BIFBrowsePlus.dll.config"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#PublishDir}\*"; DestDir: "{app}"; Excludes: "*.pdb,BIFBrowsePlus.portable,bbpsettings.json,Helper.cfg"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [InstallDelete]
 ; 以前のバージョンで同梱していて、いまは無いファイルを残さない
