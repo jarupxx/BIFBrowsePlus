@@ -1,0 +1,52 @@
+// BIFInject.rc
+// BIFInject32.exe / BIFInject64.exe のバージョン情報。
+// マニフェストを使う場合は、bbpcli.rc と同様に vcxproj の Manifest 項目で埋め込み、ここには書かない。
+//
+// 構成ごとの切り替えは、vcxproj の「リソース」→「プリプロセッサの定義」で行う。
+//   BBP_X64 : x64 の構成にだけ定義する(_WIN64 が rc に渡る環境ではなくても動く)
+#include <windows.h>
+#include <winver.h>
+#include "BBPVersion.h"
+
+#if defined(_WIN64) || defined(BBP_X64)
+ #define BBP_INTERNAL_STR "BIFInject64\0"
+ #define BBP_ORIGINAL_STR "BIFInject64.exe\0"
+ #define BBP_DESC_STR     "BIFBrowsePlus DLL injection helper (64-bit)\0"
+#else
+ #define BBP_INTERNAL_STR "BIFInject32\0"
+ #define BBP_ORIGINAL_STR "BIFInject32.exe\0"
+ #define BBP_DESC_STR     "BIFBrowsePlus DLL injection helper (32-bit)\0"
+#endif
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION BBP_VER_NUM
+ PRODUCTVERSION BBP_VER_NUM
+ FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
+#ifdef _DEBUG
+ FILEFLAGS VS_FF_DEBUG
+#else
+ FILEFLAGS 0x0L
+#endif
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_APP
+ FILESUBTYPE VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"                        // 英語(米国) / Unicode
+        BEGIN
+            VALUE "CompanyName",      "\0"
+            VALUE "FileDescription",  BBP_DESC_STR
+            VALUE "FileVersion",      BBP_VER_STR
+            VALUE "InternalName",     BBP_INTERNAL_STR
+            VALUE "OriginalFilename", BBP_ORIGINAL_STR
+            VALUE "ProductName",      BBP_PRODUCT_STR
+            VALUE "ProductVersion",   BBP_VER_STR
+            VALUE "LegalCopyright",   BBP_COPYRIGHT
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END

@@ -1,9 +1,10 @@
-﻿// BrowseHook.cpp
+// BrowseHookc.cpp
 // SHBrowseForFolderA/W をフックし、ulFlags に BIF_EDITBOX を追加する DLL
 // 依存: MinHook (https://github.com/TsudaKageyu/minhook)
 #include <windows.h>
 #include <shlobj.h>
 #include "MinHook.h"
+#include "BrowseHookGuard.h"
 
 typedef PIDLIST_ABSOLUTE (WINAPI *PFN_SHBrowseA)(LPBROWSEINFOA);
 typedef PIDLIST_ABSOLUTE (WINAPI *PFN_SHBrowseW)(LPBROWSEINFOW);
@@ -52,6 +53,7 @@ static DWORD WINAPI InitThread(LPVOID)
 BOOL WINAPI DllMain(HINSTANCE hInst, DWORD reason, LPVOID reserved)
 {
     if (reason == DLL_PROCESS_ATTACH) {
+        if (!BBP_ClaimHookSlot()) return FALSE;   // 既に Classic/Modern のどちらかが入っている
         DisableThreadLibraryCalls(hInst);
         // ローダロック中なので重い処理は避け、スレッドを作るだけにする
         HANDLE h = CreateThread(nullptr, 0, InitThread, nullptr, 0, nullptr);

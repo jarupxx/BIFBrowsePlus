@@ -1,4 +1,4 @@
-﻿// BIFInject.cpp
+// BIFInject.cpp
 // 使い方: BIFInject32.exe|BIFInject64.exe <pid> <dllパス>
 // 実行中のプロセスへ DLL を注入する常駐側ヘルパー。対象と同じビット数でビルドして使う。
 //   x86 ビルド → BIFInject32.exe / x64 ビルド → BIFInject64.exe

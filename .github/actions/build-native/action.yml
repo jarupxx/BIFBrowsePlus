@@ -27,6 +27,6 @@ runs:
 
         # csproj が publish フォルダーへコピーするファイルが、全部できたか確認する
         $bin = 'BIFBrowsePlus\native\bin'
-        foreach ($f in 'bbpcli32.exe', 'bbpcli64.exe', 'BIFInject32.exe', 'BIFInject64.exe', 'BrowseHookx86.dll', 'BrowseHookx64.dll', 'BbpcliHelper.deps.json', 'BbpcliHelper.dll', 'BbpcliHelper.exe', 'BbpcliHelper.runtimeconfig.json' ) {
+        foreach ($f in 'bbpcli32.exe', 'bbpcli64.exe', 'BIFInject32.exe', 'BIFInject64.exe', 'BrowseHookc32.dll', 'BrowseHookc64.dll', 'BrowseHookm32.dll', 'BrowseHookm64.dll', 'BbpcliHelper.deps.json', 'BbpcliHelper.dll', 'BbpcliHelper.exe', 'BbpcliHelper.runtimeconfig.json' ) {
           if (-not (Test-Path (Join-Path $bin $f))) { throw "Missing native output: $f" }
         }

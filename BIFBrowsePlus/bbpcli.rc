@@ -1,12 +1,40 @@
 // bbpcli.rc
-// アイコンとバージョン情報。マニフェストは bbpcli.manifest を vcxproj の Manifest 項目として
-// リンカーが埋め込むため、ここには書かない(二重指定すると CVT1100 エラーになる)。
+// bbpclic32 / bbpclic64 / bbpclim32 / bbpclim64 の4つのランチャーで共用するバージョン情報。
+// マニフェストは bbpcli.manifest を vcxproj の Manifest 項目としてリンカーが埋め込むため、
+// ここには書かない(二重指定すると CVT1100 エラーになる)。
+//
+// 構成ごとの切り替えは、vcxproj の「リソース」→「プリプロセッサの定義」で行う。
+//   BBP_MODERN : Modern(bbpclim*)の構成にだけ定義する。未定義なら Classic(bbpclic*)
+//   BBP_X64    : x64 の構成にだけ定義する(_WIN64 が rc に渡る環境ではなくても動く)
 #include <windows.h>
 #include <winver.h>
+#include "BBPVersion.h"
+
+#ifdef BBP_MODERN
+ #if defined(_WIN64) || defined(BBP_X64)
+  #define BBP_INTERNAL_STR "bbpclim64\0"
+  #define BBP_ORIGINAL_STR "bbpclim64.exe\0"
+  #define BBP_DESC_STR     "BIFBrowsePlus command-line launcher (Modern, 64-bit)\0"
+ #else
+  #define BBP_INTERNAL_STR "bbpclim32\0"
+  #define BBP_ORIGINAL_STR "bbpclim32.exe\0"
+  #define BBP_DESC_STR     "BIFBrowsePlus command-line launcher (Modern, 32-bit)\0"
+ #endif
+#else
+ #if defined(_WIN64) || defined(BBP_X64)
+  #define BBP_INTERNAL_STR "bbpclic64\0"
+  #define BBP_ORIGINAL_STR "bbpclic64.exe\0"
+  #define BBP_DESC_STR     "BIFBrowsePlus command-line launcher (Classic, 64-bit)\0"
+ #else
+  #define BBP_INTERNAL_STR "bbpclic32\0"
+  #define BBP_ORIGINAL_STR "bbpclic32.exe\0"
+  #define BBP_DESC_STR     "BIFBrowsePlus command-line launcher (Classic, 32-bit)\0"
+ #endif
+#endif
 
 VS_VERSION_INFO VERSIONINFO
- FILEVERSION 0,1,1,0
- PRODUCTVERSION 0,1,1,0
+ FILEVERSION BBP_VER_NUM
+ PRODUCTVERSION BBP_VER_NUM
  FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
 #ifdef _DEBUG
  FILEFLAGS VS_FF_DEBUG
@@ -22,13 +50,13 @@ BEGIN
         BLOCK "040904b0"                        // 英語(米国) / Unicode
         BEGIN
             VALUE "CompanyName",      "\0"
-            VALUE "FileDescription",  "BIFBrowsePlus command-line launcher\0"
-            VALUE "FileVersion",      "0.1.1.0\0"
-            VALUE "InternalName",     "bbpcli\0"
-            VALUE "OriginalFilename", "bbpcli.exe\0"
-            VALUE "ProductName",      "BIFBrowsePlus\0"
-            VALUE "ProductVersion",   "0.1.1.0\0"
-            VALUE "LegalCopyright",   "Copyright (C) 2026 jarupxx. All rights reserved.\0"
+            VALUE "FileDescription",  BBP_DESC_STR
+            VALUE "FileVersion",      BBP_VER_STR
+            VALUE "InternalName",     BBP_INTERNAL_STR
+            VALUE "OriginalFilename", BBP_ORIGINAL_STR
+            VALUE "ProductName",      BBP_PRODUCT_STR
+            VALUE "ProductVersion",   BBP_VER_STR
+            VALUE "LegalCopyright",   BBP_COPYRIGHT
         END
     END
     BLOCK "VarFileInfo"

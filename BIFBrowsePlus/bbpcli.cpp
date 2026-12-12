@@ -1,6 +1,11 @@
-﻿// bbpcli.cpp
-// 使い方: bbpcli.exe <target.exe> [args...]
-// 同じフォルダーの BrowseHookx86.dll / BrowseHookx64.dll を対象プロセスへ注入する。
+// bbpcli.cpp
+// 使い方: bbpclic32.exe <target.exe> [args...]   (他に bbpclic64 / bbpclim32 / bbpclim64)
+// 同じフォルダーの対応する BrowseHook DLL を対象プロセスへ注入する。
+//   bbpclic32.exe -> BrowseHookc32.dll  (Classic: 従来のダイアログ)
+//   bbpclic64.exe -> BrowseHookc64.dll
+//   bbpclim32.exe -> BrowseHookm32.dll  (Modern: 新しいダイアログ)
+//   bbpclim64.exe -> BrowseHookm64.dll
+// Modern 版は BBP_MODERN を定義してビルドする(vcxproj)。
 // 注意: ランチャーと対象アプリのビット数(32/64)を合わせること。
 // 動作要件: Windows 10 1709 以降 (IsWow64Process2 を使用)
 #include <windows.h>
@@ -9,10 +14,20 @@
 #include <string>
 #pragma comment(lib, "shlwapi.lib")
 
-#ifdef _WIN64
-static constexpr const wchar_t* kHookDllName = L"BrowseHookx64.dll";
+#if defined(BBP_MODERN)
+  #ifdef _WIN64
+  static constexpr const wchar_t* kHookDllName = L"BrowseHookm64.dll";
+  #else
+  static constexpr const wchar_t* kHookDllName = L"BrowseHookm32.dll";
+  #endif
+  static constexpr const wchar_t* kAppName = L"bbpclim";
 #else
-static constexpr const wchar_t* kHookDllName = L"BrowseHookx86.dll";
+  #ifdef _WIN64
+  static constexpr const wchar_t* kHookDllName = L"BrowseHookc64.dll";
+  #else
+  static constexpr const wchar_t* kHookDllName = L"BrowseHookc32.dll";
+  #endif
+  static constexpr const wchar_t* kAppName = L"bbpclic";
 #endif
 
 static bool IsBlank(wchar_t c) { return c == L' ' || c == L'\t'; }
@@ -101,8 +116,8 @@ int wmain()
 {
     std::wstring args = SkipFirstToken(GetCommandLineW());
     if (args.empty()) {
-        MessageBoxW(nullptr, L"使い方: bbpcli.exe <target.exe> [引数...]",
-                    L"bbpcli", MB_ICONINFORMATION);
+        MessageBoxW(nullptr, L"使い方: bbpclic32/64.exe, bbpclim32/64.exe <target.exe> [引数...]",
+                    kAppName, MB_ICONINFORMATION);
         return 1;
     }
 
@@ -113,7 +128,7 @@ int wmain()
     std::wstring dll = std::wstring(self) + L"\\" + kHookDllName;
     if (!PathFileExistsW(dll.c_str())) {
         std::wstring msg = std::wstring(kHookDllName) + L" が見つかりません。";
-        MessageBoxW(nullptr, msg.c_str(), L"bbpcli", MB_ICONERROR);
+        MessageBoxW(nullptr, msg.c_str(), kAppName, MB_ICONERROR);
         return 2;
     }
 
@@ -140,7 +155,7 @@ int wmain()
                             L"bbpcli を管理者として実行してください。(エラー %lu)", err);
         else
             swprintf_s(msg, L"起動に失敗しました (エラー %lu)", err);
-        MessageBoxW(nullptr, msg, L"bbpcli", MB_ICONERROR);
+        MessageBoxW(nullptr, msg, kAppName, MB_ICONERROR);
         return 3;
     }
 
@@ -149,7 +164,7 @@ int wmain()
         CloseHandle(pi.hThread);
         CloseHandle(pi.hProcess);
         MessageBoxW(nullptr, L"ビット数(32/64)が一致しません。対応するビルドのランチャー/DLLを使ってください。",
-                    L"bbpcli", MB_ICONERROR);
+                    kAppName, MB_ICONERROR);
         return 4;
     }
 
@@ -162,7 +177,7 @@ int wmain()
 
     if (!injected) {
         MessageBoxW(nullptr, L"DLLの注入に失敗しました。フックなしで起動しました。",
-                    L"bbpcli", MB_ICONWARNING);
+                    kAppName, MB_ICONWARNING);
     }
     return 0;
 }
