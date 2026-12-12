@@ -19,7 +19,7 @@ internal sealed class Injector
     readonly string _dir = AppContext.BaseDirectory;
 
     public static readonly string[] RequiredFiles =
-        ["BIFInject32.exe", "BIFInject64.exe", "BrowseHookcx86.dll", "BrowseHookcx64.dll"];
+        ["BIFInject32.exe", "BIFInject64.exe", "BrowseHookc32.dll", "BrowseHookc64.dll"];
 
     public IEnumerable<string> MissingFiles() =>
         RequiredFiles.Where(f => !File.Exists(Path.Combine(_dir, f)));
@@ -27,7 +27,7 @@ internal sealed class Injector
     public async Task<InjectResult> InjectAsync(uint pid, int bits)
     {
         string helper = Path.Combine(_dir, bits == 64 ? "BIFInject64.exe" : "BIFInject32.exe");
-        string dll = Path.Combine(_dir, bits == 64 ? "BrowseHookcx64.dll" : "BrowseHookcx86.dll");
+        string dll = Path.Combine(_dir, bits == 64 ? "BrowseHookc64.dll" : "BrowseHookc32.dll");
 
         int code = Spawn_Failed;
         int attempts = 0;

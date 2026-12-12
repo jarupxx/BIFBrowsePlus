@@ -1,7 +1,7 @@
 // BrowseHookm.cpp
 // SHBrowseForFolderA/W をフックし、IFileOpenDialog (FOS_PICKFOLDERS) で処理する DLL
 //
-// ビルド: x86 → BrowseHookmx86.dll / x64 → BrowseHookmx64.dll
+// ビルド: x86 → BrowseHookm32.dll / x64 → BrowseHookm64.dll
 //   リンク: ole32.lib shell32.lib shlwapi.lib uuid.lib + MinHook (libMinHook.x86/x64)
 //   C++17 以上。MinHook 以外のフックライブラリを使う場合は InstallHooks() だけ差し替える。
 //
