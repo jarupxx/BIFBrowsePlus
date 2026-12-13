@@ -1,11 +1,11 @@
 # BIFBrowsePlus
 <div align="center">
   <img
-    src="https://github.com/user-attachments/assets/a92120c0-ac17-46a7-b129-ebbaf278e008"
-    alt="BIFBrowsePlusの4コマ漫画 画像生成：Canva（AI）"
-    width="472"
+    src="https://github.com/user-attachments/assets/0fa4c080-978f-48b1-be79-25f8ad729cc4"
+    alt="BIFBrowsePlusの4コマ漫画 画像生成：Gemini（AI）"
+    width="800"
   />
-  <p>画像生成：Canva（AI）</p>
+  <p>画像生成：Gemini（AI）</p>
 </div>
 
 ## 概要
