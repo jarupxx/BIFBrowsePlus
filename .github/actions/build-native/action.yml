@@ -31,3 +31,7 @@ runs:
         foreach ($f in 'bbpclic32.exe', 'bbpclic64.exe', 'bbpclim32.exe', 'bbpclim64.exe', 'BIFInject32.exe', 'BIFInject64.exe', 'BrowseHookc32.dll', 'BrowseHookc64.dll', 'BrowseHookm32.dll', 'BrowseHookm64.dll', 'BbpcliHelper.deps.json', 'BbpcliHelper.dll', 'BbpcliHelper.exe', 'BbpcliHelper.runtimeconfig.json' ) {
           if (-not (Test-Path (Join-Path $bin $f))) { throw "Missing native output: $f" }
         }
+
+        # 仕様書・説明書(日本語ファイル名)は、名前を書かずにワイルドカードで数だけ確認する
+        $docs = @(Get-ChildItem -LiteralPath (Join-Path $bin 'Documents') -Filter 'BIFBrowsePlus_BbpcliHelper_*.md' -ErrorAction SilentlyContinue)
+        if ($docs.Count -lt 2) { throw "Missing documents in native\bin\Documents (found $($docs.Count), expected 2)" }
