@@ -12,14 +12,15 @@
     <ApplicationIcon>BbpcliHelper.ico</ApplicationIcon>
     <Description>Folder-selection dialogs get an edit box (BIF_EDITBOX). </Description>
     <Copyright>Copyright © jarupxx 2026</Copyright>
-    <VersionPrefix>0.1.1</VersionPrefix>
+    <VersionPrefix>0.2.0</VersionPrefix>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/jarupxx/BIFBrowsePlus</RepositoryUrl>
     <PackageProjectUrl>https://github.com/jarupxx/BIFBrowsePlus</PackageProjectUrl>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
-    <DebugType>none</DebugType>
+    <DebugType>full</DebugType>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">

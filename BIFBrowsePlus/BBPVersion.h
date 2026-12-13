@@ -5,8 +5,8 @@
 #ifndef BBP_VERSION_H
 #define BBP_VERSION_H
 
-#define BBP_VER_NUM     0,1,1,0
-#define BBP_VER_STR     "0.1.1.0\0"
+#define BBP_VER_NUM     0,2,0,0
+#define BBP_VER_STR     "0.2.0.0\0"
 #define BBP_PRODUCT_STR "BIFBrowsePlus\0"
 #define BBP_COPYRIGHT   "Copyright (C) 2026 jarupxx. All rights reserved.\0"
 
