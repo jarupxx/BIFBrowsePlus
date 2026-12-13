@@ -11,12 +11,18 @@ internal sealed class SettingsForm : Form
     const string ReleasesUrl = RepoUrl + "/releases";
     const string AppTitle = "BIFBrowsePlus";
 
-    const int CatNames = 0, CatPaths = 1, CatDisplay = 2, CatAutoStart = 3, CatBackup = 4, CatAbout = 5;
+    // Categories の並びと一致させる
+    const int CatDialog = 0, CatNames = 1, CatPaths = 2, CatDisplay = 3, CatAutoStart = 4, CatBackup = 5, CatAbout = 6;
+    const int ListNames = 0, ListPaths = 1;     // _lists の添字(カテゴリー番号とは別)
 
     readonly record struct Category(string Label, string Desc);
 
     static readonly Category[] Categories =
     [
+        new("ダイアログの種類",
+            "フォルダー選択に使用するダイアログを選びます。\r\n" +
+            "Classic：従来のダイアログ\r\n" +
+            "Modern：新しいダイアログ"),
         new("除外アプリ名",
             "登録したアプリには、入力欄が追加されなくなります。\r\n" +
             "実行ファイル名で指定します。大文字と小文字は区別しません。\r\n" +
@@ -45,7 +51,7 @@ internal sealed class SettingsForm : Form
 
     int S(int v) => (int)Math.Round(v * _scale);
     Rectangle R(int x, int y, int w, int h) => new(S(x), S(y), S(w), S(h));
-    readonly List<string>[] _lists;          // [CatNames] / [CatPaths] の作業用リスト
+    readonly List<string>[] _lists;          // [ListNames] / [ListPaths] の作業用リスト
     int _editingIndex = -1;                  // -1 = 新規追加モード
     readonly Font _boldFont;
 
@@ -61,6 +67,10 @@ internal sealed class SettingsForm : Form
     readonly Button _btnDown = new() { Text = "↓ 下へ" };
     readonly TextBox _input = new();
     readonly Button _btnAddOk = new() { Text = "リストへ追加" };
+
+    readonly Panel _dialogPanel = new();
+    readonly RadioButton _rbClassic = new() { Text = "Classic" };
+    readonly RadioButton _rbModern = new() { Text = "Modern" };
 
     static readonly string[] ColorModeLabels = ["システム", "ライト", "ダーク"];   // ColorModeSetting の順
     readonly Panel _displayPanel = new();
@@ -117,6 +127,7 @@ internal sealed class SettingsForm : Form
 
         BuildLayout();
         _cmbColorMode.SelectedIndex = (int)cur.ColorMode;
+        LoadDialogMode(cur.DialogMode);
         LoadBackupSettings();
 
         foreach (var c in Categories) _catList.Items.Add(c.Label);
@@ -163,6 +174,20 @@ internal sealed class SettingsForm : Form
         // 入力欄でEnterを押したら、「保存して閉じる」ではなく追加/更新にする
         _input.Enter += (_, _) => AcceptButton = _btnAddOk;
         _input.Leave += (_, _) => AcceptButton = _btnSave;
+
+        // ---- ダイアログの種類パネル ----
+        _dialogPanel.Bounds = R(RX, panelTop, RW, panelH);
+        _rbClassic.Bounds = R(0, 0, RW, 24);
+        _rbModern.Bounds = R(0, 26, RW, 24);
+        var dialogNote = new Label
+        {
+            Text = "※ 変更後に起動したアプリから反映されます。\r\n" +
+                   "※ すでに起動しているアプリは、そのアプリを再起動するまで変わりません。\r\n" +
+                   "※ 変更は「保存して閉じる」または「適用」を押すと保存されます。",
+            Bounds = R(0, 62, RW, 72)
+        };
+        _dialogPanel.Controls.AddRange([_rbClassic, _rbModern, dialogNote]);
+        Controls.Add(_dialogPanel);
 
         // ---- 表示パネル ----
         _displayPanel.Bounds = R(RX, panelTop, RW, panelH);
@@ -274,6 +299,7 @@ internal sealed class SettingsForm : Form
     {
         if (index < 0) return;
         _descLabel.Text = Categories[index].Desc;
+        _dialogPanel.Visible = index == CatDialog;
         _listPanel.Visible = index is CatNames or CatPaths;
         _displayPanel.Visible = index == CatDisplay;
         _startupPanel.Visible = index == CatAutoStart;
@@ -299,9 +325,19 @@ internal sealed class SettingsForm : Form
         }
     }
 
+    // ================================================================ ダイアログの種類
+
+    HookMode SelectedDialogMode => _rbModern.Checked ? HookMode.Modern : HookMode.Classic;
+
+    void LoadDialogMode(HookMode mode)
+    {
+        _rbClassic.Checked = mode == HookMode.Classic;
+        _rbModern.Checked = mode == HookMode.Modern;
+    }
+
     // ================================================================ 除外リストの編集
 
-    List<string> CurrentList => _lists[_catList.SelectedIndex];
+    List<string> CurrentList => _lists[_catList.SelectedIndex == CatNames ? ListNames : ListPaths];
 
     void RefreshList(int select)
     {
@@ -554,7 +590,7 @@ internal sealed class SettingsForm : Form
 
         ReloadFromStore();                       // 復元した内容を、この画面へ反映する
         RenderCategory(_catList.SelectedIndex);
-        MessageBox.Show(this, "復元しました。\n配色の変更は、再起動後に反映されます。", "バックアップの復元",
+        MessageBox.Show(this, "復元しました。\n配色の変更は、再起動後に反映されます。\nダイアログの種類は、これ以降に起動したアプリから反映されます。", "バックアップの復元",
                         MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 
@@ -562,12 +598,13 @@ internal sealed class SettingsForm : Form
     void ReloadFromStore()
     {
         var cur = _store.Current.Raw;
-        _lists[CatNames].Clear();
-        _lists[CatNames].AddRange(cur.ExcludeNames);
-        _lists[CatPaths].Clear();
-        _lists[CatPaths].AddRange(cur.ExcludePaths);
+        _lists[ListNames].Clear();
+        _lists[ListNames].AddRange(cur.ExcludeNames);
+        _lists[ListPaths].Clear();
+        _lists[ListPaths].AddRange(cur.ExcludePaths);
         ResetEditMode();
         _cmbColorMode.SelectedIndex = (int)cur.ColorMode;
+        LoadDialogMode(cur.DialogMode);
         LoadBackupSettings();
     }
 
@@ -577,9 +614,10 @@ internal sealed class SettingsForm : Form
     {
         try
         {
-            _store.SaveUiSettings(_lists[CatNames], _lists[CatPaths], (ColorModeSetting)_cmbColorMode.SelectedIndex,
+            _store.SaveUiSettings(_lists[ListNames], _lists[ListPaths], (ColorModeSetting)_cmbColorMode.SelectedIndex,
                                   _backupHoursValues[Math.Max(0, _cmbBackupHours.SelectedIndex)],
-                                  _backupKeepValues[Math.Max(0, _cmbBackupKeep.SelectedIndex)]);
+                                  _backupKeepValues[Math.Max(0, _cmbBackupKeep.SelectedIndex)],
+                                  SelectedDialogMode);
         }
         catch (Exception ex)
         {

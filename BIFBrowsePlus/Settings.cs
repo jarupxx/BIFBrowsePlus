@@ -29,6 +29,10 @@ internal sealed class Settings
     /// <summary>配色。System=Windowsのアプリのモードに従う / Light / Dark。反映は再起動後。</summary>
     public required ColorModeSetting ColorMode { get; set; }
 
+    /// <summary>フォルダー選択ダイアログの種類。Classic=従来のダイアログ / Modern=新しいダイアログ。
+    /// 変更後に起動したアプリから反映される(すでに注入済みのフックは、そのアプリが終了するまで残る)。</summary>
+    public required HookMode DialogMode { get; set; }
+
     /// <summary>設定を変更してから、この時間(時間単位)動作し続けたら安定版バックアップを作る。0 なら確認のたびに作る。</summary>
     public required double BackupStableHours { get; set; }
 
@@ -127,10 +131,10 @@ internal sealed class SettingsStore : IDisposable
         return true;
     }
 
-    /// <summary>設定画面の内容(除外アプリ名・除外パス・配色・バックアップ)をまとめて保存する(他のキーは保持する)。
+    /// <summary>設定画面の内容(除外アプリ名・除外パス・配色・バックアップ・ダイアログの種類)をまとめて保存する(他のキーは保持する)。
     /// 空白・重複(大文字小文字無視)は取り除く。保存時にコメントは失われる。</summary>
     public void SaveUiSettings(IEnumerable<string> names, IEnumerable<string> paths, ColorModeSetting colorMode,
-                               double backupStableHours, int backupKeep)
+                               double backupStableHours, int backupKeep, HookMode dialogMode)
     {
         lock (ConfigStore.WriteGate)
         {
@@ -144,6 +148,7 @@ internal sealed class SettingsStore : IDisposable
             obj[ConfigSchema.ColorMode] = colorMode.ToString();
             obj[ConfigSchema.BackupStableHours] = backupStableHours;
             obj[ConfigSchema.BackupKeep] = backupKeep;
+            obj[ConfigSchema.DialogMode] = dialogMode.ToString();
             ConfigStore.WriteText(obj.ToJsonString(ConfigStore.JsonOptions));
         }
         Reload();

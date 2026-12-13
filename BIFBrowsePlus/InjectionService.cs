@@ -10,7 +10,20 @@ internal sealed class InjectionService
     readonly SemaphoreSlim _gate = new(4);      // 同時に走らせるヘルパーの上限
     volatile bool _paused;
 
-    public InjectionService(SettingsStore settings) => _settings = settings;
+    public InjectionService(SettingsStore settings)
+    {
+        _settings = settings;
+        ApplyMode();
+    }
+
+    /// <summary>設定のダイアログの種類を Injector へ反映する。設定の再読み込みを知らせる仕組みは無いので、
+    /// 使う直前に読む。変更後に起動したプロセスから新しい種類になる(注入済みのフックはそのまま)。</summary>
+    HookMode ApplyMode()
+    {
+        var mode = _settings.Current.Raw.DialogMode;
+        _injector.Mode = mode;
+        return mode;
+    }
 
     public bool Paused
     {
@@ -18,7 +31,11 @@ internal sealed class InjectionService
         set => _paused = value;
     }
 
-    public IEnumerable<string> MissingFiles() => _injector.MissingFiles();
+    public IEnumerable<string> MissingFiles()
+    {
+        ApplyMode();                              // 現在の種類に必要な DLL を調べる
+        return _injector.MissingFiles();
+    }
 
     public void OnProcessStarted(uint pid)
     {
@@ -47,11 +64,12 @@ internal sealed class InjectionService
             await _gate.WaitAsync();
             try
             {
+                var mode = ApplyMode();                   // 待機中に設定が変わっていても、最新の種類で注入する
                 var r = await _injector.InjectAsync(pid, d.Bits);
                 if (r.Success)
-                    Log.Write(LogLevel.Info, $"injected pid={pid} x{d.Bits} {d.Path} (attempts={r.Attempts})");
+                    Log.Write(LogLevel.Info, $"injected pid={pid} x{d.Bits} {mode} {d.Path} (attempts={r.Attempts})");
                 else
-                    Log.Write(LogLevel.Info, $"inject failed pid={pid} x{d.Bits} {d.Path}: {r.Description} (attempts={r.Attempts})");
+                    Log.Write(LogLevel.Info, $"inject failed pid={pid} x{d.Bits} {mode} {d.Path}: {r.Description} (attempts={r.Attempts})");
             }
             finally { _gate.Release(); }
         }
