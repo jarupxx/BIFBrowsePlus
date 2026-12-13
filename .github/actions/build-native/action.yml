@@ -1,5 +1,5 @@
 name: Build native binaries
-description: Build the C++ projects (BrowseHook / BIFInject / bbpcli) for x64 and x86, and the .NET BbpcliHelper, into BIFBrowsePlus/native/bin
+description: Build the C++ projects (BrowseHookc/m / BIFInject / bbpclic/m) for x64 and x86, and the .NET BbpcliHelper, into BIFBrowsePlus/native/bin
 
 runs:
   using: composite
@@ -14,9 +14,10 @@ runs:
         if (-not $msbuild) { throw 'MSBuild.exe was not found' }
         Write-Host "MSBuild: $msbuild"
 
-        # C# プロジェクトは含めず、C++ の3つだけを、x64 と x86（Win32）でビルドする
+        # C# プロジェクトは含めず、C++ の5つだけを、x64 と x86（Win32）でビルドする。
+        # -t にはソリューション内の「プロジェクト名」（vcxproj のファイル名）を指定する。
         foreach ($plat in 'x64', 'x86') {
-          & $msbuild BIFBrowsePlus.sln -m -nologo -v:m -t:"BrowseHook;BIFInject;bbpcli" -p:Configuration=Release -p:Platform=$plat
+          & $msbuild BIFBrowsePlus.sln -m -nologo -v:m -t:"BrowseHookc;BrowseHookm;BIFInject;bbpclic;bbpclim" -p:Configuration=Release -p:Platform=$plat
           if ($LASTEXITCODE -ne 0) { throw "Native build failed ($plat)" }
         }
 
