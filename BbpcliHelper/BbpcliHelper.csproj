@@ -36,9 +36,17 @@
       <NativeBinFiles Include="$(TargetDir)$(AssemblyName).dll" />
       <NativeBinFiles Include="$(TargetDir)$(AssemblyName).runtimeconfig.json" />
       <NativeBinFiles Include="$(TargetDir)$(AssemblyName).deps.json" />
-    </ItemGroup>
+      <NativeBinFiles Include="$(TargetDir)$(AssemblyName).deps.json" />
+      <NativeBinFiles Include="$(TargetDir)$(AssemblyName).deps.json" />
+   </ItemGroup>
     <MakeDir Directories="$(NativeBinDir)" />
     <Copy SourceFiles="@(NativeBinFiles)" DestinationFolder="$(NativeBinDir)" SkipUnchangedFiles="false" />
+    <ItemGroup>
+      <DocumentsFiles Include="..\BIFBrowsePlus\Documents\BIFBrowsePlus_BbpcliHelper_仕様書.md" />
+      <DocumentsFiles Include="..\BIFBrowsePlus\Documents\BIFBrowsePlus_BbpcliHelper_説明書.md" />
+   </ItemGroup>
+    <MakeDir Directories="$(NativeBinDir)\Documents" />
+    <Copy SourceFiles="@(DocumentsFiles)" DestinationFolder="$(NativeBinDir)\Documents" SkipUnchangedFiles="false" />
   </Target>
 
   <ItemGroup>

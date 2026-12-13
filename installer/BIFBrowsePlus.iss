@@ -56,7 +56,7 @@ Name: "japanese"; MessagesFile: "compiler:Languages\Japanese.isl"
 [Files]
 ; 設定ファイル（bbpsettings.json / Helper.cfg）と BIFBrowsePlus.portable は、含めません。
 ; 含めると、ポータブル動作になったり、利用者の設定を上書きしたりします。
-; BbpcliHelper.exe / .dll / .runtimeconfig.json / .deps.json と bbpcli32/64.exe は、publish フォルダーに入っているので、この1行でまとめて入ります。
+; BbpcliHelper.exe / .dll / .runtimeconfig.json / .deps.json と bbpcli32/64.exe は、publish フォルダーに入っているので、この1行でまとめて入ります。Documents\ の仕様書・説明書も同様です。
 Source: "{#PublishDir}\*"; DestDir: "{app}"; Excludes: "*.pdb,BIFBrowsePlus.portable,bbpsettings.json,Helper.cfg"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [InstallDelete]
