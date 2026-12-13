@@ -1,4 +1,7 @@
 # BIFBrowsePlus
+
+A tray utility for Windows that adds an editable path box to folder selection dialogs, so you can type or paste a folder path directly.
+
 <div align="center">
   <img
     src="https://github.com/user-attachments/assets/0fa4c080-978f-48b1-be79-25f8ad729cc4"
@@ -9,8 +12,6 @@
 </div>
 
 ## 概要
-
-Legacy Folder Dialog Enhancer
 
 古いWindowsアプリのフォルダー選択ダイアログに、テキスト入力欄を追加するユーティリティです。
 
