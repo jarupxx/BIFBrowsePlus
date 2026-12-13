@@ -1,6 +1,6 @@
 # BIFBrowsePlus / bbpcli 仕様書
 
-**バージョン：** 0.1.1
+**バージョン：** 0.2.0
 
 **ライセンス：** MIT License
 
