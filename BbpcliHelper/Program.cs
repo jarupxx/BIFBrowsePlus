@@ -15,8 +15,13 @@ internal static class Program
 
 internal sealed class MainForm : Form
 {
-    private const string Bbpcli32Name = "bbpcli32.exe";
-    private const string Bbpcli64Name = "bbpcli64.exe";
+    // ダイアログの種類 × ビット数で使い分ける: bbpclic32/64(Classic)、bbpclim32/64(Modern)
+    // 以前の bbpcli32/64 も「すでに bbpcli 経由」の判定には含める
+    private static readonly HashSet<string> BbpcliNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "bbpclic32.exe", "bbpclic64.exe", "bbpclim32.exe", "bbpclim64.exe",
+        "bbpcli32.exe", "bbpcli64.exe"
+    };
     private const string Suffix = " (bbpcli)";
 
     private const string DefaultExt = ".png;.jpg;.jpeg;.bmp;.gif;.webp";
@@ -29,6 +34,8 @@ internal sealed class MainForm : Form
 
     private readonly double _scale;
     private readonly Label _drop;
+    private readonly RadioButton _rbClassic;
+    private readonly RadioButton _rbModern;
     private readonly RadioButton _rbRewrite;
     private readonly RadioButton _rbSendTo;
     private readonly RadioButton _rbOpenWith;
@@ -54,6 +61,9 @@ internal sealed class MainForm : Form
         AutoScaleMode = AutoScaleMode.None; // 自動スケーリングは使わず、座標を自前で DPI 倍する
         Font = new Font("Meiryo", 9f); // 子コントロールは自動で継承する(pt 指定なのでフォントは DPI に追従)
         Text = "bbpcli ヘルパー";
+        // ウィンドウ(タイトルバー・タスクバー)のアイコン。exe のアイコンとは別に、フォームへ明示的に設定する
+        using (var iconStream = typeof(MainForm).Assembly.GetManifestResourceStream("BbpcliHelper.ico"))
+            if (iconStream is not null) Icon = new Icon(iconStream);
         FormBorderStyle = FormBorderStyle.Sizable;
         StartPosition = FormStartPosition.Manual;
 
@@ -65,7 +75,7 @@ internal sealed class MainForm : Form
         Location = new Point(x, y);
 
         Location = new Point(x, y);
-        ClientSize = new Size(S(360), S(372));
+        ClientSize = new Size(S(360), S(488));
         MinimumSize = new Size(S(300), S(300));
         TopMost = true;
         AllowDrop = true;
@@ -82,11 +92,25 @@ internal sealed class MainForm : Form
             BorderStyle = BorderStyle.FixedSingle
         };
 
-        var group = new GroupBox
+        // ダイアログの種類(Classic / Modern)。設定のグループとは別のグループにして、独立して選べるようにする
+        var groupDialog = new GroupBox
+        {
+            Text = "ダイアログの種類",
+            Left = S(8),
+            Top = S(126),
+            Width = S(344),
+            Height = S(74),
+            Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
+        };
+        _rbClassic = new RadioButton { Text = "Classic（従来のダイアログ）", Left = S(12), Top = S(20), Width = S(320), Height = S(22) };
+        _rbModern = new RadioButton { Text = "Modern（新しいダイアログ）", Left = S(12), Top = S(44), Width = S(320), Height = S(22) };
+        groupDialog.Controls.AddRange(new Control[] { _rbClassic, _rbModern });
+
+        var groupSettings = new GroupBox
         {
             Text = "設定",
             Left = S(8),
-            Top = S(126),
+            Top = S(208),
             Width = S(344),
             Height = S(176),
             Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
@@ -98,12 +122,12 @@ internal sealed class MainForm : Form
         _rbRewrite = new RadioButton { Text = "元のショートカットを書き換える", Left = S(12), Top = S(96), Width = S(320), Height = S(22) };
         _rbDesktop = new RadioButton { Text = "デスクトップにショートカットを作成する", Left = S(12), Top = S(120), Width = S(320), Height = S(22) };
         _chkSuffix = new CheckBox { Text = "ショートカットに (bbpcli) を追加する", Left = S(12), Top = S(148), Width = S(320), Height = S(22) };
-        group.Controls.AddRange(new Control[] { _rbSendTo, _rbOpenWith, _lblExt, _txtExt, _rbRewrite, _rbDesktop, _chkSuffix });
+        groupSettings.Controls.AddRange(new Control[] { _rbSendTo, _rbOpenWith, _lblExt, _txtExt, _rbRewrite, _rbDesktop, _chkSuffix });
 
         _log = new TextBox
         {
             Left = S(8),
-            Top = S(310),
+            Top = S(392),
             Width = S(344),
             Height = S(88),
             Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
@@ -112,9 +136,9 @@ internal sealed class MainForm : Form
             ScrollBars = ScrollBars.Vertical
         };
 
-        Controls.AddRange(new Control[] { _drop, group, _log });
+        Controls.AddRange(new Control[] { _drop, groupDialog, groupSettings, _log });
 
-        foreach (Control c in new Control[] { this, _drop, group, _log })
+        foreach (Control c in new Control[] { this, _drop, groupDialog, groupSettings, _log })
         {
             c.AllowDrop = true;
             c.DragEnter += OnDragEnter;
@@ -127,6 +151,7 @@ internal sealed class MainForm : Form
 
         foreach (var rb in new[] { _rbRewrite, _rbSendTo, _rbOpenWith, _rbDesktop })
             rb.CheckedChanged += (_, _) => { UpdateSuffixEnabled(); SaveSettings(); };
+        _rbClassic.CheckedChanged += (_, _) => SaveSettings();   // Modern 側は排他なので Classic の変化だけで足りる
         _chkSuffix.CheckedChanged += (_, _) => SaveSettings();
         _txtExt.TextChanged += (_, _) => SaveSettings();
     }
@@ -144,7 +169,7 @@ internal sealed class MainForm : Form
     private void LoadSettings()
     {
         string mode = "desktop", ext = DefaultExt;
-        bool suffix = true;
+        bool suffix = true, modern = false;
         try
         {
             if (File.Exists(SettingsPath))
@@ -154,11 +179,14 @@ internal sealed class MainForm : Form
                 else if (lines.Contains("sendto")) mode = "sendto";
                 else if (lines.Contains("openwith")) mode = "openwith";
                 suffix = !lines.Contains("nosuffix");
+                modern = lines.Contains("modern");
                 var e = lines.FirstOrDefault(l => l.StartsWith("ext="));
                 if (e is not null) ext = e[4..];
             }
         }
         catch { }
+        _rbClassic.Checked = !modern;
+        _rbModern.Checked = modern;
         _rbRewrite.Checked = mode == "rewrite";
         _rbSendTo.Checked = mode == "sendto";
         _rbOpenWith.Checked = mode == "openwith";
@@ -177,6 +205,7 @@ internal sealed class MainForm : Form
             {
                 _rbRewrite.Checked ? "rewrite" : _rbSendTo.Checked ? "sendto" : _rbOpenWith.Checked ? "openwith" : "desktop",
                 _chkSuffix.Checked ? "suffix" : "nosuffix",
+                _rbModern.Checked ? "modern" : "classic",
                 "ext=" + _txtExt.Text
             });
         }
@@ -212,9 +241,7 @@ internal sealed class MainForm : Form
             (target, args, workDir, icon, style) = ReadShortcut(file);
             name = Path.GetFileNameWithoutExtension(file);
 
-            string tn = Path.GetFileName(target);
-            if (tn.Equals(Bbpcli32Name, StringComparison.OrdinalIgnoreCase) ||
-                tn.Equals(Bbpcli64Name, StringComparison.OrdinalIgnoreCase))
+            if (BbpcliNames.Contains(Path.GetFileName(target)))
                 throw new InvalidOperationException("すでに bbpcli 経由のショートカットです");
         }
         else if (ext == ".exe")
@@ -244,13 +271,13 @@ internal sealed class MainForm : Form
         var arch = PeInfo.Detect(target);
         string bbpcli = arch switch
         {
-            PeArch.X86 => ResolveBbpcli(Bbpcli32Name),
-            PeArch.X64 or PeArch.AnyCpu => ResolveBbpcli(Bbpcli64Name),
+            PeArch.X86 => ResolveBbpcli(BbpcliFileName(false)),
+            PeArch.X64 or PeArch.AnyCpu => ResolveBbpcli(BbpcliFileName(true)),
             PeArch.Arm64 => throw new InvalidOperationException("ARM64 は未対応です"),
             _ => throw new InvalidOperationException("32/64ビットを判定できませんでした")
         };
 
-        // bbpcli32.exe アプリパス 引数
+        // bbpclic32.exe / bbpclim64.exe など アプリパス 引数
         string cmdArgs = string.IsNullOrWhiteSpace(args) ? $"\"{target}\"" : $"\"{target}\" {args}";
         string desc = $"bbpcli 経由で起動: {target}";
         string linkName = name + (_chkSuffix.Checked ? Suffix : "");
@@ -327,6 +354,10 @@ internal sealed class MainForm : Form
 
         SHChangeNotify(0x08000000 /* SHCNE_ASSOCCHANGED */, 0, IntPtr.Zero, IntPtr.Zero);
     }
+
+    /// <summary>ダイアログの種類とビット数から、使う bbpcli を決める(bbpclic32 / bbpclic64 / bbpclim32 / bbpclim64)。</summary>
+    private string BbpcliFileName(bool x64) =>
+        (_rbModern.Checked ? "bbpclim" : "bbpclic") + (x64 ? "64" : "32") + ".exe";
 
     private static string ResolveBbpcli(string name)
     {
