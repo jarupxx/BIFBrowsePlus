@@ -8,10 +8,15 @@
 
 ## 1. 概要
 
-フォルダー選択ダイアログ（SHBrowseForFolder）に、パスを直接入力できる編集欄（BIF\_EDITBOX）を追加するツール。対象プロセスへフック DLL を注入し、SHBrowseForFolderA/W の `ulFlags` に BIF\_EDITBOX を加える。注入の方法は 2 通り。
+フォルダー選択ダイアログ（SHBrowseForFolder）を使いやすくするツール。対象プロセスへフック DLL を注入し、SHBrowseForFolderA/W をフックする。フックの動作は「ダイアログの種類」で選ぶ。
 
-- **BIFBrowsePlus.exe（常駐）**: 新しく起動したプロセスを監視し、条件に合うものへ自動で注入する。
-- **bbpcli.exe（ランチャー）**: 対象アプリを中断状態で起動し、注入してから再開する。常駐させずに 1 本だけ使う用途。
+- **Classic（従来のダイアログ）**: `ulFlags` に BIF\_EDITBOX を加え、従来のダイアログにパスを直接入力できる編集欄を追加する。
+- **Modern（新しいダイアログ）**: IFileOpenDialog（FOS\_PICKFOLDERS）に置き換えて、新しい形式のフォルダー選択ダイアログを表示する。
+
+種類ごとに専用のフック DLL とランチャーがある（3 章）。注入の方法は 2 通り。
+
+- **BIFBrowsePlus.exe（常駐）**: 新しく起動したプロセスを監視し、条件に合うものへ自動で注入する。種類は設定で選ぶ。
+- **bbpcli（ランチャー）**: 対象アプリを中断状態で起動し、注入してから再開する。常駐させずに 1 本だけ使う用途。種類は、使うランチャー（bbpclic / bbpclim）で決まる。
 
 ## 2. 動作環境
 
@@ -25,20 +30,46 @@
 | --- | --- |
 | BIFBrowsePlus.exe | 常駐アプリ（C# / .NET 10 WinForms） |
 | BIFInject32.exe / BIFInject64.exe | 実行中のプロセスへ DLL を注入するヘルパー。対象と同じビット数のものを使う |
-| BrowseHookx86.dll / BrowseHookx64.dll | フック DLL（MinHook 使用） |
-| bbpcli32.exe / bbpcli64.exe | ランチャー。対象と同じビット数のものを使う |
+| BrowseHookc32.dll / BrowseHookc64.dll | フック DLL（Classic。MinHook 使用） |
+| BrowseHookm32.dll / BrowseHookm64.dll | フック DLL（Modern。MinHook 使用） |
+| bbpclic32.exe / bbpclic64.exe | ランチャー（Classic）。対象と同じビット数のものを使う |
+| bbpclim32.exe / bbpclim64.exe | ランチャー（Modern）。対象と同じビット数のものを使う |
 | bbpsettings.json.default | 既定値のひな形（必須） |
 | bbpsettings.json | 利用者の設定（無ければ自動作成） |
 | BIFBrowsePlus.portable | ポータブル指定のマーカー（空ファイル。任意） |
 
-ヘルパーと DLL（計 4 ファイル）が exe の隣に無い場合、常駐アプリは起動時にバルーンで通知する。
+BIFInject32/64.exe と、現在のダイアログの種類の DLL 2 つ（計 4 ファイル）が exe の隣に無い場合、常駐アプリは起動時にバルーンで通知する。
 
 ## 4. フック DLL
 
-- `DLL_PROCESS_ATTACH` では、スレッドを 1 本作るだけにする（ローダーロック回避）。そのスレッドで MinHook を初期化し、shell32 の SHBrowseForFolderA / W をフックして有効にする。
+DLL は種類 × ビット数の 4 つ。共通の動作を 4.1、種類ごとの動作を 4.2 と 4.3 に書く。
+
+### 4.1 共通
+
+- `DLL_PROCESS_ATTACH` の最初に、名前付きミューテックス `Local\BIFBrowsePlus.Hook.<pid>` を作る。すでに存在すれば DllMain が FALSE を返し、ロードを失敗させる。同じプロセスに Classic と Modern の両方が入らないようにするための処理。ハンドルは閉じず、プロセスの終了まで「フック済み」の印にする。常駐アプリは、このミューテックスの有無で注入済みかを判定する（5.4）。同じ DLL がもう一度ロードされた場合は、LoadLibrary が既存のモジュールを返すだけで、DllMain は再実行されない。
+- ミューテックスの後は、スレッドを 1 本作るだけにする（ローダーロック回避）。そのスレッドで MinHook を初期化し、shell32 の SHBrowseForFolderA / W をフックして有効にする。
+- 注入後のアンロードはしない。
+
+### 4.2 Classic（BrowseHookc32 / BrowseHookc64）
+
 - フック関数は、呼び出し元の BROWSEINFO を書き換えず、コピーの `ulFlags` に BIF\_EDITBOX（0x0010）を加えて元の関数を呼ぶ。出力パラメーター `iImage` は呼び出し元へ書き戻す。引数が NULL ならそのまま元の関数へ渡す。
 - `DLL_PROCESS_DETACH` で MinHook を終了する（プロセス終了時は何もしない）。
-- 注入後のアンロードはしない。
+
+### 4.3 Modern（BrowseHookm32 / BrowseHookm64）
+
+SHBrowseForFolderA/W の呼び出しを、IFileOpenDialog によるフォルダー選択に置き換える。
+
+- ダイアログのオプションは `FOS_PICKFOLDERS | FOS_FILEMUSTEXIST | FOS_NOCHANGEDIR`。`BIF_RETURNONLYFSDIRS` が指定されていれば `FOS_FORCEFILESYSTEM` を加える。
+- `lpszTitle` は、ウィンドウのタイトルではなく、ダイアログ内の説明テキストとして表示する。
+- このフック専用のクライアント GUID を設定し、最後に開いたフォルダーや位置・サイズの保存先を、アプリ本来のファイルダイアログと分ける。
+- BFFCALLBACK は、非表示のプロキシウィンドウを HWND として渡して再現する。BFFM\_INITIALIZED と BFFM\_SELCHANGED を通知し、BFFM\_SETSELECTION（A/W）、BFFM\_ENABLEOK、BFFM\_SETOKTEXT を受け付ける。BFFM\_SETEXPANDED は開くフォルダーの指定として扱い、BFFM\_SETSTATUSTEXT は無視する。
+- 戻り値は、選ばれたフォルダーの PIDL。`pszDisplayName` と `iImage` も書き戻す。キャンセルは NULL を返す。
+- 次の場合は、置き換えずに元の SHBrowseForFolder を呼ぶ（BIF\_EDITBOX は加えない）。
+  - `BIF_BROWSEFORCOMPUTER`、`BIF_BROWSEFORPRINTER`、`BIF_BROWSEINCLUDEFILES`、`BIF_BROWSEINCLUDEURLS`、`BIF_SHAREABLE` のいずれかが指定されている。
+  - `pidlRoot` にデスクトップ以外が指定されている。
+  - IFileOpenDialog を生成できない。
+- 再入（A から W への内部呼び出しや、コールバック内からの再呼び出し）は、スレッドごとのフラグで素通しにする。
+- COM は呼び出しスレッドで初期化し（すでに別のスレッドモデルで初期化済みならそのまま使い）、終了時に対で解除する。
 
 ## 5. 常駐アプリ
 
@@ -80,9 +111,17 @@ WMI の `Win32_ProcessStartTrace` を購読する。購読に失敗した場合�
 ### 5.4 注入処理
 
 1. `injectDelayMs` だけ待つ（一時停止になったら中止）。同時に動かすヘルパーは 4 つまで。
-2. 対象と同じビット数の BIFInject32/64.exe を、`<pid> <DLL のフルパス>` で起動する。
-3. ヘルパーは、対象プロセスのメモリへ DLL パスを書き込み、`CreateRemoteThread` で `LoadLibraryW` を実行する。完了待ちは最大 10 秒。
-4. 終了コードで成否を判定する。
+2. 対象にすでにフック DLL（Classic・Modern のどちらでも）が入っていないか確認する。ミューテックス `Local\BIFBrowsePlus.Hook.<pid>` を開けたら、入っているので注入せず、成功として扱う。常駐アプリを再起動した後や、設定を変えた後でも、二重に注入しないための確認。
+3. 設定の `dialogMode` と、対象のビット数から、注入する DLL を決める（注入の直前の設定を使う）。
+
+   | dialogMode | 32 ビット | 64 ビット |
+   | --- | --- | --- |
+   | Classic | BrowseHookc32.dll | BrowseHookc64.dll |
+   | Modern | BrowseHookm32.dll | BrowseHookm64.dll |
+
+4. 対象と同じビット数の BIFInject32/64.exe を、`<pid> <DLL のフルパス>` で起動する。
+5. ヘルパーは、対象プロセスのメモリへ DLL パスを書き込み、`CreateRemoteThread` で `LoadLibraryW` を実行する。完了待ちは最大 10 秒。
+6. 終了コードで成否を判定する。
 
 | コード | 意味 | 再試行 |
 | --- | --- | --- |
@@ -92,21 +131,37 @@ WMI の `Win32_ProcessStartTrace` を購読する。購読に失敗した場合�
 | 12 | ビット数が一致しない | しない |
 | 13 | リモートメモリの確保・書き込みに失敗 | する |
 | 14 | CreateRemoteThread に失敗 | する |
-| 15 | LoadLibraryW が失敗 | する |
+| 15 | LoadLibraryW が失敗（DLL が無い場合や、別の種類のフックがすでに入っている場合を含む） | する |
 | 16 | プロセスがすでに無い | しない |
 | 17 | リモートスレッドが完了しない | しない |
 
-再試行は最大 3 回（間隔 300 ms）。ヘルパー自体が 20 秒で終わらなければ強制終了する。
+再試行は最大 3 回（間隔 300 ms）。ヘルパー自体が 20 秒で終わらなければ強制終了する。BIFInject は DLL のパスを受け取るだけで、Classic と Modern の区別は持たない。
 
 ### 5.5 一時停止
 
 一時停止中に起動したプロセスには注入しない。注入済みのフックは残る（終了時も同じ）。
 
+### 5.6 ダイアログの種類の切り替え
+
+- 設定画面の「ダイアログの種類」で、Classic（従来のダイアログ）と Modern（新しいダイアログ）を選ぶ。保存すると `dialogMode` に書き込まれる。
+- 変更は、保存した後に起動したプロセスから反映される。すでに注入済みのプロセスは、そのアプリを終了するまで元の種類のまま。フックの解除（アンロード）はしない。
+- 同じプロセスに両方の種類は入らない（4.1 のミューテックス、5.4 の手順 2）。
+- 既存の設定ファイルに `dialogMode` が無い場合は、ひな形の値（Classic）で補う。
+
 ## 6. bbpcli
 
-`bbpcli32.exe|bbpcli64.exe <target.exe> [引数...]`
+`bbpclic32.exe|bbpclic64.exe|bbpclim32.exe|bbpclim64.exe <target.exe> [引数...]`
 
-1. 自分と同じフォルダーの BrowseHookx86.dll（32 ビット版）または BrowseHookx64.dll（64 ビット版）を探す。
+名前の `c` は Classic、`m` は Modern を表す。どちらも動作は同じで、注入する DLL だけが違う。
+
+| ランチャー | 注入する DLL |
+| --- | --- |
+| bbpclic32.exe | BrowseHookc32.dll |
+| bbpclic64.exe | BrowseHookc64.dll |
+| bbpclim32.exe | BrowseHookm32.dll |
+| bbpclim64.exe | BrowseHookm64.dll |
+
+1. 自分と同じフォルダーの、上の表の DLL を探す。
 2. 対象 exe のフルパスを解決する。引用符があれば閉じ引用符まで、無ければ空白位置で区切りを伸ばしながら実在するファイルを探す（`.exe` は省略可）。解決できたら、そのフォルダーを作業ディレクトリにする。
 3. 対象を `CREATE_SUSPENDED` で起動し、ビット数が一致するか確認する。
 4. DLL を注入し、対象を再開する。注入に失敗しても、フックなしで対象は起動する（警告を表示）。
@@ -141,6 +196,7 @@ WMI の `Win32_ProcessStartTrace` を購読する。購読に失敗した場合�
 | logLevel | 文字列 | Info | Error / Info / Debug |
 | injectDelayMs | 整数 | 150 | 起動検知から注入までの待ち（0〜5000 ms） |
 | colorMode | 文字列 | System | System / Light / Dark（反映は再起動後） |
+| dialogMode | 文字列 | Classic | Classic / Modern。フォルダー選択ダイアログの種類（反映は変更後に起動したアプリから） |
 | backupStableHours | 数値 | 24 | 安定版バックアップの作成までの時間（0〜8760。0 は確認のたび） |
 | backupKeep | 整数 | 5 | 安定版バックアップの保持数（1〜50） |
 
@@ -183,15 +239,18 @@ bbpsettings.json を監視し（400 ms のデバウンス）、変更を自動�
 
 ## 11. 制限事項とセキュリティ
 
-- 対象は SHBrowseForFolder を使うダイアログのみ。IFileDialog による新しいフォルダー選択や、すでに BIF\_EDITBOX を指定しているアプリには効果がない。
+- 対象は SHBrowseForFolder を使うダイアログのみ。IFileDialog による新しいフォルダー選択には効果がない。Classic は、すでに BIF\_EDITBOX を指定しているアプリにも効果がない。
+- Modern は、ファイル・プリンター・コンピューターの選択や、ルートの指定、ダイアログの生成失敗のときは、元のダイアログをそのまま表示する（BIF\_EDITBOX も加えない）。
 - 常駐アプリは、起動後に始まったプロセスだけが対象。すでに動いているアプリには、再起動か bbpcli が必要。
+- ダイアログの種類を変えても、注入済みのアプリは元の種類のまま。反映には、そのアプリの再起動が必要。
 - 他プロセスへの DLL 注入を行うため、セキュリティソフトに検出されたり、アンチチートと衝突したりする場合がある。既定で署名付きアプリとアンチチート関連を除外している。オンラインゲームでの使用は勧めない。
 - 管理者権限で動くため、実行ファイル一式は管理者だけが書き換えられる場所に置くことを勧める。
 
 ## 12. ビルド
 
 - 常駐アプリ: .NET 10 SDK（net10.0-windows10.0.22000.0、WinForms、System.Management 10.0.0）。自己完結・単一ファイルで publish する。
-- ネイティブ（C++）: BrowseHook.cpp（MinHook が必要）、BIFInject.cpp、bbpcli.cpp を x86 と x64 でビルドし、`native\bin` に置く。publish 時に exe の隣へコピーされる。
+- ネイティブ（C++）: BrowseHookc.cpp（Classic）、BrowseHookm.cpp（Modern。ole32・shell32・shlwapi・uuid もリンクする）、BIFInject.cpp、bbpcli.cpp を x86 と x64 でビルドし、`native\bin` に置く。publish 時に exe の隣へコピーされる。フック DLL は BrowseHookGuard.h を共用する（4.1 のミューテックス）。ランチャーは Classic と Modern の 4 種類（bbpclic32 / bbpclic64 / bbpclim32 / bbpclim64）を作る。
+- バージョン情報（.rc）: bbpcli.rc、BIFInject.rc、BrowseHook.rc は、共通の BBPVersion.h を読む。バージョンを上げるときは BBPVersion.h だけを書き換える。構成ごとに、リソースのプリプロセッサ定義で切り替える（`BBP_MODERN`: Modern の構成にだけ定義。`BBP_X64`: x64 の構成にだけ定義）。
 - 配布: https://github.com/jarupxx/BIFBrowsePlus（MIT License、Copyright © jarupxx 2026）。
 
 ## 13. 管理用コマンド（インストーラー向け）
@@ -245,3 +304,97 @@ if errorlevel 1 (
     exit /b 1
 )
 ```
+
+## 14. bbpcli ヘルパー（ショートカット作成ツール）
+
+ドラッグ＆ドロップした .lnk または .exe を、bbpcli 経由で起動するように登録する GUI ツール。対象の実行ファイルのビット数と、選んだダイアログの種類から、使うランチャー（bbpclic32 / bbpclic64 / bbpclim32 / bbpclim64）を決める。ランチャーは、このツールと同じフォルダーから探す。
+
+画面は、ドロップ欄、「ダイアログの種類」、「設定」、ログ欄の順に並ぶ。
+
+- **ダイアログの種類**: Classic（従来のダイアログ）/ Modern（新しいダイアログ）。選んだ種類のランチャーを使う。
+- **設定（登録の方法）**: 次のいずれかを選ぶ。
+  - 「送る」に登録する
+  - 「プログラムから開く」に登録する（HKCU。管理者権限は不要。拡張子は `;` 区切りで指定し、既定は `.png;.jpg;.jpeg;.bmp;.gif;.webp`）
+  - 元のショートカットを書き換える（すでに bbpcli 経由のショートカットなら、ランチャーだけを選んだ種類に切り替える。14.2）
+  - デスクトップにショートカットを作成する
+- **登録の削除**: 設定グループの枠内（枠の中のコントロール上を含む）で右クリックし、メニューの「登録の削除…」を選ぶ。「送る」と「プログラムから開く」の登録を一覧にして、選んだものを削除する（14.1）。枠の見出しは「設定（右クリックで登録の削除）」とする。拡張子の入力欄は、標準の編集メニュー（切り取り・コピーなど）を表示する。
+- 「ショートカットに (bbpcli) を追加する」を選ぶと、名前の末尾に ` (bbpcli)` を付ける（元のショートカットを書き換える場合は無効）。
+- すでに bbpcli 経由になっているショートカット（bbpclic / bbpclim、以前の bbpcli32 / bbpcli64）は、新しく登録しない。「元のショートカットを書き換える」のときだけ、種類を切り替える（14.2）。
+- 種類を変えて登録し直すと、「送る」は同名のショートカットが新しい種類のものに置き換わる。デスクトップには、別名（`名前 (2).lnk` など）で作られる。
+- 設定は `%AppData%\BIFBrowsePlus\Helper.cfg` に保存する。ダイアログの種類は `modern` / `classic` の 1 行で、記載が無ければ Classic になる。
+
+### 14.1 「プログラムから開く」の登録と削除
+
+「プログラムから開く」に登録すると、HKCU（現在のユーザーのみ。管理者権限は不要）に次のキーと値を作る。
+
+| 場所 | 内容 |
+| --- | --- |
+| `HKCU\Software\Classes\BbpcliApp.<名前>` | ProgID。`<名前>` は対象のファイル名（拡張子なし）で、英数字・`-`・`_` 以外は `_` にする。下に `DefaultIcon` と `shell\open\command`（`"<ランチャー>" <引数> "%1"`）がある |
+| `HKCU\Software\Classes\<拡張子>\OpenWithProgids` | 登録した拡張子ごとに、値 `BbpcliApp.<名前>`（文字列、空）を 1 つ追加する |
+
+登録は、設定グループの右クリックメニュー「登録の削除…」で削除できる。ランチャーや対象の exe のファイルを消しただけでは、「プログラムから開く」の一覧に項目が残る。
+
+**メニューによる解除**
+
+1. メニューを選ぶと、次の登録を調べて一覧にする。登録が無ければ、ログに知らせて終わる。
+   - 「プログラムから開く」: `BbpcliApp.` で始まる ProgID。表示は「名前 \[登録されている拡張子\]」。
+   - 「送る」: SendTo フォルダーの .lnk のうち、リンク先が bbpcli（bbpclic / bbpclim、以前の bbpcli32 / bbpcli64）のもの。
+2. 解除するものにチェックを付ける（既定はすべて未選択。「すべて選択」もある）。「解除」を押すと確認が出る。この画面は、ヘルパーの左側（上端をそろえる）に最前面で表示する。左に収まらなければ右側に表示する。
+3. 「プログラムから開く」は、全拡張子の `OpenWithProgids` から値を消し、ProgID のキーを削除する。エクスプローラーが記録した `FileExts\<拡張子>\OpenWithProgids` の同名の値も、あれば消す（消せなくても失敗にはしない）。「送る」は、そのショートカットのファイルを削除する。
+4. 「プログラムから開く」を解除したときは、関連付けの変更を通知する（`SHCNE_ASSOCCHANGED`）。結果はログ欄に 1 件ずつ出る。
+
+デスクトップに作ったショートカットと、書き換えた元のショートカットは、この解除の対象外（ファイルを直接削除する）。
+
+**手動で解除する場合**（ヘルパーを使えないときの手順）。
+
+1. 登録した ProgID と拡張子を調べる。拡張子ごとに、`BbpcliApp.` で始まる値を探す。
+
+   ```
+   reg query "HKCU\Software\Classes\.png\OpenWithProgids"
+   ```
+
+2. 各拡張子の `OpenWithProgids` から、その値を削除する。
+
+   ```
+   reg delete "HKCU\Software\Classes\.png\OpenWithProgids" /v "BbpcliApp.<名前>" /f
+   ```
+
+3. ProgID のキーを削除する。
+
+   ```
+   reg delete "HKCU\Software\Classes\BbpcliApp.<名前>" /f
+   ```
+
+4. 「プログラムから開く」の一覧に残る場合は、エクスプローラーを再起動する（手動の解除では、変更の通知を送らない）。
+
+利用者が一覧から一度選ぶと、エクスプローラーが `HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\<拡張子>\OpenWithProgids` にも同じ名前の値を残すことがある。残っていれば、これも削除する。
+
+`BbpcliApp.` で始まるものをすべて削除する場合は、PowerShell で次のようにする。
+
+```powershell
+# 拡張子側の値(OpenWithProgids)を削除する
+Get-ChildItem 'HKCU:\Software\Classes' | Where-Object { $_.PSChildName -like '.*' } | ForEach-Object {
+    $p = Join-Path $_.PSPath 'OpenWithProgids'
+    if (Test-Path $p) {
+        (Get-Item $p).Property | Where-Object { $_ -like 'BbpcliApp.*' } |
+            ForEach-Object { Remove-ItemProperty -Path $p -Name $_ }
+    }
+}
+# ProgID のキーを削除する
+Get-ChildItem 'HKCU:\Software\Classes' | Where-Object { $_.PSChildName -like 'BbpcliApp.*' } |
+    Remove-Item -Recurse
+```
+
+同じ対象を拡張子の指定を変えて登録し直した場合、以前の拡張子の値も残る。すべての拡張子から削除すること。
+
+### 14.2 元のショートカットを書き換える（ダイアログの種類の切り替え）
+
+「元のショートカットを書き換える」を選んでいるときの動作。
+
+- ドロップしたのが、まだ bbpcli 経由でないショートカットなら、選んでいる種類（Classic / Modern）のランチャーを使うように書き換える。
+- すでに bbpcli 経由のショートカットなら、ランチャーだけを選んだ種類のものに差し替える。ビット数は変えない（bbpclic64 は bbpclim64 になる）。引数、作業フォルダー、アイコン、ウィンドウの状態は変えない。
+  - 新しいランチャーは、元のランチャーと同じフォルダーを先に探し、無ければヘルパーと同じフォルダーから探す。どちらにも無ければエラーにする。
+  - すでに選んだ種類なら、何も変えずに「変更なし」とログに出す。
+  - 以前の名前（bbpcli32 / bbpcli64）は Classic として扱う。Classic を選んでいても、新しい名前（bbpclic32 / bbpclic64）に更新する。
+- 「元のショートカットを書き換える」以外を選んでいるときは、すでに bbpcli 経由のショートカットはエラーにする（メッセージで、切り替えには書き換えを選ぶよう案内する）。
+
