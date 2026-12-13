@@ -15,10 +15,11 @@ internal static class ConfigSchema
     public const string ColorMode = "colorMode";
     public const string BackupStableHours = "backupStableHours";
     public const string BackupKeep = "backupKeep";
+    public const string DialogMode = "dialogMode";
 
     public static readonly string[] Keys =
         [ExcludeSigned, ExcludeNames, ExcludePaths, LogLevelKey, InjectDelayMs, ColorMode,
-         BackupStableHours, BackupKeep];
+         BackupStableHours, BackupKeep, DialogMode];
 
     public static string? Check(string key, JsonNode? v)
     {
@@ -42,6 +43,11 @@ internal static class ConfigSchema
                 return v is JsonValue c && c.TryGetValue<string>(out var mode) && mode is not null
                        && Enum.GetNames<ColorModeSetting>().Contains(mode, StringComparer.OrdinalIgnoreCase)
                     ? null : "System / Light / Dark のいずれかで指定してください";
+
+            case DialogMode:
+                return v is JsonValue d && d.TryGetValue<string>(out var dialog) && dialog is not null
+                       && Enum.GetNames<HookMode>().Contains(dialog, StringComparer.OrdinalIgnoreCase)
+                    ? null : "Classic / Modern のいずれかで指定してください";
 
             case BackupStableHours:
                 return v is JsonValue h && h.TryGetValue<double>(out double hv) && hv >= 0 && hv <= 8760

@@ -1,5 +1,6 @@
 using Microsoft.Win32;
 using System.Runtime.InteropServices;
+using System.Text.RegularExpressions;
 
 namespace BbpcliHelper;
 
@@ -16,12 +17,12 @@ internal static class Program
 internal sealed class MainForm : Form
 {
     // ダイアログの種類 × ビット数で使い分ける: bbpclic32/64(Classic)、bbpclim32/64(Modern)
-    // 以前の bbpcli32/64 も「すでに bbpcli 経由」の判定には含める
-    private static readonly HashSet<string> BbpcliNames = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "bbpclic32.exe", "bbpclic64.exe", "bbpclim32.exe", "bbpclim64.exe",
-        "bbpcli32.exe", "bbpcli64.exe"
-    };
+    // 以前の bbpcli32/64(種類の文字なし)も「すでに bbpcli 経由」の判定には含める
+    private static readonly Regex BbpcliNameRe =
+        new(@"^bbpcli(?<kind>[cm]?)(?<bits>32|64)\.exe$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+    // 「プログラムから開く」に作る ProgID の接頭辞(HKCU\Software\Classes\BbpcliApp.<名前>)
+    private const string ProgIdPrefix = "BbpcliApp.";
     private const string Suffix = " (bbpcli)";
 
     private const string DefaultExt = ".png;.jpg;.jpeg;.bmp;.gif;.webp";
@@ -67,12 +68,9 @@ internal sealed class MainForm : Form
         FormBorderStyle = FormBorderStyle.Sizable;
         StartPosition = FormStartPosition.Manual;
 
-        StartPosition = FormStartPosition.Manual;
-
         var area = Screen.FromPoint(Cursor.Position).WorkingArea;
-        int x = area.Left + (int)(area.Width * 0.65);
-        int y = area.Top + (int)(area.Height * 0.40);
-        Location = new Point(x, y);
+        int x = area.Left + (int)(area.Width * 0.65 / _scale);
+        int y = area.Top + (int)(area.Height * 0.34 / _scale);
 
         Location = new Point(x, y);
         ClientSize = new Size(S(360), S(488));
@@ -108,7 +106,7 @@ internal sealed class MainForm : Form
 
         var groupSettings = new GroupBox
         {
-            Text = "設定",
+            Text = "設定（右クリックで登録の解除）",
             Left = S(8),
             Top = S(208),
             Width = S(344),
@@ -123,6 +121,14 @@ internal sealed class MainForm : Form
         _rbDesktop = new RadioButton { Text = "デスクトップにショートカットを作成する", Left = S(12), Top = S(120), Width = S(320), Height = S(22) };
         _chkSuffix = new CheckBox { Text = "ショートカットに (bbpcli) を追加する", Left = S(12), Top = S(148), Width = S(320), Height = S(22) };
         groupSettings.Controls.AddRange(new Control[] { _rbSendTo, _rbOpenWith, _lblExt, _txtExt, _rbRewrite, _rbDesktop, _chkSuffix });
+
+        // 設定の枠内で右クリック → 「登録の解除…」。枠と、その中のコントロールに同じメニューを付ける
+        // (テキストボックスは、切り取り・コピーなどの標準メニューを残す)
+        var settingsMenu = new ContextMenuStrip();
+        settingsMenu.Items.Add("登録の解除…").Click += (_, _) => DeleteRegistrations();
+        groupSettings.ContextMenuStrip = settingsMenu;
+        foreach (Control c in groupSettings.Controls)
+            if (c is not TextBox) c.ContextMenuStrip = settingsMenu;
 
         _log = new TextBox
         {
@@ -241,8 +247,14 @@ internal sealed class MainForm : Form
             (target, args, workDir, icon, style) = ReadShortcut(file);
             name = Path.GetFileNameWithoutExtension(file);
 
-            if (BbpcliNames.Contains(Path.GetFileName(target)))
-                throw new InvalidOperationException("すでに bbpcli 経由のショートカットです");
+            var launcher = BbpcliNameRe.Match(Path.GetFileName(target));
+            if (launcher.Success)
+            {
+                // 元のショートカットを書き換える場合は、ランチャーだけを選んだ種類のものに切り替える
+                if (_rbRewrite.Checked) return SwitchLauncher(file, name, target, launcher);
+                throw new InvalidOperationException(
+                    "すでに bbpcli 経由のショートカットです(種類を切り替えるには「元のショートカットを書き換える」を選んでください)");
+            }
         }
         else if (ext == ".exe")
         {
@@ -333,7 +345,7 @@ internal sealed class MainForm : Form
     private static void RegisterOpenWith(string name, string display, string bbpcli, string cmdArgs, string icon, List<string> exts)
     {
         string safe = new string(name.Select(c => char.IsLetterOrDigit(c) || c == '-' || c == '_' ? c : '_').ToArray());
-        string progId = "BbpcliApp." + safe;
+        string progId = ProgIdPrefix + safe;
         string root = @"Software\Classes\" + progId;
 
         using (var k = Registry.CurrentUser.CreateSubKey(root)) k.SetValue("", display);
@@ -420,6 +432,174 @@ internal sealed class MainForm : Form
         }
     }
 
+    /// <summary>すでに bbpcli 経由のショートカットの、ランチャー(bbpclic / bbpclim)だけを、選んだ種類のものに差し替える。
+    /// 引数・作業フォルダー・アイコンなどは変えない。以前の名前(bbpcli32/64)は Classic として扱う。</summary>
+    private string SwitchLauncher(string lnkFile, string name, string currentExe, Match m)
+    {
+        string bits = m.Groups["bits"].Value;
+        string oldKind = m.Groups["kind"].Value.ToLowerInvariant() switch
+        {
+            "m" => "Modern",
+            "c" => "Classic",
+            _ => "Classic(旧名)"
+        };
+        string newKind = _rbModern.Checked ? "Modern" : "Classic";
+        string newName = (_rbModern.Checked ? "bbpclim" : "bbpclic") + bits + ".exe";
+
+        if (string.Equals(Path.GetFileName(currentExe), newName, StringComparison.OrdinalIgnoreCase))
+            return $"－ {name}: すでに {newKind} です(変更なし)";
+
+        // 元のランチャーと同じフォルダーを優先し、無ければヘルパーと同じフォルダーから探す
+        string candidate = Path.Combine(Path.GetDirectoryName(currentExe) ?? "", newName);
+        string newExe = File.Exists(candidate) ? candidate : ResolveBbpcli(newName);
+
+        SetShortcutTarget(lnkFile, newExe);
+        return $"○ {name}: {oldKind} → {newKind} に切り替え ({newName})";
+    }
+
+    /// <summary>既存の .lnk のリンク先だけを変える(引数・作業フォルダー・アイコンはそのまま)。</summary>
+    private static void SetShortcutTarget(string path, string exe)
+    {
+        var t = Type.GetTypeFromProgID("WScript.Shell") ?? throw new InvalidOperationException("WScript.Shell が使えません");
+        dynamic sh = Activator.CreateInstance(t)!;
+        dynamic lnk = null!;
+        try
+        {
+            lnk = sh.CreateShortcut(path);
+            lnk.TargetPath = exe;
+            lnk.Save();
+        }
+        finally
+        {
+            if (lnk is not null) Marshal.FinalReleaseComObject(lnk);
+            Marshal.FinalReleaseComObject(sh);
+        }
+    }
+
+    // ---- 登録の解除 ----
+
+    /// <summary>「送る」と「プログラムから開く」に登録したものを一覧にし、選んだものを解除する。</summary>
+    private void DeleteRegistrations()
+    {
+        List<Registration> items;
+        try { items = FindRegistrations(); }
+        catch (Exception ex) { Log($"× 登録を調べられません: {ex.Message}"); return; }
+
+        if (items.Count == 0)
+        {
+            Log("－ 解除できる登録はありません(「送る」「プログラムから開く」とも)");
+            return;
+        }
+
+        using var dlg = new RegistrationsDialog(items, S, Font);
+        if (dlg.ShowDialog(this) != DialogResult.OK) return;
+
+        bool openWithRemoved = false;
+        foreach (var r in dlg.Selected.ToList())
+        {
+            try
+            {
+                RemoveRegistration(r);
+                openWithRemoved |= !r.IsSendTo;
+                Log($"○ 解除: {r.Display}");
+            }
+            catch (Exception ex) { Log($"× {r.Display}: {ex.Message}"); }
+        }
+        if (openWithRemoved)
+            SHChangeNotify(0x08000000 /* SHCNE_ASSOCCHANGED */, 0, IntPtr.Zero, IntPtr.Zero);
+    }
+
+    private static List<Registration> FindRegistrations()
+    {
+        var list = new List<Registration>();
+
+        // 「プログラムから開く」: HKCU\Software\Classes\BbpcliApp.<名前> と、各拡張子の OpenWithProgids の値
+        using (var classes = Registry.CurrentUser.OpenSubKey(@"Software\Classes"))
+        {
+            if (classes is not null)
+            {
+                var names = classes.GetSubKeyNames();
+                foreach (var progId in names.Where(n => n.StartsWith(ProgIdPrefix, StringComparison.OrdinalIgnoreCase)))
+                {
+                    string title;
+                    using (var k = classes.OpenSubKey(progId)) title = k?.GetValue("") as string ?? progId;
+                    var exts = names.Where(n => n.StartsWith('.') && HasOpenWithProgId(classes, n, progId)).ToList();
+                    list.Add(new Registration
+                    {
+                        IsSendTo = false,
+                        Key = progId,
+                        Display = $"「プログラムから開く」 {title}  [{string.Join(' ', exts)}]"
+                    });
+                }
+            }
+        }
+
+        // 「送る」: SendTo フォルダーの .lnk のうち、リンク先が bbpcli のもの
+        string sendTo = Environment.GetFolderPath(Environment.SpecialFolder.SendTo);
+        if (Directory.Exists(sendTo))
+        {
+            foreach (var f in Directory.EnumerateFiles(sendTo, "*.lnk"))
+            {
+                try
+                {
+                    var (target, _, _, _, _) = ReadShortcut(f);
+                    if (BbpcliNameRe.IsMatch(Path.GetFileName(target)))
+                        list.Add(new Registration
+                        {
+                            IsSendTo = true,
+                            Key = f,
+                            Display = $"「送る」 {Path.GetFileNameWithoutExtension(f)}"
+                        });
+                }
+                catch { }     // 読めないショートカットは対象外
+            }
+        }
+        return list;
+    }
+
+    private static bool HasOpenWithProgId(RegistryKey classes, string ext, string progId)
+    {
+        using var k = classes.OpenSubKey(ext + @"\OpenWithProgids");
+        return k is not null && k.GetValueNames().Contains(progId, StringComparer.OrdinalIgnoreCase);
+    }
+
+    private static void RemoveRegistration(Registration r)
+    {
+        if (r.IsSendTo) File.Delete(r.Key);
+        else RemoveOpenWith(r.Key);
+    }
+
+    /// <summary>各拡張子の OpenWithProgids から値を消し、ProgID のキーを消す。</summary>
+    private static void RemoveOpenWith(string progId)
+    {
+        using (var classes = Registry.CurrentUser.OpenSubKey(@"Software\Classes", writable: true))
+        {
+            if (classes is not null)
+            {
+                foreach (var ext in classes.GetSubKeyNames().Where(n => n.StartsWith('.')))
+                {
+                    using var k = classes.OpenSubKey(ext + @"\OpenWithProgids", writable: true);
+                    k?.DeleteValue(progId, throwOnMissingValue: false);
+                }
+                classes.DeleteSubKeyTree(progId, throwOnMissingSubKey: false);
+            }
+        }
+
+        // 利用者が一覧から選んだときに、エクスプローラーが記録する値(あれば)も消す
+        try
+        {
+            using var fileExts = Registry.CurrentUser.OpenSubKey(
+                @"Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts", writable: true);
+            if (fileExts is null) return;
+            foreach (var ext in fileExts.GetSubKeyNames())
+            {
+                using var k = fileExts.OpenSubKey(ext + @"\OpenWithProgids", writable: true);
+                k?.DeleteValue(progId, throwOnMissingValue: false);
+            }
+        }
+        catch { }     // こちらは補助。消せなくても全体は失敗にしない
+    }
+
     private static string UniquePath(string path)
     {
         if (!File.Exists(path)) return path;
@@ -433,4 +613,108 @@ internal sealed class MainForm : Form
     }
 
     private void Log(string line) => _log.AppendText(line + "\r\n");
+}
+
+/// <summary>解除の候補になる登録(「送る」のショートカット、または「プログラムから開く」の ProgID)。</summary>
+internal sealed class Registration
+{
+    public required bool IsSendTo { get; init; }
+    /// <summary>「送る」はショートカットのパス、「プログラムから開く」は ProgID。</summary>
+    public required string Key { get; init; }
+    public required string Display { get; init; }
+    public override string ToString() => Display;
+}
+
+/// <summary>登録の一覧を出し、解除するものにチェックを付けてもらうダイアログ。</summary>
+internal sealed class RegistrationsDialog : Form
+{
+    private readonly CheckedListBox _list;
+    private readonly Button _btnDelete;
+    private readonly int _gap;
+
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    public IEnumerable<Registration> Selected => _list.CheckedItems.Cast<Registration>();
+
+    public RegistrationsDialog(IReadOnlyList<Registration> items, Func<int, int> S, Font font)
+    {
+        AutoScaleMode = AutoScaleMode.None;
+        Font = font;
+        Text = "登録の解除";
+        FormBorderStyle = FormBorderStyle.Sizable;
+        MinimizeBox = false;
+        MaximizeBox = false;
+        ShowInTaskbar = false;
+        // メイン画面は TopMost なので、こちらも TopMost にして裏に回らないようにする。
+        // 位置は OnLoad で、メイン画面の左側に決める。
+        TopMost = true;
+        StartPosition = FormStartPosition.Manual;
+        _gap = S(8);
+        ClientSize = new Size(S(440), S(260));
+        MinimumSize = new Size(S(360), S(200));
+
+        var label = new Label
+        {
+            Text = "解除する登録にチェックを付けてください。",
+            Dock = DockStyle.Top,
+            Height = S(28),
+            TextAlign = ContentAlignment.MiddleLeft,
+            Padding = new Padding(S(8), 0, 0, 0)
+        };
+        _list = new CheckedListBox { Dock = DockStyle.Fill, CheckOnClick = true, HorizontalScrollbar = true, IntegralHeight = false };
+        foreach (var r in items) _list.Items.Add(r);
+
+        var close = new Button { Text = "キャンセル", Width = S(90), Height = S(30), DialogResult = DialogResult.Cancel };
+        _btnDelete = new Button { Text = "解除", Width = S(90), Height = S(30), Enabled = false };
+        var all = new Button { Text = "すべて選択", Width = S(100), Height = S(30) };
+        var panel = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Bottom,
+            Height = S(44),
+            FlowDirection = FlowDirection.RightToLeft,    // 先に入れたものが右端
+            Padding = new Padding(S(8), S(6), S(8), S(6))
+        };
+        panel.Controls.AddRange(new Control[] { close, _btnDelete, all });
+
+        // Dock の順序: Fill を先に、Bottom・Top を後に追加する
+        Controls.Add(_list);
+        Controls.Add(panel);
+        Controls.Add(label);
+        CancelButton = close;
+
+        _list.ItemCheck += (_, e) =>
+        {
+            int n = _list.CheckedItems.Count;
+            if (e.NewValue == CheckState.Checked && e.CurrentValue != CheckState.Checked) n++;
+            else if (e.NewValue != CheckState.Checked && e.CurrentValue == CheckState.Checked) n--;
+            _btnDelete.Enabled = n > 0;
+        };
+        all.Click += (_, _) =>
+        {
+            for (int i = 0; i < _list.Items.Count; i++) _list.SetItemChecked(i, true);
+        };
+        _btnDelete.Click += (_, _) =>
+        {
+            int n = _list.CheckedItems.Count;
+            if (MessageBox.Show(this, $"選択した {n} 件の登録を解除します。よろしいですか?", Text,
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                DialogResult = DialogResult.OK;
+        };
+    }
+
+    /// <summary>メイン画面の左側(上端をそろえる)に置く。左に収まらなければ右側、どちらも無理なら画面の左端。</summary>
+    protected override void OnLoad(EventArgs e)
+    {
+        base.OnLoad(e);
+        if (Owner is null) return;
+
+        var area = Screen.FromControl(Owner).WorkingArea;
+        int x = Owner.Left - Width - _gap;
+        if (x < area.Left)
+        {
+            int right = Owner.Right + _gap;
+            x = right + Width <= area.Right ? right : area.Left;
+        }
+        int y = Math.Max(area.Top, Math.Min(Owner.Top, area.Bottom - Height));
+        Location = new Point(x, y);
+    }
 }
