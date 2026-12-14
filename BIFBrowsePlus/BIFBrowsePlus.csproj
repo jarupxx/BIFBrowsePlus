@@ -56,7 +56,7 @@
 
   <!-- 仕様書・説明書は Documents フォルダーの中へコピーする -->
   <ItemGroup>
-    <None Include="native\bin\Documents\BIFBrowsePlus_BbpcliHelper_仕様書.md;native\bin\Documents\BIFBrowsePlus_BbpcliHelper_説明書.md">
+    <None Include="native\bin\Documents\BIFBrowsePlus_BbpcliHelper_仕様書.md;native\bin\Documents\BIFBrowsePlus_BbpcliHelper_説明書.md;native\bin\MinHook-LICENSE.txt">
       <Link>Documents\%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>

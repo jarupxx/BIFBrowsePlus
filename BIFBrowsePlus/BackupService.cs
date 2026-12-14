@@ -64,14 +64,14 @@ internal static class BackupService
                         if (broken is null) return new(false, null, null);   // 退避できないなら上書きしない
                     }
                     ConfigStore.WriteText(ConfigStore.ReadAllTextShared(b.FilePath));
-                    Log.Write(LogLevel.Info, $"設定ファイルをバックアップから復元しました: {Describe(b)}");
+                    Log.Write(LogLevel.Info, Str.LogRestoredOnStartup(Describe(b)));
                     return new(true, Describe(b), broken);
                 }
             }
         }
         catch (Exception ex)
         {
-            Log.Write(LogLevel.Error, $"起動時のバックアップ復元に失敗: {ex.Message}");
+            Log.Write(LogLevel.Error, Str.LogStartupRestoreFailed(ex.Message));
         }
         return new(false, null, null);
     }
@@ -95,7 +95,7 @@ internal static class BackupService
         }
         catch (Exception ex)
         {
-            Log.Write(LogLevel.Error, $"終了時のバックアップに失敗: {ex.Message}");
+            Log.Write(LogLevel.Error, Str.LogExitBackupFailed(ex.Message));
         }
     }
 
@@ -113,20 +113,20 @@ internal static class BackupService
                 {
                     if (!File.Exists(ConfigStore.FilePath) || !IsReadable(ConfigStore.FilePath))
                     {
-                        message = "設定ファイルを読み込めないため、バックアップを作成できませんでした。";
+                        message = Str.BackupUnreadable;
                         return false;
                     }
                     text = ConfigStore.ReadAllTextShared(ConfigStore.FilePath);
                 }
                 WriteBackupFile(Path.Combine(BackupDirectory, LatestName), text);
             }
-            message = "最新のバックアップを作成しました。\r\n(保存済みの設定が対象です)";
+            message = Str.BackupCreated;
             return true;
         }
         catch (Exception ex)
         {
-            Log.Write(LogLevel.Error, $"バックアップの作成に失敗: {ex.Message}");
-            message = "バックアップを作成できませんでした。\r\n\r\n" + ex.Message;
+            Log.Write(LogLevel.Error, Str.LogBackupFailed(ex.Message));
+            message = Str.BackupCreateFailed(ex.Message);
             return false;
         }
     }
@@ -161,12 +161,12 @@ internal static class BackupService
                 int seq = NextSeq(BackupKind.Stable);
                 WriteBackupFile(NumberedPath(BackupKind.Stable, seq, DateTime.UtcNow), text);
                 Prune(BackupKind.Stable);
-                Log.Write(LogLevel.Info, $"安定版バックアップを作成しました (#{seq})");
+                Log.Write(LogLevel.Info, Str.LogStableCreated(seq));
             }
         }
         catch (Exception ex)
         {
-            Log.Write(LogLevel.Error, $"安定版バックアップの作成に失敗: {ex.Message}");
+            Log.Write(LogLevel.Error, Str.LogStableFailed(ex.Message));
         }
     }
 
@@ -210,7 +210,7 @@ internal static class BackupService
         }
         catch (Exception ex)
         {
-            Log.Write(LogLevel.Error, $"バックアップ一覧を取得できません: {ex.Message}");
+            Log.Write(LogLevel.Error, Str.LogBackupListFailed(ex.Message));
         }
         return list;
     }
@@ -262,12 +262,12 @@ internal static class BackupService
         }
         catch (Exception ex)
         {
-            Log.Write(LogLevel.Error, $"バックアップの復元に失敗: {ex.Message}");
+            Log.Write(LogLevel.Error, Str.LogRestoreFailed(ex.Message));
             error = ex.Message;
             return false;
         }
 
-        Log.Write(LogLevel.Info, $"バックアップから復元しました: {Describe(entry)} ({scope})");
+        Log.Write(LogLevel.Info, Str.LogRestored(Describe(entry), scope));
         _store?.Reload();                                                    // 復元した内容をアプリへ反映する
         error = "";
         return true;
@@ -278,9 +278,9 @@ internal static class BackupService
         string date = e.SavedUtc.ToLocalTime().ToString("yyyy/MM/dd HH:mm", CultureInfo.InvariantCulture);
         return e.Kind switch
         {
-            BackupKind.Latest => $"最新の設定　{date}",
-            BackupKind.Stable => $"安定版 #{e.Seq}　{date}",
-            _ => $"復元前の設定 #{e.Seq}　{date}"
+            BackupKind.Latest => Str.BackupLatest(date),
+            BackupKind.Stable => Str.BackupStable(e.Seq, date),
+            _ => Str.BackupPreRestore(e.Seq, date)
         };
     }
 
@@ -313,7 +313,7 @@ internal static class BackupService
         foreach (var b in GetBackups().Where(b => b.Kind == kind).OrderByDescending(b => b.Seq).Skip(Keep))
         {
             try { File.Delete(b.FilePath); }
-            catch (Exception ex) { Log.Write(LogLevel.Error, $"古いバックアップを削除できません: {ex.Message}"); }
+            catch (Exception ex) { Log.Write(LogLevel.Error, Str.LogOldBackupDeleteFailed(ex.Message)); }
         }
     }
 

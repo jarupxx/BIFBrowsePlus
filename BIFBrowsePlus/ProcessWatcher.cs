@@ -22,20 +22,20 @@ internal sealed class ProcessWatcher : IDisposable
             _wmi.EventArrived += (_, e) =>
             {
                 try { ProcessStarted?.Invoke(Convert.ToUInt32(e.NewEvent["ProcessID"])); }
-                catch (Exception ex) { Log.Write(LogLevel.Error, $"起動イベントの処理に失敗: {ex.Message}"); }
+                catch (Exception ex) { Log.Write(LogLevel.Error, Str.LogStartEventFailed(ex.Message)); }
             };
             _wmi.Stopped += (_, _) =>
             {
                 if (_disposed) return;
-                Log.Write(LogLevel.Error, "WMI 監視が停止しました");
+                Log.Write(LogLevel.Error, Str.LogWmiStopped);
                 StartPolling();
             };
             _wmi.Start();
-            Log.Write(LogLevel.Info, "プロセス監視を開始しました (WMI)");
+            Log.Write(LogLevel.Info, Str.LogWatchStartedWmi);
         }
         catch (Exception ex)
         {
-            Log.Write(LogLevel.Error, $"WMI 購読に失敗: {ex.Message}");
+            Log.Write(LogLevel.Error, Str.LogWmiSubscribeFailed(ex.Message));
             _wmi?.Dispose();
             _wmi = null;
             StartPolling();
@@ -47,7 +47,7 @@ internal sealed class ProcessWatcher : IDisposable
         if (_disposed || _pollCts is not null) return;
         _pollCts = new CancellationTokenSource();
         var token = _pollCts.Token;
-        Log.Write(LogLevel.Info, "プロセス監視を開始しました (ポーリング 250ms)");
+        Log.Write(LogLevel.Info, Str.LogWatchStartedPolling);
 
         _ = Task.Run(async () =>
         {
@@ -64,7 +64,7 @@ internal sealed class ProcessWatcher : IDisposable
                 }
             }
             catch (OperationCanceledException) { }
-            catch (Exception ex) { Log.Write(LogLevel.Error, $"ポーリング監視が失敗: {ex.Message}"); }
+            catch (Exception ex) { Log.Write(LogLevel.Error, Str.LogPollingFailed(ex.Message)); }
         });
     }
 

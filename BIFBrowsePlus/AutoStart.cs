@@ -30,7 +30,7 @@ internal static class AutoStart
     static dynamic Connect()
     {
         var type = Type.GetTypeFromProgID("Schedule.Service")
-                   ?? throw new InvalidOperationException("タスクスケジューラを利用できません。");
+                   ?? throw new InvalidOperationException(Str.TaskSchedulerUnavailable);
         dynamic svc = Activator.CreateInstance(type)!;
         svc.Connect();
         return svc;
@@ -57,7 +57,7 @@ internal static class AutoStart
         }
         catch (Exception ex)
         {
-            Log.Write(LogLevel.Error, $"自動起動の状態を確認できません: {ex.Message}");
+            Log.Write(LogLevel.Error, Str.LogAutoStartDetectFailed(ex.Message));
             return new State(null, null);
         }
     }
@@ -68,14 +68,14 @@ internal static class AutoStart
         try
         {
             string exe = Environment.ProcessPath
-                         ?? throw new InvalidOperationException("実行ファイルの場所を取得できません。");
+                         ?? throw new InvalidOperationException(Str.ExePathUnavailable);
             string user = WindowsIdentity.GetCurrent().Name;
 
             dynamic svc = Connect();
             dynamic folder = svc.GetFolder("\\");
             dynamic def = svc.NewTask(0);
 
-            def.RegistrationInfo.Description = "BIFBrowsePlus を、ログオン時に管理者権限で起動します。";
+            def.RegistrationInfo.Description = Str.TaskDescription;
 
             def.Principal.UserId = user;
             def.Principal.LogonType = TASK_LOGON_INTERACTIVE_TOKEN;
@@ -98,13 +98,13 @@ internal static class AutoStart
             folder.RegisterTaskDefinition(TaskName, def, TASK_CREATE_OR_UPDATE, user, null,
                                           TASK_LOGON_INTERACTIVE_TOKEN);
             error = "";
-            Log.Write(LogLevel.Info, $"自動起動を登録しました: {exe}");
+            Log.Write(LogLevel.Info, Str.LogAutoStartRegistered(exe));
             return true;
         }
         catch (Exception ex)
         {
             error = ex.Message;
-            Log.Write(LogLevel.Error, $"自動起動の登録に失敗: {ex.Message}");
+            Log.Write(LogLevel.Error, Str.LogAutoStartRegisterFailed(ex.Message));
             return false;
         }
     }
@@ -116,7 +116,7 @@ internal static class AutoStart
         {
             dynamic folder = Connect().GetFolder("\\");
             folder.DeleteTask(TaskName, 0);
-            Log.Write(LogLevel.Info, "自動起動の登録を削除しました");
+            Log.Write(LogLevel.Info, Str.LogAutoStartRemoved);
         }
         catch (Exception ex) when (IsNotFound(ex))
         {
@@ -125,7 +125,7 @@ internal static class AutoStart
         catch (Exception ex)
         {
             error = ex.Message;
-            Log.Write(LogLevel.Error, $"自動起動の削除に失敗: {ex.Message}");
+            Log.Write(LogLevel.Error, Str.LogAutoStartRemoveFailed(ex.Message));
             return false;
         }
         error = "";
@@ -139,12 +139,12 @@ internal static class AutoStart
         {
             var state = Detect();
             if (!state.PathMismatch) return;
-            Log.Write(LogLevel.Info, $"自動起動の登録先が現在の場所と異なります ({state.Path})。更新します");
+            Log.Write(LogLevel.Info, Str.LogAutoStartPathMismatch(state.Path));
             TryEnable(out _);
         }
         catch (Exception ex)
         {
-            Log.Write(LogLevel.Error, $"自動起動の登録先の確認に失敗: {ex.Message}");
+            Log.Write(LogLevel.Error, Str.LogAutoStartVerifyFailed(ex.Message));
         }
     }
 

@@ -12,6 +12,7 @@
 #include <shlwapi.h>
 #include <stdio.h>
 #include <string>
+#include "bbpcli_strings.h"   // メッセージ文言(日本語/英語)
 #pragma comment(lib, "shlwapi.lib")
 
 #if defined(BBP_MODERN)
@@ -116,8 +117,7 @@ int wmain()
 {
     std::wstring args = SkipFirstToken(GetCommandLineW());
     if (args.empty()) {
-        MessageBoxW(nullptr, L"使い方: bbpclic32/64.exe, bbpclim32/64.exe <target.exe> [引数...]",
-                    kAppName, MB_ICONINFORMATION);
+        MessageBoxW(nullptr, Str::Usage(), kAppName, MB_ICONINFORMATION);
         return 1;
     }
 
@@ -127,7 +127,7 @@ int wmain()
     PathRemoveFileSpecW(self);
     std::wstring dll = std::wstring(self) + L"\\" + kHookDllName;
     if (!PathFileExistsW(dll.c_str())) {
-        std::wstring msg = std::wstring(kHookDllName) + L" が見つかりません。";
+        std::wstring msg = Str::HookDllMissing(kHookDllName);
         MessageBoxW(nullptr, msg.c_str(), kAppName, MB_ICONERROR);
         return 2;
     }
@@ -151,10 +151,9 @@ int wmain()
         DWORD err = GetLastError();
         wchar_t msg[256];
         if (err == ERROR_ELEVATION_REQUIRED)
-            swprintf_s(msg, L"対象アプリは管理者権限を要求します。\n"
-                            L"bbpcli を管理者として実行してください。(エラー %lu)", err);
+            swprintf_s(msg, Str::ElevationRequiredFmt(), err);
         else
-            swprintf_s(msg, L"起動に失敗しました (エラー %lu)", err);
+            swprintf_s(msg, Str::LaunchFailedFmt(), err);
         MessageBoxW(nullptr, msg, kAppName, MB_ICONERROR);
         return 3;
     }
@@ -163,8 +162,7 @@ int wmain()
         TerminateProcess(pi.hProcess, 1);
         CloseHandle(pi.hThread);
         CloseHandle(pi.hProcess);
-        MessageBoxW(nullptr, L"ビット数(32/64)が一致しません。対応するビルドのランチャー/DLLを使ってください。",
-                    kAppName, MB_ICONERROR);
+        MessageBoxW(nullptr, Str::ArchMismatch(), kAppName, MB_ICONERROR);
         return 4;
     }
 
@@ -176,8 +174,7 @@ int wmain()
     CloseHandle(pi.hProcess);
 
     if (!injected) {
-        MessageBoxW(nullptr, L"DLLの注入に失敗しました。フックなしで起動しました。",
-                    kAppName, MB_ICONWARNING);
+        MessageBoxW(nullptr, Str::InjectFailed(), kAppName, MB_ICONWARNING);
     }
     return 0;
 }
