@@ -27,39 +27,39 @@ internal static class ConfigSchema
         {
             case ExcludeSigned:
                 return v is JsonValue b && b.TryGetValue<bool>(out _)
-                    ? null : "true / false で指定してください";
+                    ? null : Str.SchemaBool;
 
             case ExcludeNames:
             case ExcludePaths:
                 return v is JsonArray a && a.All(x => x is JsonValue s && s.TryGetValue<string>(out _))
-                    ? null : "文字列の配列で指定してください";
+                    ? null : Str.SchemaStringArray;
 
             case LogLevelKey:
                 return v is JsonValue l && l.TryGetValue<string>(out var name) && name is not null
                        && Enum.GetNames<LogLevel>().Contains(name, StringComparer.OrdinalIgnoreCase)
-                    ? null : "Error / Info / Debug のいずれかで指定してください";
+                    ? null : Str.SchemaLogLevel;
 
             case ColorMode:
                 return v is JsonValue c && c.TryGetValue<string>(out var mode) && mode is not null
                        && Enum.GetNames<ColorModeSetting>().Contains(mode, StringComparer.OrdinalIgnoreCase)
-                    ? null : "System / Light / Dark のいずれかで指定してください";
+                    ? null : Str.SchemaColorMode;
 
             case DialogMode:
                 return v is JsonValue d && d.TryGetValue<string>(out var dialog) && dialog is not null
                        && Enum.GetNames<HookMode>().Contains(dialog, StringComparer.OrdinalIgnoreCase)
-                    ? null : "Classic / Modern のいずれかで指定してください";
+                    ? null : Str.SchemaDialogMode;
 
             case BackupStableHours:
                 return v is JsonValue h && h.TryGetValue<double>(out double hv) && hv >= 0 && hv <= 8760
-                    ? null : "0〜8760 の数値で指定してください";
+                    ? null : Str.SchemaBackupHours;
 
             case BackupKeep:
                 return v is JsonValue k && k.TryGetValue<int>(out int kv) && kv is >= 1 and <= 50
-                    ? null : "1〜50 の整数で指定してください";
+                    ? null : Str.SchemaBackupKeep;
 
             case InjectDelayMs:
                 return v is JsonValue n && n.TryGetValue<int>(out int ms) && ms is >= 0 and <= 5000
-                    ? null : "0〜5000 の整数で指定してください";
+                    ? null : Str.SchemaInjectDelay;
 
             default:
                 return null;      // 未知のキーはそのまま残す
@@ -122,7 +122,7 @@ internal static class ConfigStore
 
     /// <summary>検証済みのひな形の値(キーは ConfigSchema.Keys)。</summary>
     public static IReadOnlyDictionary<string, JsonNode> Defaults =>
-        _defaults ?? throw new InvalidOperationException("ConfigStore.Initialize() が呼ばれていません。");
+        _defaults ?? throw new InvalidOperationException(Str.ConfigNotInitialized);
 
     // ------------------------------------------------------------------ 初期化
 
@@ -147,7 +147,7 @@ internal static class ConfigStore
         }
         catch (Exception ex)
         {
-            Log.Write(LogLevel.Error, $"設定ファイルを作成できません: {ex.Message}");
+            Log.Write(LogLevel.Error, Str.LogConfigCreateFailed(ex.Message));
         }
         return true;
     }
@@ -157,7 +157,7 @@ internal static class ConfigStore
         error = "";
         if (!File.Exists(TemplatePath))
         {
-            error = $"ひな形ファイルが見つかりません。\n{TemplatePath}";
+            error = Str.TemplateMissing(TemplatePath);
             return false;
         }
 
@@ -165,7 +165,7 @@ internal static class ConfigStore
         try { obj = ParseObject(ReadAllTextShared(TemplatePath)); }
         catch (Exception ex)
         {
-            error = $"ひな形ファイル ({TemplateName}) を読み込めません。\n{ex.Message}";
+            error = Str.TemplateUnreadable(TemplateName, ex.Message);
             return false;
         }
 
@@ -175,7 +175,7 @@ internal static class ConfigStore
         {
             if (!obj.TryGetPropertyValue(key, out var v))
             {
-                problems.Add($"{key}: キーがありません");
+                problems.Add($"{key}: {Str.KeyMissing}");
                 continue;
             }
             var reason = ConfigSchema.Check(key, v);
@@ -184,7 +184,7 @@ internal static class ConfigStore
         }
         if (problems.Count > 0)
         {
-            error = $"ひな形ファイル ({TemplateName}) に問題があります。\n\n" + string.Join("\n", problems);
+            error = Str.TemplateProblems(TemplateName, string.Join("\n", problems));
             return false;
         }
 
@@ -211,18 +211,18 @@ internal static class ConfigStore
             if (BrokenReason is not null)
             {
                 string where = BackupPath is not null
-                    ? $"元のファイルは次の名前で残してあります。\n{BackupPath}"
-                    : "※ 元のファイルを退避できなかったため、設定ファイルはそのままにしています。";
-                string note = WriteFailed && BackupPath is not null ? "\n※ 新しい設定ファイルには書き込めませんでした。" : "";
-                return "設定ファイルを読み込めなかったため、ひな形の内容を使います。\n\n" +
+                    ? Str.OriginalKeptAs(BackupPath)
+                    : Str.OriginalNotMoved;
+                string note = WriteFailed && BackupPath is not null ? Str.NewConfigWriteFailed : "";
+                return Str.ConfigUnreadableHead + "\n\n" +
                        BrokenReason + "\n\n" + where + note +
-                       "\n※ 今回の起動中は、ひな形の値で動作します。";
+                       Str.RunningWithTemplate;
             }
             if (Replaced.Count > 0)
             {
                 string keys = string.Join(", ", Replaced.Select(r => r.Key));
-                string note = WriteFailed ? "\n※ 設定ファイルには書き込めませんでした。今回の起動中だけ、ひな形の値を使います。" : "";
-                return "設定の一部が不正だったため、ひな形の値に戻しました。\n\n対象: " + keys + note;
+                string note = WriteFailed ? Str.ReplacedWriteFailed : "";
+                return Str.ReplacedHead + keys + note;
             }
             return null;
         }
@@ -238,7 +238,7 @@ internal static class ConfigStore
             if (!obj.TryGetPropertyValue(key, out var v))
             {
                 obj[key] = Defaults[key].DeepClone();
-                added.Add((key, "キーがありません"));
+                added.Add((key, Str.KeyMissing));
                 changed = true;
                 continue;
             }
@@ -282,16 +282,16 @@ internal static class ConfigStore
                     catch (Exception ex)
                     {
                         r.WriteFailed = true;
-                        Log.Write(LogLevel.Error, $"設定ファイルの修復を書き込めません: {ex.Message}");
+                        Log.Write(LogLevel.Error, Str.LogConfigRepairWriteFailed(ex.Message));
                     }
                 }
             }
         }
 
-        foreach (var (k, why) in r.Added) Log.Write(LogLevel.Info, $"設定 {k} を補いました ({why})");
-        foreach (var (k, why) in r.Replaced) Log.Write(LogLevel.Error, $"設定 {k} が不正 ({why}) のため、ひな形の値にしました");
+        foreach (var (k, why) in r.Added) Log.Write(LogLevel.Info, Str.LogSettingAdded(k, why));
+        foreach (var (k, why) in r.Replaced) Log.Write(LogLevel.Error, Str.LogSettingReplaced(k, why));
         if (r.BrokenReason is not null)
-            Log.Write(LogLevel.Error, $"設定ファイルを読めません ({r.BrokenReason})。退避先: {r.BackupPath ?? "(退避できず)"}");
+            Log.Write(LogLevel.Error, Str.LogConfigUnreadable(r.BrokenReason, r.BackupPath));
         return r;
     }
 
@@ -310,7 +310,7 @@ internal static class ConfigStore
             catch (Exception ex)
             {
                 error = ex.Message;
-                Log.Write(LogLevel.Error, $"設定のリセットに失敗: {ex.Message}");
+                Log.Write(LogLevel.Error, Str.LogResetFailed(ex.Message));
                 return false;
             }
         }
@@ -330,7 +330,7 @@ internal static class ConfigStore
 
     public static JsonObject ParseObject(string text) =>
         JsonNode.Parse(text, null, DocOptions) as JsonObject
-        ?? throw new JsonException("JSON のルートがオブジェクトではありません。");
+        ?? throw new JsonException(Str.JsonRootNotObject);
 
     public static string ReadAllTextShared(string path)
     {
@@ -357,7 +357,7 @@ internal static class ConfigStore
         }
         catch (Exception ex)
         {
-            Log.Write(LogLevel.Error, $"壊れた設定ファイルを退避できません: {ex.Message}");
+            Log.Write(LogLevel.Error, Str.LogBrokenMoveFailed(ex.Message));
             return null;
         }
     }

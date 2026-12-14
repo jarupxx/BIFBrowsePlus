@@ -112,7 +112,7 @@ internal sealed class Injector
         }
         catch (Exception ex)
         {
-            Log.Write(LogLevel.Error, $"ヘルパー起動に失敗: {ex.Message}");
+            Log.Write(LogLevel.Error, Str.LogHelperStartFailed(ex.Message));
             return Spawn_Failed;
         }
     }

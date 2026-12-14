@@ -19,31 +19,13 @@ internal sealed class SettingsForm : Form
 
     static readonly Category[] Categories =
     [
-        new("ダイアログの種類",
-            "フォルダー選択に使用するダイアログを選びます。\r\n" +
-            "Classic：従来のダイアログ\r\n" +
-            "Modern：新しいダイアログ"),
-        new("除外アプリ名",
-            "登録したアプリには、入力欄が追加されなくなります。\r\n" +
-            "実行ファイル名で指定します。大文字と小文字は区別しません。\r\n" +
-            "例: EasyAntiCheat.exe"),
-        new("除外パス",
-            "指定したフォルダーとその配下、またはファイルを除外します。\r\n" +
-            "ワイルドカード（`*`、`?`）や環境変数も使用できます。\r\n" +
-            "例: %ProgramFiles%\\Foo：Fooフォルダーと配下を除外"),
-        new("テーマ",
-            "ウィンドウとトレイメニューの配色を選びます。\r\n" +
-            "「システム」を選ぶと、Windowsのアプリのテーマ（ライト/ダーク）に合わせます。"),
-        new("自動起動",
-            "Windowsへのログオン時に、BIFBrowsePlusを自動で起動するかどうかを設定します。\r\n" +
-            "自動起動は、管理者権限（最上位の特権）で登録されます。"),
-        new("バックアップ",
-            "設定ファイルのバックアップと復元を行います。\r\n" +
-            "バックアップは、設定ファイルと同じ場所の backup フォルダーに保存されます。\r\n" +
-            "バックアップには、保存済みの設定が含まれます。"),
-        new("バージョン情報",
-            "BIFBrowsePlusのバージョンと、設定・ログの保存場所を表示します。\r\n" +
-            "問い合わせの際は、バージョン情報をお知らせください。"),
+        new(Str.CatDialogLabel, Str.CatDialogDesc),
+        new(Str.CatNamesLabel, Str.CatNamesDesc),
+        new(Str.CatPathsLabel, Str.CatPathsDesc),
+        new(Str.CatThemeLabel, Str.CatThemeDesc),
+        new(Str.CatAutoStartLabel, Str.CatAutoStartDesc),
+        new(Str.CatBackupLabel, Str.CatBackupDesc),
+        new(Str.CatAboutLabel, Str.CatAboutDesc),
     ];
 
     readonly SettingsStore _store;
@@ -61,24 +43,24 @@ internal sealed class SettingsForm : Form
 
     readonly Panel _listPanel = new();
     readonly ListBox _itemList = new() { IntegralHeight = false };
-    readonly Button _btnEdit = new() { Text = "編集" };
-    readonly Button _btnDelete = new() { Text = "削除" };
-    readonly Button _btnUp = new() { Text = "↑ 上へ" };
-    readonly Button _btnDown = new() { Text = "↓ 下へ" };
+    readonly Button _btnEdit = new() { Text = Str.BtnEdit };
+    readonly Button _btnDelete = new() { Text = Str.BtnDelete };
+    readonly Button _btnUp = new() { Text = Str.BtnUp };
+    readonly Button _btnDown = new() { Text = Str.BtnDown };
     readonly TextBox _input = new();
-    readonly Button _btnAddOk = new() { Text = "リストへ追加" };
+    readonly Button _btnAddOk = new() { Text = Str.BtnAddToList };
 
     readonly Panel _dialogPanel = new();
     readonly RadioButton _rbClassic = new() { Text = "Classic" };
     readonly RadioButton _rbModern = new() { Text = "Modern" };
 
-    static readonly string[] ColorModeLabels = ["システム", "ライト", "ダーク"];   // ColorModeSetting の順
+    static readonly string[] ColorModeLabels = [Str.ColorSystem, Str.ColorLight, Str.ColorDark];   // ColorModeSetting の順
     readonly Panel _displayPanel = new();
     readonly ComboBox _cmbColorMode = new() { DropDownStyle = ComboBoxStyle.DropDownList };
 
     static readonly double[] BackupHoursChoices = [1, 6, 12, 24, 48, 72];
     static readonly int[] BackupKeepChoices = [3, 5, 10, 20, 50];
-    static readonly string[] RestoreScopeLabels = ["すべての設定", "除外リストのみ", "それ以外の設定のみ"];   // BackupService.RestoreScope の順
+    static readonly string[] RestoreScopeLabels = [Str.ScopeAll, Str.ScopeExclusionsOnly, Str.ScopeExceptExclusions];   // BackupService.RestoreScope の順
 
     readonly Panel _backupPanel = new();
     readonly ComboBox _cmbBackupHours = new() { DropDownStyle = ComboBoxStyle.DropDownList };
@@ -89,12 +71,12 @@ internal sealed class SettingsForm : Form
     readonly List<int> _backupKeepValues = [];
     List<BackupService.BackupEntry> _backupChoices = [];
     readonly Label _lblBackupLatest = new();
-    readonly Button _btnRestore = new() { Text = "復元する", Enabled = false };
+    readonly Button _btnRestore = new() { Text = Str.BtnRestore, Enabled = false };
     readonly Font _italicFont;
 
     readonly Panel _startupPanel = new();
-    readonly RadioButton _rbAutoOff = new() { Text = "自動起動しない" };
-    readonly RadioButton _rbAutoOn = new() { Text = "タスクスケジューラに登録する(管理者権限で実行)" };
+    readonly RadioButton _rbAutoOff = new() { Text = Str.RbAutoOff };
+    readonly RadioButton _rbAutoOn = new() { Text = Str.RbAutoOn };
     readonly Label _lblAutoStatus = new();
     bool _autoLoaded;                        // 自動起動パネルを開いて、状態を調べたか
     bool _loadedRegistered;
@@ -103,9 +85,9 @@ internal sealed class SettingsForm : Form
     readonly Panel _aboutPanel = new();
     readonly Label _lblAboutInfo = new();
 
-    readonly Button _btnSave = new() { Text = "保存して閉じる" };
-    readonly Button _btnApply = new() { Text = "適用" };
-    readonly Button _btnCancel = new() { Text = "キャンセル" };
+    readonly Button _btnSave = new() { Text = Str.BtnSave };
+    readonly Button _btnApply = new() { Text = Str.BtnApply };
+    readonly Button _btnCancel = new() { Text = Str.BtnCancel };
 
     public SettingsForm(SettingsStore store)
     {
@@ -116,7 +98,7 @@ internal sealed class SettingsForm : Form
         // 自動スケーリングに頼らず、座標を自分で DPI 倍する(96dpi を基準とした値を S() / R() で変換する)
         AutoScaleMode = AutoScaleMode.None;
         _scale = DeviceDpi / 96f;
-        Text = AppTitle + " 設定";
+        Text = AppTitle + Str.SettingsTitleSuffix;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
         MinimizeBox = false;
@@ -159,8 +141,9 @@ internal sealed class SettingsForm : Form
         _btnUp.Bounds = R(bx, 60, btnW, 24);
         _btnDown.Bounds = R(bx, 88, btnW, 24);
         int inputY = panelH - 28;
-        var valLabel = new Label { Text = "値:", Bounds = R(0, inputY + 4, 28, 20) };
-        _input.Bounds = R(30, inputY, RW - btnW - SP - 34, 24);
+        int vw = Loc.IsJapanese ? 28 : 44;                 // 英語は「Value:」が長いので、ラベルを広げる
+        var valLabel = new Label { Text = Str.ValueLabel, Bounds = R(0, inputY + 4, vw, 20) };
+        _input.Bounds = R(vw + 2, inputY, RW - btnW - SP - (vw + 6), 24);
         _btnAddOk.Bounds = R(bx, inputY, btnW, 24);
         _listPanel.Controls.AddRange([_itemList, _btnEdit, _btnDelete, _btnUp, _btnDown, valLabel, _input, _btnAddOk]);
         Controls.Add(_listPanel);
@@ -181,9 +164,7 @@ internal sealed class SettingsForm : Form
         _rbModern.Bounds = R(0, 26, RW, 24);
         var dialogNote = new Label
         {
-            Text = "※ 変更後に起動したアプリから反映されます。\r\n" +
-                   "※ すでに起動しているアプリは、そのアプリを再起動するまで変わりません。\r\n" +
-                   "※ 変更は「保存して閉じる」または「適用」を押すと保存されます。",
+            Text = Str.NoteDialog,
             Bounds = R(0, 62, RW, 72)
         };
         _dialogPanel.Controls.AddRange([_rbClassic, _rbModern, dialogNote]);
@@ -191,13 +172,13 @@ internal sealed class SettingsForm : Form
 
         // ---- 表示パネル ----
         _displayPanel.Bounds = R(RX, panelTop, RW, panelH);
-        var lblColor = new Label { Text = "配色:", Bounds = R(0, 4, 48, 20) };
-        _cmbColorMode.Bounds = R(52, 0, 220, 24);
+        int cw = Loc.IsJapanese ? 48 : 64;                 // 英語は「Theme:」が長いので、ラベルを広げる
+        var lblColor = new Label { Text = Str.ColorLabel, Bounds = R(0, 4, cw, 20) };
+        _cmbColorMode.Bounds = R(cw + 4, 0, 220, 24);
         _cmbColorMode.Items.AddRange(ColorModeLabels);
         var displayNote = new Label
         {
-            Text = "※ 変更を反映するには、BIFBrowsePlusを再起動してください。\r\n" +
-                   "※ 変更は「保存して閉じる」または「適用」を押すと保存されます。",
+            Text = Str.NoteDisplay,
             Bounds = R(0, 40, RW, 48)
         };
         _displayPanel.Controls.AddRange([lblColor, _cmbColorMode, displayNote]);
@@ -209,15 +190,14 @@ internal sealed class SettingsForm : Form
         _rbAutoOn.Bounds = R(0, 26, RW, 24);
         var hintOn = new Label
         {
-            Text = "ログオンの10秒後に起動します。\r\n組織の設定によっては、登録できない場合があります。",
+            Text = Str.HintAutoStart,
             Bounds = R(22, 50, RW - 22, 40)
         };
         _lblAutoStatus.Font = _boldFont;
         _lblAutoStatus.Bounds = R(0, 110, RW, 56);
         var autoNote = new Label
         {
-            Text = "※ 実行ファイルを移動すると、次回の起動時に登録内容を自動で更新します。\r\n" +
-                   "※ 変更は「保存して閉じる」または「適用」を押すと反映されます。",
+            Text = Str.NoteAutoStart,
             Bounds = R(0, 180, RW, 48)
         };
         _startupPanel.Controls.AddRange([_rbAutoOff, _rbAutoOn, hintOn, _lblAutoStatus, autoNote]);
@@ -226,20 +206,20 @@ internal sealed class SettingsForm : Form
         // ---- バックアップパネル ----
         int comboW = (int)(RW * 0.42), restoreW = (int)(RW * 0.7);
         _backupPanel.Bounds = R(RX, panelTop, RW, panelH);
-        var hdrAuto = new Label { Text = "自動バックアップ", Font = _boldFont, Bounds = R(0, 0, RW, 20) };
-        var lblHours = new Label { Text = "安定版の作成タイミング", Bounds = R(0, 32, RW - comboW - SP, 20) };
+        var hdrAuto = new Label { Text = Str.HdrAutoBackup, Font = _boldFont, Bounds = R(0, 0, RW, 20) };
+        var lblHours = new Label { Text = Str.LblStableTiming, Bounds = R(0, 32, RW - comboW - SP, 20) };
         _cmbBackupHours.Bounds = R(RW - comboW, 28, comboW, 24);
-        var lblKeep = new Label { Text = "バックアップの最大数", Bounds = R(0, 60, RW - comboW - SP, 20) };
+        var lblKeep = new Label { Text = Str.LblBackupKeep, Bounds = R(0, 60, RW - comboW - SP, 20) };
         _cmbBackupKeep.Bounds = R(RW - comboW, 56, comboW, 24);
-        var linkBackupFolder = MakeLink("バックアップフォルダーを表示📂", 0, 92, OpenBackupFolder);
-        var linkBackupNow = MakeLink("今すぐバックアップ💾", 210, 92, BackupNowClicked);
+        var linkBackupFolder = MakeLink(Str.LinkBackupFolder, 0, 92, OpenBackupFolder);
+        var linkBackupNow = MakeLink(Str.LinkBackupNow, 210, 92, BackupNowClicked);
         _lblBackupLatest.Font = _italicFont;
         _lblBackupLatest.Bounds = R(0, 116, RW, 40);
         var separator = new Label { BorderStyle = BorderStyle.Fixed3D, Bounds = R(0, 160, RW, 2) };
-        var hdrRestore = new Label { Text = "バックアップの復元", Font = _boldFont, Bounds = R(0, 168, RW, 20) };
+        var hdrRestore = new Label { Text = Str.HdrRestore, Font = _boldFont, Bounds = R(0, 168, RW, 20) };
         _cmbRestoreDate.Bounds = R(0, 192, restoreW, 24);
         _cmbRestoreScope.Bounds = R(0, 220, restoreW, 24);
-        _cmbRestoreScope.Items.Add("復元オプションを選択");
+        _cmbRestoreScope.Items.Add(Str.SelectRestoreOption);
         _cmbRestoreScope.Items.AddRange(RestoreScopeLabels);
         _cmbRestoreScope.SelectedIndex = 0;
         _btnRestore.Bounds = R(0, 250, restoreW, 26);
@@ -262,13 +242,13 @@ internal sealed class SettingsForm : Form
         // 設定ファイル・ログの場所は長いので、折り返しても欠けないよう高さを確保する
         _lblAboutInfo.Bounds = R(0, 32, RW, 176);
         _lblAboutInfo.UseMnemonic = false;
-        var linkSettingsDir = MakeLink("設定フォルダーを表示📂", 0, 212,
+        var linkSettingsDir = MakeLink(Str.LinkSettingsDir, 0, 212,
             () => OpenFolder(ConfigStore.SettingsDirectory));
-        var linkLogDir = MakeLink("ログフォルダーを表示📂", 170, 212,
+        var linkLogDir = MakeLink(Str.LinkLogDir, 170, 212,
             () => OpenFolder(Log.LogDirectory));
-        var linkRepo = MakeLink("配布先: " + RepoUrl, 0, 236, () => OpenUrl(RepoUrl));
-        var linkReleases = MakeLink("最新版を確認する(GitHub Releases)", 0, 258, () => OpenUrl(ReleasesUrl));
-        var linkCopy = MakeLink("この内容をコピーする", 0, 280, CopyAboutInfo);
+        var linkRepo = MakeLink(Str.AboutDistribution + RepoUrl, 0, 236, () => OpenUrl(RepoUrl));
+        var linkReleases = MakeLink(Str.LinkReleases, 0, 258, () => OpenUrl(ReleasesUrl));
+        var linkCopy = MakeLink(Str.LinkCopy, 0, 280, CopyAboutInfo);
         _aboutPanel.Controls.AddRange([name, _lblAboutInfo, linkSettingsDir, linkLogDir, linkRepo, linkReleases, linkCopy]);
         Controls.Add(_aboutPanel);
 
@@ -352,7 +332,7 @@ internal sealed class SettingsForm : Form
     {
         _editingIndex = -1;
         _input.Text = "";
-        _btnAddOk.Text = "リストへ追加";
+        _btnAddOk.Text = Str.BtnAddToList;
     }
 
     void StartEdit()
@@ -361,7 +341,7 @@ internal sealed class SettingsForm : Form
         if (i < 0) return;
         _editingIndex = i;
         _input.Text = CurrentList[i];
-        _btnAddOk.Text = "更新";
+        _btnAddOk.Text = Str.BtnUpdate;
         _input.Focus();
         _input.SelectAll();
     }
@@ -391,7 +371,7 @@ internal sealed class SettingsForm : Form
 
         if (_catList.SelectedIndex == CatNames && (v.Contains('\\') || v.Contains('/')))
         {
-            MessageBox.Show(this, "アプリ名にはファイル名だけを指定してください。\r\nフォルダーを含める場合は「除外パス」に追加してください。",
+            MessageBox.Show(this, Str.NameNoFolder,
                             AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
@@ -403,7 +383,7 @@ internal sealed class SettingsForm : Form
         {
             if (dup >= 0 && dup != _editingIndex)
             {
-                MessageBox.Show(this, "すでにリストにあります。", AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(this, Str.AlreadyInList, AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 RefreshList(dup);
                 return;
             }
@@ -444,12 +424,12 @@ internal sealed class SettingsForm : Form
 
             string text = st.Registered switch
             {
-                true => "現在の状態: タスクスケジューラに登録されています。",
-                false => "現在の状態: 自動起動は設定されていません。",
-                _ => "現在の状態: タスクスケジューラの状態を確認できませんでした。"
+                true => Str.AutoStatusRegistered,
+                false => Str.AutoStatusNotSet,
+                _ => Str.AutoStatusUnknown
             };
             if (st.PathMismatch)
-                text += "\r\n登録されている場所が現在の実行ファイルと異なります。保存すると、現在の場所に更新します。";
+                text += Str.AutoStatusMismatch;
             _lblAutoStatus.Text = text;
         }
         finally { Cursor = previous; }
@@ -467,11 +447,7 @@ internal sealed class SettingsForm : Form
         {
             string dir = Path.GetDirectoryName(Environment.ProcessPath) ?? "";
             var answer = MessageBox.Show(this,
-                "この実行ファイルの場所は、通常のユーザー権限で書き換えられる可能性があります。\n" +
-                "管理者権限で自動起動する場合、実行ファイルを差し替えられると、管理者権限で実行されるおそれがあります。\n\n" +
-                $"場所: {dir}\n\n" +
-                "Program Filesなど、管理者だけが書き換えられる場所に置くことを勧めます。\n" +
-                "このまま登録しますか?",
+                Str.UnprotectedLocationWarning(dir),
                 AppTitle, MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
             if (answer != DialogResult.Yes)
             {
@@ -488,7 +464,7 @@ internal sealed class SettingsForm : Form
         finally { Cursor = previous; }
 
         if (!ok)
-            MessageBox.Show(this, "自動起動の設定を変更できませんでした。\n\n" + error,
+            MessageBox.Show(this, Str.AutoStartChangeFailed(error),
                             AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
         LoadAutoStartState();                                       // 実際の登録状態を読み直して反映する
     }
@@ -508,7 +484,7 @@ internal sealed class SettingsForm : Form
         foreach (double v in hoursList)
         {
             _backupHoursValues.Add(v);
-            _cmbBackupHours.Items.Add(v == 0 ? "確認のたびに作成" : $"変更後 {v:0.##}時間動作したら");
+            _cmbBackupHours.Items.Add(v == 0 ? Str.HoursEveryCheck : Str.HoursAfter(v));
         }
         _cmbBackupHours.SelectedIndex = _backupHoursValues.IndexOf(hours);
 
@@ -531,7 +507,7 @@ internal sealed class SettingsForm : Form
         _backupChoices = BackupService.GetBackups();
 
         _cmbRestoreDate.Items.Clear();
-        _cmbRestoreDate.Items.Add("日付を選択");
+        _cmbRestoreDate.Items.Add(Str.SelectDate);
         foreach (var entry in _backupChoices) _cmbRestoreDate.Items.Add(BackupService.Describe(entry));
         _cmbRestoreDate.SelectedIndex = 0;
         _cmbRestoreScope.SelectedIndex = 0;
@@ -539,10 +515,10 @@ internal sealed class SettingsForm : Form
         var latest = _backupChoices.FirstOrDefault(b => b.Kind == BackupService.BackupKind.Latest);
         var stable = _backupChoices.FirstOrDefault(b => b.Kind == BackupService.BackupKind.Stable);
         _lblBackupLatest.Text =
-            "最新のバックアップ: " + (latest is not null ? latest.SavedUtc.ToLocalTime().ToString("yyyy年M月d日 HH:mm") : "なし") + "\r\n" +
-            "最新の安定版: " + (stable is not null
-                ? $"#{stable.Seq}({stable.SavedUtc.ToLocalTime():yyyy年M月d日 HH:mm})"
-                : "なし");
+            Str.LatestBackup + (latest is not null ? latest.SavedUtc.ToLocalTime().ToString(Str.DateTimeFormat) : Str.None) + "\r\n" +
+            Str.LatestStable + (stable is not null
+                ? $"#{stable.Seq}({stable.SavedUtc.ToLocalTime().ToString(Str.DateTimeFormat)})"
+                : Str.None);
         UpdateRestoreButton();
     }
 
@@ -554,7 +530,7 @@ internal sealed class SettingsForm : Form
         string dir = BackupService.BackupDirectory;
         if (!Directory.Exists(dir))
         {
-            MessageBox.Show(this, "バックアップフォルダーがありません。", AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(this, Str.BackupFolderMissing, AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
         OpenFolder(dir);
@@ -564,7 +540,7 @@ internal sealed class SettingsForm : Form
     {
         bool ok = BackupService.BackupNow(out string message);
         RefreshBackupPanel();
-        MessageBox.Show(this, message, "バックアップ", MessageBoxButtons.OK,
+        MessageBox.Show(this, message, Str.BackupTitle, MessageBoxButtons.OK,
                         ok ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
     }
 
@@ -576,21 +552,20 @@ internal sealed class SettingsForm : Form
         var entry = _backupChoices[dateIdx];
         var scope = (BackupService.RestoreScope)scopeIdx;
 
-        string confirm = $"「{BackupService.Describe(entry)}」から復元します。\n復元する範囲: {RestoreScopeLabels[scopeIdx]}\n\n" +
-                         "現在の設定は「復元前の設定」として残します。\nこの画面で保存していない変更は失われます。\n\n復元しますか?";
-        if (MessageBox.Show(this, confirm, "バックアップの復元", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+        string confirm = Str.ConfirmRestore(BackupService.Describe(entry), RestoreScopeLabels[scopeIdx]);
+        if (MessageBox.Show(this, confirm, Str.RestoreTitle, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
             return;
 
         if (!BackupService.RestoreFrom(entry, scope, out string error))
         {
-            MessageBox.Show(this, "復元できませんでした。\n\n" + error, "バックアップの復元",
+            MessageBox.Show(this, Str.RestoreFailed(error), Str.RestoreTitle,
                             MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;
         }
 
         ReloadFromStore();                       // 復元した内容を、この画面へ反映する
         RenderCategory(_catList.SelectedIndex);
-        MessageBox.Show(this, "復元しました。\n配色の変更は、再起動後に反映されます。\nダイアログの種類は、これ以降に起動したアプリから反映されます。", "バックアップの復元",
+        MessageBox.Show(this, Str.RestoreDone, Str.RestoreTitle,
                         MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 
@@ -621,8 +596,8 @@ internal sealed class SettingsForm : Form
         }
         catch (Exception ex)
         {
-            Log.Write(LogLevel.Error, $"設定の保存に失敗: {ex.Message}");
-            MessageBox.Show(this, "bbpsettings.json に保存できませんでした。\n\n" + ex.Message,
+            Log.Write(LogLevel.Error, Str.LogSettingsSaveFailed(ex.Message));
+            MessageBox.Show(this, Str.SettingsSaveFailedBox(ex.Message),
                             AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
             return false;
         }
@@ -639,7 +614,7 @@ internal sealed class SettingsForm : Form
                        .OfType<System.Reflection.AssemblyInformationalVersionAttribute>()
                        .FirstOrDefault()?.InformationalVersion;
         if (string.IsNullOrEmpty(v)) v = asm.GetName().Version?.ToString();
-        if (string.IsNullOrEmpty(v)) return "不明";
+        if (string.IsNullOrEmpty(v)) return Str.Unknown;
 
         // ビルド情報(+コミットハッシュ)は、先頭7文字だけ添える
         int plus = v.IndexOf('+');
@@ -660,14 +635,14 @@ internal sealed class SettingsForm : Form
         using var id = WindowsIdentity.GetCurrent();
         bool admin = new WindowsPrincipal(id).IsInRole(WindowsBuiltInRole.Administrator);
         string copyright = GetCopyrightText();
-        return "バージョン: " + GetVersionText() + "\r\n" +
-               "ライセンス: MIT License\r\n" +
-               "実行権限: " + (admin ? "管理者" : "通常のユーザー") + "\r\n" +
+        return Str.AboutVersion + GetVersionText() + "\r\n" +
+               Str.AboutLicense + "\r\n" +
+               Str.AboutPrivilege + (admin ? Str.AboutAdmin : Str.AboutUser) + "\r\n" +
                (copyright.Length > 0 ? copyright + "\r\n" : "") +
-               "配布先: " + RepoUrl + "\r\n\r\n" +
-               "設定ファイルの場所: " + ConfigStore.FilePath + "\r\n" +
-               "保存方法: " + (ConfigStore.IsPortable ? "ポータブル(実行ファイルと同じフォルダー)" : "ユーザー別(%AppData%)") + "\r\n" +
-               "ログの場所: " + Log.LogDirectory;
+               Str.AboutDistribution + RepoUrl + "\r\n\r\n" +
+               Str.AboutConfigPath + ConfigStore.FilePath + "\r\n" +
+               Str.AboutStorage + (ConfigStore.IsPortable ? Str.AboutPortable : Str.AboutPerUser) + "\r\n" +
+               Str.AboutLogPath + Log.LogDirectory;
     }
 
     void CopyAboutInfo()
@@ -675,7 +650,7 @@ internal sealed class SettingsForm : Form
         try { Clipboard.SetText(AppTitle + "\r\n" + BuildAboutText()); }
         catch (Exception ex)
         {
-            MessageBox.Show(this, "コピーできませんでした。\n\n" + ex.Message, AppTitle,
+            MessageBox.Show(this, Str.CopyFailed(ex.Message), AppTitle,
                             MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
@@ -689,7 +664,7 @@ internal sealed class SettingsForm : Form
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, "フォルダーを開けませんでした。\n\n" + dir + "\n" + ex.Message, AppTitle,
+            MessageBox.Show(this, Str.OpenFolderFailed(dir, ex.Message), AppTitle,
                             MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
@@ -699,7 +674,7 @@ internal sealed class SettingsForm : Form
         try { Process.Start(new ProcessStartInfo { FileName = url, UseShellExecute = true }); }
         catch (Exception ex)
         {
-            MessageBox.Show(this, "ページを開けませんでした。\n\n" + url + "\n" + ex.Message, AppTitle,
+            MessageBox.Show(this, Str.OpenUrlFailed(url, ex.Message), AppTitle,
                             MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }

@@ -109,7 +109,7 @@ internal sealed class SettingsStore : IDisposable
     public bool AddExclusion(ExclusionKind kind, string value)
     {
         value = value.Trim();
-        if (value.Length == 0) throw new ArgumentException("値が空です。", nameof(value));
+        if (value.Length == 0) throw new ArgumentException(Str.ValueEmpty, nameof(value));
 
         lock (ConfigStore.WriteGate)
         {
@@ -171,7 +171,7 @@ internal sealed class SettingsStore : IDisposable
         if (c is null) return;                       // 失敗時は直前の設定を維持
         _current = c;
         Log.Level = c.Raw.LogLevel;
-        Log.Write(LogLevel.Info, "設定を再読み込みしました");
+        Log.Write(LogLevel.Info, Str.LogSettingsReloaded);
     }
 
     /// <summary>読み込み結果は必ず検証済み。不足・不正なキーはひな形の値で補う(ファイルは書き換えない)。</summary>
@@ -185,15 +185,15 @@ internal sealed class SettingsStore : IDisposable
             var replaced = new List<(string Key, string Reason)>();
             ConfigStore.Sanitize(obj, added, replaced);
             foreach (var (k, why) in added)
-                Log.Write(LogLevel.Info, $"設定 {k} がありません。ひな形の値を使います");
+                Log.Write(LogLevel.Info, Str.LogSettingMissing(k));
             foreach (var (k, why) in replaced)
-                Log.Write(LogLevel.Error, $"設定 {k} が不正です ({why})。ひな形の値を使います");
+                Log.Write(LogLevel.Error, Str.LogSettingInvalid(k, why));
 
             return new CompiledSettings(obj.Deserialize<Settings>(ConfigStore.JsonOptions)!);
         }
         catch (Exception ex)
         {
-            Log.Write(LogLevel.Error, $"bbpsettings.json の読み込みに失敗(直前の設定を維持): {ex.Message}");
+            Log.Write(LogLevel.Error, Str.LogSettingsLoadFailed(ex.Message));
             return null;
         }
     }

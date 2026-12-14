@@ -83,10 +83,10 @@ public static class PeInfo
 
     public static string Describe(PeArch a) => a switch
     {
-        PeArch.X86 => "32ビット (x86)",
-        PeArch.X64 => "64ビット (x64)",
-        PeArch.Arm64 => "ARM64",
-        PeArch.AnyCpu => "AnyCPU (64ビットOSでは64ビット動作)",
-        _ => "不明"
+        PeArch.X86 => Str.ArchX86,
+        PeArch.X64 => Str.ArchX64,
+        PeArch.Arm64 => Str.ArchArm64,
+        PeArch.AnyCpu => Str.ArchAnyCpu,
+        _ => Str.ArchUnknown
     };
 }

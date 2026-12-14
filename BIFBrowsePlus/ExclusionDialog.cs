@@ -5,8 +5,8 @@ namespace BIFBrowsePlus;
 internal sealed class ExclusionDialog : Form
 {
     readonly SettingsStore _store;
-    readonly RadioButton _rbName = new() { Text = "アプリ名", Checked = true, AutoSize = true, Anchor = AnchorStyles.Left };
-    readonly RadioButton _rbPath = new() { Text = "パス", AutoSize = true, Anchor = AnchorStyles.Left };
+    readonly RadioButton _rbName = new() { Text = Str.ExcAppName, Checked = true, AutoSize = true, Anchor = AnchorStyles.Left };
+    readonly RadioButton _rbPath = new() { Text = Str.ExcPath, AutoSize = true, Anchor = AnchorStyles.Left };
     readonly TextBox _name = new() { Dock = DockStyle.Fill };
     readonly TextBox _path = new() { Dock = DockStyle.Fill };
 
@@ -19,7 +19,7 @@ internal sealed class ExclusionDialog : Form
     {
         _store = store;
 
-        Text = "除外に登録";
+        Text = Str.ExcTitle;
         AutoScaleMode = AutoScaleMode.None;           // 座標は S() で DPI 倍する(96dpi 基準)
         float scale = DeviceDpi / 96f;
         int S(int v) => (int)Math.Round(v * scale);
@@ -29,7 +29,7 @@ internal sealed class ExclusionDialog : Form
         ShowInTaskbar = false;
         TopMost = true;
         StartPosition = FormStartPosition.CenterScreen;
-        ClientSize = new Size(S(560), S(236));
+        ClientSize = new Size(S(560), S(Loc.IsJapanese ? 236 : 248));   // 英語は説明文が長いので、少し高くする
 
         var title = new TextBox { Dock = DockStyle.Fill, ReadOnly = true, Text = target.Title };
         _name.Text = target.ExeName;
@@ -41,13 +41,12 @@ internal sealed class ExclusionDialog : Form
         var hint = new Label
         {
             Dock = DockStyle.Fill,
-            Text = "パスは * ? と環境変数が使えます。ワイルドカードなしのフォルダーは配下すべてが対象です。\n" +
-                   "反映は、これから起動するプロセスからです(注入済みのフックは残ります)。",
+            Text = Str.ExcHint,
             ForeColor = Color.Gray
         };
 
-        var ok = new Button { Text = "登録(&R)", Size = new Size(S(110), S(32)) };
-        var cancel = new Button { Text = "キャンセル(&C)", Size = new Size(S(110), S(32)), DialogResult = DialogResult.Cancel };
+        var ok = new Button { Text = Str.ExcRegisterButton, Size = new Size(S(110), S(32)) };
+        var cancel = new Button { Text = Str.ExcCancelButton, Size = new Size(S(110), S(32)), DialogResult = DialogResult.Cancel };
         ok.Click += (_, _) => Register();
         AcceptButton = ok;
         CancelButton = cancel;
@@ -72,10 +71,10 @@ internal sealed class ExclusionDialog : Form
         grid.RowStyles.Add(new RowStyle(SizeType.Absolute, S(34)));
         grid.RowStyles.Add(new RowStyle(SizeType.Absolute, S(34)));
         grid.RowStyles.Add(new RowStyle(SizeType.Absolute, S(34)));
-        grid.RowStyles.Add(new RowStyle(SizeType.Absolute, S(52)));
+        grid.RowStyles.Add(new RowStyle(SizeType.Absolute, S(Loc.IsJapanese ? 52 : 64)));
         grid.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
-        grid.Controls.Add(new Label { Text = "タイトル(参考):", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 0);
+        grid.Controls.Add(new Label { Text = Str.ExcTitleLabel, AutoSize = true, Anchor = AnchorStyles.Left }, 0, 0);
         grid.Controls.Add(title, 1, 0);
         grid.Controls.Add(_rbName, 0, 1);
         grid.Controls.Add(_name, 1, 1);
@@ -96,12 +95,12 @@ internal sealed class ExclusionDialog : Form
 
         if (value.Length == 0)
         {
-            MessageBox.Show(this, "登録する値が空です。", Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Str.ExcValueEmpty, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
         if (kind == ExclusionKind.Name && (value.Contains('\\') || value.Contains('/')))
         {
-            MessageBox.Show(this, "アプリ名にはファイル名だけを指定してください。フォルダーを含める場合は「パス」を選んでください。",
+            MessageBox.Show(this, Str.ExcNameNoFolder,
                             Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
@@ -111,14 +110,14 @@ internal sealed class ExclusionDialog : Form
             Added = _store.AddExclusion(kind, value);
             Registered = value;
             Log.Write(LogLevel.Info, Added
-                ? $"除外に登録: {kind} = {value}"
-                : $"除外は登録済み: {kind} = {value}");
+                ? Str.LogExclusionAdded(kind, value)
+                : Str.LogExclusionExists(kind, value));
             DialogResult = DialogResult.OK;
         }
         catch (Exception ex)
         {
-            Log.Write(LogLevel.Error, $"除外の登録に失敗: {ex.Message}");
-            MessageBox.Show(this, "bbpsettings.json に保存できませんでした。\n" + ex.Message,
+            Log.Write(LogLevel.Error, Str.LogExclusionFailed(ex.Message));
+            MessageBox.Show(this, Str.ExcSaveFailed(ex.Message),
                             Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }

@@ -9,10 +9,10 @@ internal static class Theme
     const string UiFontName = "Meiryo";
     const float UiFontSize = 9f;
 
-    /// <summary>UI のフォントを作る。未インストールなら Windows 標準のメッセージフォントにする。</summary>
+    /// <summary>UI のフォントを作る。日本語環境で Meiryo があれば Meiryo、それ以外は Windows 標準のメッセージフォントにする。</summary>
     public static Font CreateUiFont()
     {
-        bool installed = FontFamily.Families.Any(f => f.Name.Equals(UiFontName, StringComparison.OrdinalIgnoreCase));
+        bool installed = Loc.IsJapanese && FontFamily.Families.Any(f => f.Name.Equals(UiFontName, StringComparison.OrdinalIgnoreCase));
         return installed ? new Font(UiFontName, UiFontSize) : (Font)SystemFonts.MessageBoxFont!.Clone();
     }
 
@@ -34,10 +34,10 @@ internal static class Theme
         }
         catch (Exception ex)
         {
-            Log.Write(LogLevel.Error, $"配色の適用に失敗: {ex.Message}");
+            Log.Write(LogLevel.Error, Str.LogColorApplyFailed(ex.Message));
             IsDark = false;
         }
-        Log.Write(LogLevel.Info, $"配色: {mode} (ダーク表示={IsDark})");
+        Log.Write(LogLevel.Info, Str.LogColorMode(mode, IsDark));
     }
 
     /// <summary>ダーク表示のとき、メニューにダーク用の配色を当てる。</summary>

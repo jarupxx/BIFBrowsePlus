@@ -30,7 +30,7 @@ internal sealed class ActiveWindowTracker : IDisposable
             Native.EVENT_SYSTEM_FOREGROUND, Native.EVENT_SYSTEM_FOREGROUND, IntPtr.Zero, _proc, 0, 0,
             Native.WINEVENT_OUTOFCONTEXT | Native.WINEVENT_SKIPOWNPROCESS);   // 自プロセスのウィンドウは無視
         if (_hook == IntPtr.Zero)
-            Log.Write(LogLevel.Error, "フォアグラウンド監視を開始できませんでした");
+            Log.Write(LogLevel.Error, Str.LogForegroundHookFailed);
         Capture(Native.GetForegroundWindow());
     }
 
@@ -60,7 +60,7 @@ internal sealed class ActiveWindowTracker : IDisposable
         }
         catch (Exception ex)
         {
-            Log.Write(LogLevel.Debug, $"フォアグラウンド情報の取得に失敗: {ex.Message}");
+            Log.Write(LogLevel.Debug, Str.LogForegroundQueryFailed(ex.Message));
         }
     }
 
