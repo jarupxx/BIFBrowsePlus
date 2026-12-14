@@ -10,3 +10,6 @@ insert_final_newline = false
 
 [*.{md,h,c,cpp,cs}]
 insert_final_newline = true
+
+[*.ps1]
+charset = utf-8-bom

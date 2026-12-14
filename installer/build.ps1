@@ -1,14 +1,14 @@
-# BIFBrowsePlus installer build script (run on Windows)
+﻿# BIFBrowsePlus installer build script (run on Windows)
 # Requires: .NET 10 SDK, Inno Setup 6.3 or later, including 7.x (ISCC.exe)
 # Usage:    pwsh .\installer\build.ps1            (or: powershell -File .\installer\build.ps1)
 #           .\installer\build.ps1 -Iscc "D:\Tools\Inno Setup 7\ISCC.exe"
-#           .\installer\build.ps1 -PublishDir publish -Tag v0.2.0     (CI: package an existing publish folder)
+#           .\installer\build.ps1 -PublishDir publish -Tag v0.2.1     (CI: package an existing publish folder)
 
 param(
     [string]$Iscc = "",
     # If given, "dotnet publish" is skipped and this folder is packaged as is.
     [string]$PublishDir = "",
-    # If given (for example v0.2.0 or v0.2.0-beta.1), it must match VersionPrefix in the csproj.
+    # If given (for example v0.2.1 or v0.2.1-beta.1), it must match VersionPrefix in the csproj.
     [string]$Tag = ""
 )
 
@@ -59,7 +59,7 @@ else {
 }
 
 # Required files must be present before packaging
-foreach ($f in @("BIFBrowsePlus.exe", "BIFBrowsePlus.dll", "BIFBrowsePlus.runtimeconfig.json", "bbpsettings.json.default", "LICENSE.txt", "BbpcliHelper.exe", "BbpcliHelper.dll", "BbpcliHelper.runtimeconfig.json", "BbpcliHelper.deps.json")) {
+foreach ($f in @("BIFBrowsePlus.exe", "BIFBrowsePlus.dll", "BIFBrowsePlus.runtimeconfig.json", "bbpsettings.json.default", "Documents\MinHook-LICENSE.txt", "LICENSE.txt", "BbpcliHelper.exe", "BbpcliHelper.dll", "BbpcliHelper.runtimeconfig.json", "BbpcliHelper.deps.json")) {
     if (-not (Test-Path (Join-Path $publish $f))) { throw "Missing in publish output: $f" }
 }
 
