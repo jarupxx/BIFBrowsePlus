@@ -24,8 +24,8 @@ internal static class Str
     public static string Title => T("bbpcli ヘルパー", "bbpcli Helper");
     public static string DropHint => T("ここに .lnk または .exe ファイルを\nドラッグ&ドロップ", "Drag and drop a .lnk or .exe file\nhere");
     public static string GroupDialog => T("ダイアログの種類", "Dialog type");
-    public static string RbClassic => T("Classic（従来のダイアログ）", "Classic (legacy dialog)");
-    public static string RbModern => T("Modern（新しいダイアログ）", "Modern (new dialog)");
+    public static string RbClassic => T("Classic（従来のダイアログ）", "Classic (The traditional folder dialog)");
+    public static string RbModern => T("Modern（新しいダイアログ）", "Modern (The modern folder dialog)");
     public static string GroupSettings => T("設定（右クリックで登録の解除）", "Settings (right-click to remove registrations)");
     public static string RbSendTo => T("「送る」に登録する", "Add to \"Send to\"");
     public static string RbOpenWith => T("「プログラムから開く」に登録する", "Add to \"Open with\"");
