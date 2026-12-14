@@ -81,6 +81,13 @@ internal static class Str
     public static string Switched(string name, string oldKind, string newKind, string newName) =>
         T($"○ {name}: {oldKind} → {newKind} に切り替え ({newName})", $"○ {name}: Switched {oldKind} → {newKind} ({newName})");
 
+    // ---- 実行ファイルの種類(PeInfo.Describe) ----
+    public static string ArchX86 => T("32ビット (x86)", "32-bit (x86)");
+    public static string ArchX64 => T("64ビット (x64)", "64-bit (x64)");
+    public static string ArchArm64 => "ARM64";
+    public static string ArchAnyCpu => T("AnyCPU (64ビットOSでは64ビット動作)", "AnyCPU (runs as 64-bit on 64-bit Windows)");
+    public static string ArchUnknown => T("不明", "Unknown");
+
     // ---- 登録の解除 ----
     public static string CheckRegistrationsFailed(string msg) =>
         T($"× 登録を調べられません: {msg}", $"× Could not check registrations: {msg}");
