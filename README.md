@@ -4,8 +4,8 @@ A tray utility for Windows that adds an editable path box to folder selection di
 
 <div align="center">
   <img
-    src="https://github.com/user-attachments/assets/4db3c62f-3079-4a7b-860a-312aeab4459c"
-    alt="BIFBrowsePlusの4コマ漫画 画像生成：Gemini（AI）"
+    src="https://github.com/jarupxx/BIFBrowsePlus/blob/main/BIFBrowsePlus/Documents/BIFBrowsePlus_banner.png"
+    alt="BIFBrowsePlusの説明 画像生成：Gemini（AI）"
     width="800"
   />
   <p>画像生成：Gemini（AI）</p>
