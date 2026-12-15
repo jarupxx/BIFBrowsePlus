@@ -189,5 +189,8 @@
     <Copy SourceFiles="$(MSBuildProjectDirectory)\..\LICENSE"
           DestinationFiles="$(MSBuildProjectDirectory)\native\bin\LICENSE.txt"
           Condition="Exists('$(MSBuildProjectDirectory)\..\LICENSE')" />
+    <Copy SourceFiles="$(SolutionDir)external\minhook\LICENSE.txt"
+          DestinationFiles="$(OutDir)MinHook-LICENSE.txt"
+          Condition="Exists('$(SolutionDir)external\minhook\LICENSE.txt')" />
   </Target>
 </Project>
