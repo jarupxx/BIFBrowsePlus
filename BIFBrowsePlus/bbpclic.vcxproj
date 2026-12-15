@@ -112,11 +112,6 @@
       <EntryPointSymbol>wmainCRTStartup</EntryPointSymbol>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
-    <PostBuildEvent>
-      <Command>if exist "$(SolutionDir)LICENSE" copy /Y "$(SolutionDir)LICENSE" "$(OutDir)LICENSE.txt"
-if exist "$(SolutionDir)external\minhook\LICENSE.txt" copy /Y "$(SolutionDir)external\minhook\LICENSE.txt" "$(OutDir)MinHook-LICENSE.txt"</Command>
-      <Message>Copying license files to output directory</Message>
-    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>
@@ -137,11 +132,6 @@ if exist "$(SolutionDir)external\minhook\LICENSE.txt" copy /Y "$(SolutionDir)ext
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>false</GenerateDebugInformation>
     </Link>
-    <PostBuildEvent>
-      <Command>if exist "$(SolutionDir)LICENSE" copy /Y "$(SolutionDir)LICENSE" "$(OutDir)LICENSE.txt"
-if exist "$(SolutionDir)external\minhook\LICENSE.txt" copy /Y "$(SolutionDir)external\minhook\LICENSE.txt" "$(OutDir)MinHook-LICENSE.txt"</Command>
-      <Message>Copying license files to output directory</Message>
-    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
@@ -156,11 +146,6 @@ if exist "$(SolutionDir)external\minhook\LICENSE.txt" copy /Y "$(SolutionDir)ext
       <EntryPointSymbol>wmainCRTStartup</EntryPointSymbol>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
-    <PostBuildEvent>
-      <Command>if exist "$(SolutionDir)LICENSE" copy /Y "$(SolutionDir)LICENSE" "$(OutDir)LICENSE.txt"
-if exist "$(SolutionDir)external\minhook\LICENSE.txt" copy /Y "$(SolutionDir)external\minhook\LICENSE.txt" "$(OutDir)MinHook-LICENSE.txt"</Command>
-      <Message>Copying license files to output directory</Message>
-    </PostBuildEvent>
     <ResourceCompile>
       <PreprocessorDefinitions>_UNICODE;UNICODE;%(PreprocessorDefinitions);BBP_X64</PreprocessorDefinitions>
     </ResourceCompile>
@@ -184,11 +169,6 @@ if exist "$(SolutionDir)external\minhook\LICENSE.txt" copy /Y "$(SolutionDir)ext
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>false</GenerateDebugInformation>
     </Link>
-    <PostBuildEvent>
-      <Command>if exist "$(SolutionDir)LICENSE" copy /Y "$(SolutionDir)LICENSE" "$(OutDir)LICENSE.txt"
-if exist "$(SolutionDir)external\minhook\LICENSE.txt" copy /Y "$(SolutionDir)external\minhook\LICENSE.txt" "$(OutDir)MinHook-LICENSE.txt"</Command>
-      <Message>Copying license files to output directory</Message>
-    </PostBuildEvent>
     <ResourceCompile>
       <PreprocessorDefinitions>_UNICODE;UNICODE;%(PreprocessorDefinitions);BBP_X64</PreprocessorDefinitions>
     </ResourceCompile>
@@ -205,4 +185,12 @@ if exist "$(SolutionDir)external\minhook\LICENSE.txt" copy /Y "$(SolutionDir)ext
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
+  <Target Name="CopyLicense" AfterTargets="Build">
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\..\LICENSE"
+          DestinationFiles="$(MSBuildProjectDirectory)\native\bin\LICENSE.txt"
+          Condition="Exists('$(MSBuildProjectDirectory)\..\LICENSE')" />
+    <Copy SourceFiles="$(SolutionDir)external\minhook\LICENSE.txt"
+          DestinationFiles="$(OutDir)MinHook-LICENSE.txt"
+          Condition="Exists('$(SolutionDir)external\minhook\LICENSE.txt')" />
+  </Target>
 </Project>
