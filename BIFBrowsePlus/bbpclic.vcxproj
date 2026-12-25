@@ -189,6 +189,12 @@
     <Copy SourceFiles="$(MSBuildProjectDirectory)\..\LICENSE"
           DestinationFiles="$(MSBuildProjectDirectory)\native\bin\LICENSE.txt"
           Condition="Exists('$(MSBuildProjectDirectory)\..\LICENSE')" />
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\..\README.ja.md"
+          DestinationFiles="$(MSBuildProjectDirectory)\native\bin\README.ja.md"
+          Condition="Exists('$(MSBuildProjectDirectory)\..\README.ja.md')" />
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\..\README.md"
+          DestinationFiles="$(MSBuildProjectDirectory)\native\bin\README.md"
+          Condition="Exists('$(MSBuildProjectDirectory)\..\README.md')" />
     <Copy SourceFiles="$(SolutionDir)external\minhook\LICENSE.txt"
           DestinationFiles="$(OutDir)MinHook-LICENSE.txt"
           Condition="Exists('$(SolutionDir)external\minhook\LICENSE.txt')" />
