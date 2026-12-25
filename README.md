@@ -33,6 +33,19 @@ In addition to typing or pasting a folder path directly, you can switch between 
 - **BIFBrowsePlus (Tray edition):** Administrator privileges required.
 - **bbpcli / BbpcliHelper:** Administrator privileges not required.
 
+## Antivirus detections
+
+Some antivirus products may flag BIFBrowsePlus, likely because it behaves in ways that resemble malware techniques:
+
+- It injects a DLL into other applications' processes
+- It hooks a Windows API (`SHBrowseForFolder`) using MinHook
+- The resident version runs with administrator privileges and can register itself to start automatically via Task Scheduler
+
+These are used to extend the folder selection dialog.
+The source code is public, so you can review it or build it yourself.
+If you have concerns, please do not use it.
+Download only from this repository's [Releases page](https://github.com/jarupxx/BIFBrowsePlus/releases).
+
 ## License
 
 BIFBrowsePlus is licensed under the MIT License (see the included `LICENSE.txt`).

@@ -35,6 +35,20 @@ A tray utility for Windows that adds an editable path box to folder selection di
 - **BIFBrowsePlus（常駐版）**：管理者権限が必要です。
 - **bbpcli / BbpcliHelper**：管理者権限は不要です。
 
+## ウイルス対策ソフトによる検出について
+
+BIFBrowsePlus は、一部のウイルス対策ソフトで検出されることがあります。
+次の動作がマルウェアの手法と似ているためと考えられます。
+
+- 他のアプリのプロセスに DLL を注入する
+- MinHook で Windows API（`SHBrowseForFolder`）をフックする
+- 常駐版は管理者権限で動作し、タスクスケジューラによる自動起動を設定できる
+
+いずれもフォルダー選択ダイアログを拡張するための動作です。
+ソースコードは公開しているので、内容の確認や自分でのビルドができます。
+不安がある場合は使用を控えてください。
+ダウンロードは、このリポジトリの [Releases ページ](https://github.com/jarupxx/BIFBrowsePlus/releases)からのみ行ってください。
+
 ## ライセンス
 
 BIFBrowsePlus 本体のライセンスは MIT License です（同梱の `LICENSE.txt` を参照）。
