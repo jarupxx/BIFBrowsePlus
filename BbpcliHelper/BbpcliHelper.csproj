@@ -12,7 +12,7 @@
     <ApplicationIcon>BbpcliHelper.ico</ApplicationIcon>
     <Description>Folder-selection dialogs get an edit box (BIF_EDITBOX). </Description>
     <Copyright>Copyright © jarupxx 2026</Copyright>
-    <VersionPrefix>0.2.1</VersionPrefix>
+    <VersionPrefix>0.2.1.1</VersionPrefix>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/jarupxx/BIFBrowsePlus</RepositoryUrl>
     <PackageProjectUrl>https://github.com/jarupxx/BIFBrowsePlus</PackageProjectUrl>
