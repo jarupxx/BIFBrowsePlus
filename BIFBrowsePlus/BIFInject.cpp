@@ -1,5 +1,5 @@
 // BIFInject.cpp
-// 使い方: BIFInject32.exe|BIFInject64.exe <pid> <dllパス>
+// 使い方: BIFInject32.exe|BIFInject64.exe <pid> <フックdllパス>
 // 実行中のプロセスへ DLL を注入する常駐側ヘルパー。対象と同じビット数でビルドして使う。
 //   x86 ビルド → BIFInject32.exe / x64 ビルド → BIFInject64.exe
 // 終了コード: 0=成功, 以下は失敗(Injector.cs と対応)
@@ -20,6 +20,30 @@ enum : int {
     RC_GONE = 16,     // プロセスが既に終了/存在しない
     RC_TIMEOUT = 17   // リモートスレッドが完了しない
 };
+
+// 注入を許可するのは、この exe と同じフォルダーにある同じビット数のフック DLL だけ
+static bool IsAllowedDll(const std::wstring& dll)
+{
+    std::wstring dir(32768, L'\0');
+    DWORD n = GetModuleFileNameW(nullptr, &dir[0], static_cast<DWORD>(dir.size()));
+    if (n == 0 || n >= dir.size()) return false;
+    dir.resize(n);
+    size_t sep = dir.find_last_of(L'\\');
+    if (sep == std::wstring::npos) return false;
+    dir.resize(sep + 1);
+
+#ifdef _WIN64
+    const wchar_t* names[] = { L"BrowseHookc64.dll", L"BrowseHookm64.dll" };
+#else
+    const wchar_t* names[] = { L"BrowseHookc32.dll", L"BrowseHookm32.dll" };
+#endif
+    for (const wchar_t* name : names) {
+        std::wstring allowed = dir + name;
+        if (CompareStringOrdinal(allowed.c_str(), -1, dll.c_str(), -1, TRUE) == CSTR_EQUAL)
+            return true;
+    }
+    return false;
+}
 
 static USHORT EffectiveMachine(HANDLE h)
 {
@@ -81,7 +105,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int)
     bool badPid = (pid == 0 || *end != L'\0');
     std::wstring dll = argv[2];
     LocalFree(argv);
-    if (badPid || dll.empty()) return RC_ARGS;
+    if (badPid || !IsAllowedDll(dll)) return RC_ARGS;
 
     HANDLE hProc = OpenProcess(PROCESS_CREATE_THREAD | PROCESS_QUERY_INFORMATION |
                                PROCESS_VM_OPERATION | PROCESS_VM_WRITE | PROCESS_VM_READ,
