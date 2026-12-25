@@ -12,7 +12,7 @@
     <ApplicationIcon>BIFBrowsePlus.ico</ApplicationIcon>
     <Description>Folder-selection dialogs get an edit box (BIF_EDITBOX). </Description>
     <Copyright>Copyright © jarupxx 2026</Copyright>
-    <VersionPrefix>0.2.1</VersionPrefix>
+    <VersionPrefix>0.2.1.1</VersionPrefix>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/jarupxx/BIFBrowsePlus</RepositoryUrl>
     <PackageProjectUrl>https://github.com/jarupxx/BIFBrowsePlus</PackageProjectUrl>
@@ -47,7 +47,7 @@
 
   <!-- native\bin に置いたヘルパー/DLL を出力フォルダー(と publish 先)の直下へコピーする -->
   <ItemGroup>
-    <None Include="native\bin\bbpclic32.exe;native\bin\bbpclic64.exe;native\bin\bbpclim32.exe;native\bin\bbpclim64.exe;native\bin\BIFInject32.exe;native\bin\BIFInject64.exe;native\bin\BrowseHookc32.dll;native\bin\BrowseHookc64.dll;native\bin\BrowseHookm32.dll;native\bin\BrowseHookm64.dll;native\bin\BbpcliHelper.deps.json;native\bin\BbpcliHelper.dll;native\bin\BbpcliHelper.exe;native\bin\BbpcliHelper.runtimeconfig.json">
+    <None Include="native\bin\bbpclic32.exe;native\bin\bbpclic64.exe;native\bin\bbpclim32.exe;native\bin\bbpclim64.exe;native\bin\BIFInject32.exe;native\bin\BIFInject64.exe;native\bin\BrowseHookc32.dll;native\bin\BrowseHookc64.dll;native\bin\BrowseHookm32.dll;native\bin\BrowseHookm64.dll;native\bin\BbpcliHelper.deps.json;native\bin\BbpcliHelper.dll;native\bin\BbpcliHelper.exe;native\bin\BbpcliHelper.runtimeconfig.json;native\bin\README.ja.md;native\bin\README.md;">
       <Link>%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
