@@ -103,7 +103,11 @@ static bool Inject(HANDLE hProc, const std::wstring& dll)
         VirtualFreeEx(hProc, remote, 0, MEM_RELEASE);
         return false;
     }
-    WaitForSingleObject(th, 10000);
+    if (WaitForSingleObject(th, 10000) != WAIT_OBJECT_0) {
+        // 読み取り中の可能性があるため、リモートメモリは解放しない
+        CloseHandle(th);
+        return false;
+    }
     DWORD code = 0;
     // LoadLibraryW の戻り値(HMODULE)の下位32bit。0なら失敗とみなす
     // (64bit でベースアドレス下位32bitが0になる確率は事実上無視できる)
