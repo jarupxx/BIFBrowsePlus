@@ -195,6 +195,10 @@ internal static class Str
     public static string CatAutoStartDesc =>
         T("Windowsへのログオン時に、BIFBrowsePlusを自動で起動するかどうかを設定します。\r\n自動起動は、管理者権限（最上位の特権）で登録されます。",
           "Choose whether BIFBrowsePlus starts automatically when you sign in to Windows.\r\nAuto-start is registered with administrator rights (highest privileges).");
+    public static string CatAdvancedLabel => T("上級者向け設定", "Advanced");
+    public static string CatAdvancedDesc =>
+        T("動作に詳しい方向けの設定です。\r\n通常は変更不要です。",
+          "Settings for users familiar with how the app works.\r\nYou normally do not need to change them.");
     public static string CatBackupLabel => T("バックアップ", "Backup");
     public static string CatBackupDesc =>
         T("設定ファイルのバックアップと復元を行います。\r\nバックアップは、設定ファイルと同じ場所の backup フォルダーに保存されます。\r\nバックアップには、保存済みの設定が含まれます。",
@@ -252,6 +256,16 @@ internal static class Str
     public static string LatestBackup => T("最新のバックアップ: ", "Latest backup: ");
     public static string LatestStable => T("最新の安定版: ", "Latest stable: ");
     public static string None => T("なし", "None");
+
+    public static string ChkLogEnabled => T("ログを出力する", "Write a log");
+    public static string LogLevelLabel => T("ログレベル:", "Log level:");
+    public static string LogLevelDebug => T("デバッグ(すべて記録)", "Debug (record everything)");
+    public static string LogLevelInfo => T("情報以上", "Info and above");
+    public static string LogLevelError => T("エラーのみ", "Errors only");
+    public static string NoteLog =>
+        T("※ ログは1日ごとに1ファイル作成し、直近7日分を保存します。\r\n※ 「デバッグ」では、除外した理由も記録します。\r\n※ 変更は「保存して閉じる」または「適用」を押すと反映されます。",
+          "* One log file is created per day, and the last 7 days are kept.\r\n* \"Debug\" also records why apps were excluded.\r\n* Changes take effect when you press \"Save and close\" or \"Apply\".");
+
     public static string BtnResetTemplate => T("設定をひな形に戻す…", "Reset settings to template…");
     public static string ConfirmReset =>
         T("設定をひな形の内容に戻します。除外リストも初期状態になります。\n現在の内容は、backup フォルダーに「復元前の設定」として残ります。\nこの画面で保存していない変更は失われます。\n\nよろしいですか?",

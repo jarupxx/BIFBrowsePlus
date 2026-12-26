@@ -21,6 +21,9 @@
   // ワイルドカードなしの場合は「そのフォルダー配下すべて(またはそのファイル)」。
   "excludePaths": [],
 
+  // ログを出力する。ログは1日1ファイルで、直近7日分を保存する。
+  "logEnabled": false,
+
   // Error / Info / Debug。Debug では除外した理由も記録する。
   "logLevel": "Info",
 
