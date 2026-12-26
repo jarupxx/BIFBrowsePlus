@@ -19,19 +19,29 @@ BIFBrowsePlus is a utility that extends the legacy folder selection dialogs used
 
 In addition to typing or pasting a folder path directly, you can switch between the legacy dialog (**Classic**) and the modern dialog (**Modern**). Rather than relying solely on browsing a folder tree, specifying paths directly makes folder selection faster and more convenient.
 
+## Documentation
+
+Detailed documentation is available in Japanese only.
+
+- [Specification (BIFBrowsePlus / BbpcliHelper)](BIFBrowsePlus/Documents/BIFBrowsePlus_BbpcliHelper_仕様書.md)
+  Describes the software architecture, operation, DLL injection, API hooking, and security-related specifications.
+
+- [User Guide (BIFBrowsePlus / BbpcliHelper)](BIFBrowsePlus/Documents/BIFBrowsePlus_BbpcliHelper_説明書.md)
+  Explains installation, configuration, features, and command-line usage.
+
 ## Key Features
 
 - **Direct Folder Path Input:** Adds an editable path box to folder selection dialogs.
 - **App Exclusions:** Restrict where BIFBrowsePlus applies by specifying application names or paths.
 - **Theme Support:** Choose between Light, Dark, and System color themes.
-- **Auto-Start:** Launch automatically when signing in to Windows.
+- **Auto-Start:** Optionally launch automatically when signing in to Windows.
 - **Shortcut Integration:** Rewrite existing shortcuts or create desktop shortcuts. You can also register it in **Send To** to use BIFBrowsePlus functionality when passing files to a target application.
 
 ## Requirements & Limitations
 
 - **OS:** Windows 10 / 11
-- **BIFBrowsePlus (Tray edition):** Administrator privileges required.
-- **bbpcli / BbpcliHelper:** Administrator privileges not required.
+- **BIFBrowsePlus (Tray edition):** Requires administrator privileges at startup.
+- **bbpcli / BbpcliHelper:** Do not require administrator privileges.
 
 ## Antivirus Detections
 
@@ -43,16 +53,30 @@ The main techniques involved are:
 
 - **DLL injection:** Loads a DLL into the target application's process.
 - **API hooking:** Uses MinHook to intercept the Windows API (`SHBrowseForFolder`) and modify its behavior.
-- **Administrator privileges and automatic startup:** The resident version runs with administrator privileges and can register itself to start automatically at Windows logon using Task Scheduler.
+- **Administrator privileges:** The Tray edition requests administrator privileges when it starts.
+- **Automatic startup:** The Tray edition can optionally be registered in Task Scheduler to launch automatically at Windows logon. This registration must be performed manually from the settings.
 
 These techniques are used to provide BIFBrowsePlus's folder selection dialog enhancements. They are not intended for malicious purposes.
 
 The source code is publicly available on GitHub, so you can review it or build the application yourself.
 
 **Before using BIFBrowsePlus:**
+
 - Download it only from this repository's [Releases page](https://github.com/jarupxx/BIFBrowsePlus/releases).
 - If your antivirus software detects it, check the detection name and the file involved.
 - If you cannot verify its safety or have any concerns, please do not use it.
+
+## Network Communication & Privacy
+
+BIFBrowsePlus and its bundled tools, including BbpcliHelper, do not communicate with external servers.
+
+There is no automatic update-checking functionality.
+
+BIFBrowsePlus does not collect passwords or personal information, and it does not include telemetry functionality to transmit usage information externally.
+
+Logging is disabled by default. If enabled by the user, the application records information such as application names and startup times locally. There is no functionality to send these logs externally.
+
+For more details, see the Japanese [Specification](BIFBrowsePlus/Documents/BIFBrowsePlus_BbpcliHelper_仕様書.md).
 
 ## License
 
