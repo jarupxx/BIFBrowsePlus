@@ -51,7 +51,14 @@ internal sealed class InjectionPolicy
         @"^[A-Z]:\\(Program Files\\)?WindowsApps\\",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
-    internal static bool IsInWindowsApps(string path) => WindowsAppsPath.IsMatch(path);
+    // Program Files の場所を変更した環境向け。ProgramW6432 は、32ビットで動いていても 64ビット側を指す
+    static readonly string SystemWindowsApps = Path.Combine(
+        Environment.GetEnvironmentVariable("ProgramW6432")
+            ?? Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+        "WindowsApps") + "\\";
+
+    internal static bool IsInWindowsApps(string path) =>
+        path.StartsWith(SystemWindowsApps, StringComparison.OrdinalIgnoreCase) || WindowsAppsPath.IsMatch(path);
 
     static string WithSep(string p) => p.EndsWith('\\') ? p : p + "\\";
     static Decision Skip(string reason, string path = "") => new(false, reason, 0, path);
