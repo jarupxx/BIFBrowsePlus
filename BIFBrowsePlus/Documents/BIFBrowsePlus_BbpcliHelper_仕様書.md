@@ -18,6 +18,8 @@
 - **BIFBrowsePlus.exe（常駐）**: 新しく起動したプロセスを監視し、条件に合うものへ自動で注入する。種類は設定で選ぶ。
 - **bbpcli（ランチャー）**: 対象アプリを中断状態で起動し、注入してから再開する。常駐させずに 1 本だけ使う用途。種類は、使うランチャー（bbpclic / bbpclim）で決まる。
 
+BIFBrowsePlusおよび同梱ツールはローカル環境で動作し、外部サーバーとの通信やテレメトリーを行わない。ログ出力は初期設定では無効で、利用者が有効にした場合のみローカルに記録する（10章）。
+
 ## 2. 動作環境
 
 - Windows 10 1709 以降（IsWow64Process2 を使用）。
@@ -77,7 +79,7 @@ SHBrowseForFolderA/W の呼び出しを、IFileOpenDialog によるフォルダ�
 
 1. 多重起動の防止（ミューテックス `Local\BIFBrowsePlus`）。
 2. 管理者権限の確認。
-3. WinForms の初期化（High DPI は SystemAware、既定フォントは Meiryo UI 9pt）。
+3. WinForms の初期化（High DPI は SystemAware、既定フォントは Meiryo 9pt）。
 4. ひな形の検証と、設定ファイルの場所の決定。異常があれば起動しない。
 5. ログの保存先を確定。
 6. 設定ファイルが読めなければ、バックアップから復元。
@@ -236,6 +238,8 @@ bbpsettings.json を監視し（400 ms のデバウンス）、変更を自動�
 ## 10. ログ
 
 `yyyy-MM-dd.log`（1 日 1 ファイル、7 日保持）。1 行は `HH:mm:ss.fff [Level] メッセージ`。保存先は、ポータブルなら `<実行フォルダー>\logs`、ユーザー別なら `%LocalAppData%\BIFBrowsePlus\logs`。Debug では、除外した理由も記録する。
+
+アプリケーション名や起動時刻などの情報を記録する。
 
 ## 11. 制限事項とセキュリティ
 
