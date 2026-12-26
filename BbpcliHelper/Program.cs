@@ -1,6 +1,8 @@
 using Microsoft.Win32;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
+[assembly: DefaultDllImportSearchPaths(
+    DllImportSearchPath.System32)]
 
 namespace BbpcliHelper;
 

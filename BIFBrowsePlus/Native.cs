@@ -1,6 +1,8 @@
 using System.Runtime.InteropServices;
 using System.Text;
 using Microsoft.Win32.SafeHandles;
+[assembly: DefaultDllImportSearchPaths(
+    DllImportSearchPath.System32)]
 
 namespace BIFBrowsePlus;
 
