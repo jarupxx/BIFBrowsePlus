@@ -72,6 +72,7 @@ internal sealed class SettingsForm : Form
     List<BackupService.BackupEntry> _backupChoices = [];
     readonly Label _lblBackupLatest = new();
     readonly Button _btnRestore = new() { Text = Str.BtnRestore, Enabled = false };
+    readonly Button _btnReset = new() { Text = Str.BtnResetTemplate };
     readonly Font _italicFont;
 
     readonly Panel _startupPanel = new();
@@ -103,7 +104,7 @@ internal sealed class SettingsForm : Form
         MaximizeBox = false;
         MinimizeBox = false;
         StartPosition = FormStartPosition.CenterScreen;
-        ClientSize = new Size(S(720), S(430));
+        ClientSize = new Size(S(720), S(470));
         _boldFont = new Font(Font, FontStyle.Bold);
         _italicFont = new Font(Font, FontStyle.Italic);
 
@@ -119,7 +120,7 @@ internal sealed class SettingsForm : Form
 
     void BuildLayout()
     {
-        const int W = 720, H = 430, LW = 170, SP = 8;
+        const int W = 720, H = 470, LW = 170, SP = 8;
         int RX = LW + SP, RW = W - RX - SP;
         int panelTop = SP + 60, panelH = H - panelTop - 48;
 
@@ -226,6 +227,10 @@ internal sealed class SettingsForm : Form
         _cmbRestoreDate.SelectedIndexChanged += (_, _) => UpdateRestoreButton();
         _cmbRestoreScope.SelectedIndexChanged += (_, _) => UpdateRestoreButton();
         _btnRestore.Click += (_, _) => RestoreSelectedBackup();
+        var resetSeparator = new Label { BorderStyle = BorderStyle.Fixed3D, Bounds = R(0, 290, RW, 2) };
+        _btnReset.Bounds = R(0, 302, restoreW, 26);
+        _btnReset.Click += (_, _) => ResetToTemplate();
+        _backupPanel.Controls.AddRange([resetSeparator, _btnReset]);
         _backupPanel.Controls.AddRange([hdrAuto, lblHours, _cmbBackupHours, lblKeep, _cmbBackupKeep,
             linkBackupFolder, linkBackupNow, _lblBackupLatest, separator,
             hdrRestore, _cmbRestoreDate, _cmbRestoreScope, _btnRestore]);
@@ -566,6 +571,27 @@ internal sealed class SettingsForm : Form
         ReloadFromStore();                       // 復元した内容を、この画面へ反映する
         RenderCategory(_catList.SelectedIndex);
         MessageBox.Show(this, Str.RestoreDone, Str.RestoreTitle,
+                        MessageBoxButtons.OK, MessageBoxIcon.Information);
+    }
+
+    /// <summary>設定を bbpsettings.json.default の値に戻す(直前の内容は backup フォルダーに残す)。</summary>
+    void ResetToTemplate()
+    {
+        var answer = MessageBox.Show(this, Str.ConfirmReset, Str.ResetTitle,
+            MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
+        if (answer != DialogResult.Yes) return;
+
+        if (!ConfigStore.TryResetToTemplate(out string error))
+        {
+            MessageBox.Show(this, Str.ResetFailed(error), Str.ResetTitle,
+                            MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return;
+        }
+
+        _store.Reload();
+        ReloadFromStore();                       // 戻した内容を、この画面へ反映する
+        RenderCategory(_catList.SelectedIndex);
+        MessageBox.Show(this, Str.ResetDone, Str.ResetTitle,
                         MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 

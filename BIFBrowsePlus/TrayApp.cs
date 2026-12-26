@@ -33,12 +33,11 @@ internal sealed class TrayApp : ApplicationContext
         _toggle = new ToolStripMenuItem(Str.MenuPause, null, (_, _) => TogglePause());
         var config = new ToolStripMenuItem(Str.MenuSettings, null, (_, _) => ShowConfig());
         var register = new ToolStripMenuItem(Str.MenuRegisterExclusion, null, (_, _) => RegisterExclusion());
-        var reset = new ToolStripMenuItem(Str.MenuResetSettings, null, (_, _) => ResetSettings());
         var openSettings = new ToolStripMenuItem(Str.MenuOpenSettings, null, (_, _) => OpenSettings());
         var exit = new ToolStripMenuItem(Str.MenuExit, null, (_, _) => ExitApp());
 
         var menu = new ContextMenuStrip();
-        menu.Items.AddRange([status, new ToolStripSeparator(), _toggle, config, register, openSettings, reset,
+        menu.Items.AddRange([status, new ToolStripSeparator(), _toggle, config, register, openSettings,
                              new ToolStripSeparator(), exit]);
 
         menu.Font = Control.DefaultFont;                       // メニューは既定フォントを自動では引き継がない
@@ -177,25 +176,6 @@ internal sealed class TrayApp : ApplicationContext
             ? Str.ExclusionRegistered(dialog.Registered)
             : Str.ExclusionAlready(dialog.Registered);
         _icon.ShowBalloonTip(5000, "BIFBrowsePlus", msg, ToolTipIcon.Info);
-    }
-
-    /// <summary>設定を bbpsettings.json.default の値に戻す(直前の内容は backup フォルダーに残す)。</summary>
-    void ResetSettings()
-    {
-        var answer = MessageBox.Show(
-            Str.ConfirmReset,
-            "BIFBrowsePlus", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
-        if (answer != DialogResult.Yes) return;
-
-        if (ConfigStore.TryResetToTemplate(out string error))
-        {
-            _settings.Reload();
-            _icon.ShowBalloonTip(5000, "BIFBrowsePlus", Str.ResetDone, ToolTipIcon.Info);
-        }
-        else
-        {
-            _icon.ShowBalloonTip(8000, "BIFBrowsePlus", Str.ResetFailed(error), ToolTipIcon.Error);
-        }
     }
 
     static void OpenSettings()

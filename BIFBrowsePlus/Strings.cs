@@ -21,7 +21,6 @@ internal static class Str
     public static string MenuResume => T("再開", "Resume");
     public static string MenuSettings => T("設定を表示(&C)", "&Settings");
     public static string MenuRegisterExclusion => T("除外アプリに登録", "Add to excluded apps");
-    public static string MenuResetSettings => T("設定をひな形に戻す…", "Reset settings to template…");
     public static string MenuOpenSettings => T("設定ファイルを開く", "Open settings file");
     public static string MenuExit => T("常駐の終了(&X)", "E&xit");
     public static string TrayTipActive => T("BIFBrowsePlus - 有効", "BIFBrowsePlus - Active");        // 63文字以内
@@ -37,12 +36,6 @@ internal static class Str
           "There is no app to register.\nActivate the target app, then open the menu again.");
     public static string ExclusionRegistered(string v) => T($"除外に登録しました: {v}", $"Added to exclusions: {v}");
     public static string ExclusionAlready(string v) => T($"すでに登録されています: {v}", $"Already registered: {v}");
-    public static string ConfirmReset =>
-        T("設定をひな形の内容に戻します。除外リストも初期状態になります。\n現在の内容は、backup フォルダーに「復元前の設定」として残ります。\n\nよろしいですか?",
-          "Settings will be reset to the template. The exclusion lists will also return to their initial state.\nThe current settings are kept in the backup folder as \"Before restore\".\n\nContinue?");
-    public static string ResetDone => T("設定をひな形の内容に戻しました", "Settings were reset to the template");
-    public static string ResetFailed(string error) => T("設定を戻せませんでした: " + error, "Could not reset settings: " + error);
-
     public static string LogStarted(int pid) => T($"起動しました (pid={pid})", $"Started (pid={pid})");
     public static string LogPaused => T("一時停止", "Paused");
     public static string LogResumed => T("再開", "Resumed");
@@ -259,6 +252,15 @@ internal static class Str
     public static string LatestBackup => T("最新のバックアップ: ", "Latest backup: ");
     public static string LatestStable => T("最新の安定版: ", "Latest stable: ");
     public static string None => T("なし", "None");
+    public static string BtnResetTemplate => T("設定をひな形に戻す…", "Reset settings to template…");
+    public static string ConfirmReset =>
+        T("設定をひな形の内容に戻します。除外リストも初期状態になります。\n現在の内容は、backup フォルダーに「復元前の設定」として残ります。\nこの画面で保存していない変更は失われます。\n\nよろしいですか?",
+          "Settings will be reset to the template. The exclusion lists will also return to their initial state.\nThe current settings are kept in the backup folder as \"Before restore\".\nUnsaved changes on this screen will be lost.\n\nContinue?");
+    public static string ResetTitle => T("設定をひな形に戻す", "Reset settings to template");
+    public static string ResetDone =>
+        T("設定をひな形の内容に戻しました。\n配色の変更は、再起動後に反映されます。\nダイアログの種類は、これ以降に起動したアプリから反映されます。",
+          "Settings were reset to the template.\nColor changes take effect after a restart.\nThe dialog type applies to apps started from now on.");
+    public static string ResetFailed(string error) => T("設定を戻せませんでした。\n\n" + error, "Could not reset settings.\n\n" + error);
 
     public static string LinkSettingsDir => T("設定フォルダーを表示📂", "Open settings folder📂");
     public static string LinkLogDir => T("ログフォルダーを表示📂", "Open log folder📂");
