@@ -4,7 +4,7 @@ using System.Security.Principal;
 namespace BIFBrowsePlus;
 
 /// <summary>タスクスケジューラへの自動起動の登録。
-/// このアプリは管理者権限で動くため、ログオンの10秒後に「最上位の特権」で起動するタスクを作る。
+/// このアプリは管理者権限で動くため、ログオンの60秒後に「最上位の特権」で起動するタスクを作る。
 /// COM(Schedule.Service)を遅延バインドで使い、schtasks.exe の出力解析(文字コード問題)は避ける。</summary>
 internal static class AutoStart
 {
@@ -88,7 +88,7 @@ internal static class AutoStart
 
             dynamic trigger = def.Triggers.Create(TASK_TRIGGER_LOGON);
             trigger.UserId = user;
-            trigger.Delay = "PT10S";                             // ログオンの10秒後
+            trigger.Delay = "PT60S";                             // ログオンの60秒後
             trigger.Enabled = true;
 
             dynamic action = def.Actions.Create(TASK_ACTION_EXEC);

@@ -236,8 +236,8 @@ internal static class Str
         T("※ 変更を反映するには、BIFBrowsePlusを再起動してください。\r\n※ 変更は「保存して閉じる」または「適用」を押すと保存されます。",
           "* Restart BIFBrowsePlus to apply the change.\r\n* Changes are saved when you press \"Save and close\" or \"Apply\".");
     public static string HintAutoStart =>
-        T("ログオンの10秒後に起動します。\r\n組織の設定によっては、登録できない場合があります。",
-          "Starts 10 seconds after sign-in.\r\nRegistration may not be possible depending on your organization's policy.");
+        T("ログオンの60秒後に起動します。\r\n組織の設定によっては、登録できない場合があります。",
+          "Starts 60 seconds after sign-in.\r\nRegistration may not be possible depending on your organization's policy.");
     public static string NoteAutoStart =>
         T("※ 実行ファイルを移動すると、次回の起動時に登録内容を自動で更新します。\r\n※ 変更は「保存して閉じる」または「適用」を押すと反映されます。",
           "* If you move the executable, the registration is updated at the next startup.\r\n* Changes take effect when you press \"Save and close\" or \"Apply\".");
