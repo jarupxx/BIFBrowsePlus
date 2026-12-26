@@ -19,6 +19,15 @@ BIFBrowsePlus is a utility that extends the legacy folder selection dialogs used
 
 In addition to typing or pasting a folder path directly, you can switch between the legacy dialog (**Classic**) and the modern dialog (**Modern**). Rather than relying solely on browsing a folder tree, specifying paths directly makes folder selection faster and more convenient.
 
+### How to Use
+
+Choose the method that best suits your needs.
+
+- **BbpcliHelper**: Simply drag and drop an application's executable file (`.exe`) or shortcut (`.lnk`) onto BbpcliHelper. It will launch the application with BIFBrowsePlus enabled. This is an easy way to try the feature with just one application that you want to improve.
+- **BIFBrowsePlus (Resident Version)**: Runs at Windows logon and extends folder selection dialogs in supported applications. Ideal if you want to use BIFBrowsePlus with multiple applications regularly.
+
+A command-line version (`bbpcli`) is also available for use with shortcuts and scripts.
+
 ## Documentation
 
 Detailed documentation is available in Japanese only.
