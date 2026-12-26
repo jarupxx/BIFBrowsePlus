@@ -9,6 +9,9 @@
   // 埋め込み署名(有効性は問わない)があるアプリを除外する。
   "excludeSigned": true,
 
+  // WindowsApps フォルダー(ストアアプリなどの導入先)にあるアプリを除外する。
+  "excludeWindowsApps": true,
+
   // 除外するアプリ名(ファイル名・大文字小文字無視)。
   "excludeNames": [
     "EasyAntiCheat.exe",

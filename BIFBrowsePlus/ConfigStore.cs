@@ -8,6 +8,7 @@ namespace BIFBrowsePlus;
 internal static class ConfigSchema
 {
     public const string ExcludeSigned = "excludeSigned";
+    public const string ExcludeWindowsApps = "excludeWindowsApps";
     public const string ExcludeNames = "excludeNames";
     public const string ExcludePaths = "excludePaths";
     public const string LogEnabled = "logEnabled";
@@ -19,7 +20,7 @@ internal static class ConfigSchema
     public const string DialogMode = "dialogMode";
 
     public static readonly string[] Keys =
-        [ExcludeSigned, ExcludeNames, ExcludePaths, LogEnabled, LogLevelKey, InjectDelayMs, ColorMode,
+        [ExcludeSigned, ExcludeWindowsApps, ExcludeNames, ExcludePaths, LogEnabled, LogLevelKey, InjectDelayMs, ColorMode,
          BackupStableHours, BackupKeep, DialogMode];
 
     public static string? Check(string key, JsonNode? v)
@@ -27,6 +28,7 @@ internal static class ConfigSchema
         switch (key)
         {
             case ExcludeSigned:
+            case ExcludeWindowsApps:
             case LogEnabled:
                 return v is JsonValue b && b.TryGetValue<bool>(out _)
                     ? null : Str.SchemaBool;

@@ -13,6 +13,9 @@ internal sealed class Settings
     /// <summary>埋め込み署名(有効性は問わない)があるアプリを除外する。</summary>
     public required bool ExcludeSigned { get; set; }
 
+    /// <summary>WindowsApps フォルダーにあるアプリを除外する(設定ファイルの直接編集でのみ変更)。</summary>
+    public required bool ExcludeWindowsApps { get; set; }
+
     /// <summary>除外するアプリ名(ファイル名・大文字小文字無視)。</summary>
     public required List<string> ExcludeNames { get; set; }
 
