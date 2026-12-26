@@ -93,7 +93,11 @@ static int InjectInto(HANDLE hProc, const std::wstring& dll)
     return code != 0 ? RC_OK : RC_LOAD;
 }
 
-int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int)
+int WINAPI wWinMain(
+    _In_ HINSTANCE,
+    _In_opt_ HINSTANCE,
+    _In_ PWSTR,
+    _In_ int)
 {
     int argc = 0;
     LPWSTR* argv = CommandLineToArgvW(GetCommandLineW(), &argc);
