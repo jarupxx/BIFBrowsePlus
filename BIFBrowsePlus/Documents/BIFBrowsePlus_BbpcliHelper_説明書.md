@@ -1,6 +1,6 @@
 # BIFBrowsePlus / BbpcliHelper / bbpcli 説明書
 
-**バージョン：** 0.2.2
+**バージョン：** 0.2.3
 **ライセンス：** MIT License
 **配布先：** https://github.com/jarupxx/BIFBrowsePlus
 
