@@ -1,4 +1,4 @@
-# BIFBrowsePlus / BIFBrowsePlusCommandBuilder / bbpcli 説明書
+# BIFBrowsePlus / BIFBrowsePlus Command Builder / bbpcli 説明書
 
 **バージョン：** 0.2.3
 **ライセンス：** MIT License
@@ -136,11 +136,11 @@ Windowsへのログオン時に、BIFBrowsePlusを自動で起動するかどう
 
 登録した除外設定は、これから起動するアプリに反映されます。すでに入力欄が追加されているアプリには、再起動するまで反映されません。
 
-## 8. BIFBrowsePlusCommandBuilder の使い方
+## 8. BIFBrowsePlus Command Builder の使い方
 
 `bbpcli` を使うと、常駐版を起動せずに、指定したアプリだけに入力欄の追加を試みることができます。
 
-`BIFBrowsePlusCommandBuilder` は、bbpcli 経由でアプリを起動するためのショートカットを登録・管理する GUI ツールです。
+`BIFBrowsePlus Command Builder` は、bbpcli 経由でアプリを起動するためのショートカットを登録・管理する GUI ツールです。
 
 ### 画面の構成
 
@@ -260,7 +260,7 @@ Windowsへのログオン時に、BIFBrowsePlusを自動で起動するかどう
 
 ### 設定の保存先
 
-BIFBrowsePlusCommandBuilder の設定は、次のファイルに保存されます。
+BIFBrowsePlus Command Builder の設定は、次のファイルに保存されます。
 
 `%AppData%\BIFBrowsePlus\Helper.cfg`
 
@@ -447,7 +447,7 @@ BIFBrowsePlusおよび同梱ツールは、ローカル環境で動作します�
 
 ### ネットワーク通信
 
-BIFBrowsePlus、コマンドライン版、および同梱のコマンドライン作成支援ツール（BIFBrowsePlusCommandBuilder）は、外部サーバーへのネットワーク通信を行いません。
+BIFBrowsePlus、コマンドライン版、および同梱のコマンドライン作成支援ツール（BIFBrowsePlus Command Builder）は、外部サーバーへのネットワーク通信を行いません。
 
 また、アップデートの自動確認機能もありません。
 

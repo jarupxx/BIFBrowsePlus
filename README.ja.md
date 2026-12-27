@@ -25,7 +25,7 @@ A tray utility for Windows that adds an editable path box to folder selection di
 
 利用環境や目的に応じて、2つの方法を選択できます。
 
-- **BIFBrowsePlusCommandBuilder**：拡張したいアプリの実行ファイル（`.exe`）やショートカット（`.lnk`）をドラッグ＆ドロップするだけで、そのアプリにBIFBrowsePlusの機能を適用して起動できます。まずは困っているアプリひとつで試したい場合に便利です。
+- **BIFBrowsePlus Command Builder**：拡張したいアプリの実行ファイル（`.exe`）やショートカット（`.lnk`）をドラッグ＆ドロップするだけで、そのアプリにBIFBrowsePlusの機能を適用して起動できます。まずは困っているアプリひとつで試したい場合に便利です。
 - **BIFBrowsePlus（常駐版）**：Windowsへのログオン時に起動し、対象となるアプリのフォルダー選択ダイアログを拡張します。複数のアプリで日常的に利用したい場合に適しています。
 
 また、コマンドライン版（bbpcli）も用意しています。ショートカットやスクリプトなどから利用できます。
@@ -54,7 +54,7 @@ A tray utility for Windows that adds an editable path box to folder selection di
 
 - Windows 10 / 11
 - **BIFBrowsePlus（常駐版）**：管理者権限が必要です。
-- **bbpcli / BIFBrowsePlusCommandBuilder**：管理者権限は不要です。
+- **bbpcli / BIFBrowsePlus Command Builder**：管理者権限は不要です。
 
 ## ウイルス対策ソフトによる検出について
 
@@ -81,7 +81,7 @@ BIFBrowsePlusは、フォルダー選択ダイアログを拡張するため、�
 
 ## ネットワーク通信とプライバシー
 
-BIFBrowsePlusおよび同梱ツール（BIFBrowsePlusCommandBuilderを含む）は、外部サーバーへのネットワーク通信を行いません。また、アップデートの自動確認機能もありません。
+BIFBrowsePlusおよび同梱ツール（BIFBrowsePlus Command Builderを含む）は、外部サーバーへのネットワーク通信を行いません。また、アップデートの自動確認機能もありません。
 
 利用者のパスワードや個人情報を取得する機能、および利用状況や動作状況などのデータを収集して外部に送信する機能はありません。
 

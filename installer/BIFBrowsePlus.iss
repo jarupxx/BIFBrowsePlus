@@ -139,7 +139,7 @@ begin
       '2. 旧バージョンをアンインストールする' + #13#10 +
       '3. このセットアップをもう一度実行する' + #13#10 +
       '設定ファイルは削除されず、そのまま引き継がれます。' + #13#10 +
-      '※ BIFBrowsePlusCommandBuilder のショートカットは、旧インストール先を参照しているため、作り直しが必要です。',
+      '※ BIFBrowsePlus Command Builder のショートカットは、旧インストール先を参照しているため、作り直しが必要です。',
       mbError, MB_OK, IDOK);
     Result := False;
     Exit;
