@@ -49,17 +49,12 @@ runs:
           'BIFBrowsePlusCommandBuilder.dll',
           'BIFBrowsePlusCommandBuilder.exe',
           'BIFBrowsePlusCommandBuilder.runtimeconfig.json'
+          'Documents\Manual_ja.md',
+          'Documents\Specification_ja.md'
         )
         foreach ($f in $expectedFiles) {
           $targetPath = Join-Path $bin $f
           if (-not (Test-Path -LiteralPath $targetPath)) {
             throw "Missing native output: $f"
           }
-        }
-
-        # 仕様書・説明書(日本語ファイル名)は、名前を書かずにワイルドカードで数だけ確認する
-        $docsDir = Join-Path $bin 'Documents'
-        $docs = @(Get-ChildItem -LiteralPath $docsDir -Filter 'BIFBrowsePlus_BIFBrowsePlusCommandBuilder_*.md' -ErrorAction SilentlyContinue)
-        if ($docs.Count -lt 2) {
-          throw "Missing documents in native\bin\Documents (found $($docs.Count), expected 2)"
         }
