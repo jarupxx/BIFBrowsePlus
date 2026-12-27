@@ -13,21 +13,21 @@
  #if defined(_WIN64) || defined(BBP_X64)
   #define BBP_INTERNAL_STR "BrowseHookm64\0"
   #define BBP_ORIGINAL_STR "BrowseHookm64.dll\0"
-  #define BBP_DESC_STR     "BIFBrowsePlus hook DLL (Modern, 64-bit)\0"
+  #define BBP_DESC_STR     "BIFBrowsePlus hook DLL for Modern folder selection dialogs (64-bit)\0"
  #else
   #define BBP_INTERNAL_STR "BrowseHookm32\0"
   #define BBP_ORIGINAL_STR "BrowseHookm32.dll\0"
-  #define BBP_DESC_STR     "BIFBrowsePlus hook DLL (Modern, 32-bit)\0"
+  #define BBP_DESC_STR     "BIFBrowsePlus hook DLL for Modern folder selection dialogs (32-bit)\0"
  #endif
 #else
  #if defined(_WIN64) || defined(BBP_X64)
   #define BBP_INTERNAL_STR "BrowseHookc64\0"
   #define BBP_ORIGINAL_STR "BrowseHookc64.dll\0"
-  #define BBP_DESC_STR     "BIFBrowsePlus hook DLL (Classic, 64-bit)\0"
+  #define BBP_DESC_STR     "BIFBrowsePlus hook DLL for Classic SHBrowseForFolder dialogs (64-bit)\0"
  #else
   #define BBP_INTERNAL_STR "BrowseHookc32\0"
   #define BBP_ORIGINAL_STR "BrowseHookc32.dll\0"
-  #define BBP_DESC_STR     "BIFBrowsePlus hook DLL (Classic, 32-bit)\0"
+  #define BBP_DESC_STR     "BIFBrowsePlus hook DLL for Classic SHBrowseForFolder dialogs (32-bit)\0"
  #endif
 #endif
 

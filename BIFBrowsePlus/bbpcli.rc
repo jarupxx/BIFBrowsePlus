@@ -14,21 +14,21 @@
  #if defined(_WIN64) || defined(BBP_X64)
   #define BBP_INTERNAL_STR "bbpclim64\0"
   #define BBP_ORIGINAL_STR "bbpclim64.exe\0"
-  #define BBP_DESC_STR     "BIFBrowsePlus command-line launcher (Modern, 64-bit)\0"
+  #define BBP_DESC_STR     "BIFBrowsePlus command-line launcher for Modern folder selection dialogs (64-bit)\0"
  #else
   #define BBP_INTERNAL_STR "bbpclim32\0"
   #define BBP_ORIGINAL_STR "bbpclim32.exe\0"
-  #define BBP_DESC_STR     "BIFBrowsePlus command-line launcher (Modern, 32-bit)\0"
+  #define BBP_DESC_STR     "BIFBrowsePlus command-line launcher for Modern folder selection dialogs (32-bit)\0"
  #endif
 #else
  #if defined(_WIN64) || defined(BBP_X64)
   #define BBP_INTERNAL_STR "bbpclic64\0"
   #define BBP_ORIGINAL_STR "bbpclic64.exe\0"
-  #define BBP_DESC_STR     "BIFBrowsePlus command-line launcher (Classic, 64-bit)\0"
+  #define BBP_DESC_STR     "BIFBrowsePlus command-line launcher for Classic SHBrowseForFolder dialogs (64-bit)\0"
  #else
   #define BBP_INTERNAL_STR "bbpclic32\0"
   #define BBP_ORIGINAL_STR "bbpclic32.exe\0"
-  #define BBP_DESC_STR     "BIFBrowsePlus command-line launcher (Classic, 32-bit)\0"
+  #define BBP_DESC_STR     "BIFBrowsePlus command-line launcher for Classic SHBrowseForFolder dialogs (32-bit)\0"
  #endif
 #endif
 
