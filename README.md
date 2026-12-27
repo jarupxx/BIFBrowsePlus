@@ -32,10 +32,10 @@ A command-line version (`bbpcli`) is also available for use with shortcuts and s
 
 Detailed documentation is available in Japanese only.
 
-- [Specification (BIFBrowsePlus / BIFBrowsePlusCommandBuilder)](BIFBrowsePlus/Documents/BIFBrowsePlus_BIFBrowsePlusCommandBuilder_仕様書.md)
+- [Specification (BIFBrowsePlus / BIFBrowsePlusCommandBuilder)](BIFBrowsePlus/Documents/Specification_ja.md)
   Describes the software architecture, operation, DLL injection, API hooking, and security-related specifications.
 
-- [User Guide (BIFBrowsePlus / BIFBrowsePlusCommandBuilder)](BIFBrowsePlus/Documents/BIFBrowsePlus_BIFBrowsePlusCommandBuilder_説明書.md)
+- [User Guide (BIFBrowsePlus / BIFBrowsePlusCommandBuilder)](BIFBrowsePlus/Documents/Manual_ja.md)
   Explains installation, configuration, features, and command-line usage.
 
 ## Key Features
@@ -85,7 +85,7 @@ BIFBrowsePlus does not collect passwords or personal information, and it does no
 
 Logging is disabled by default. If enabled by the user, the application records information such as application names and startup times locally. There is no functionality to send these logs externally.
 
-For more details, see the Japanese [Specification](BIFBrowsePlus/Documents/BIFBrowsePlus_BIFBrowsePlusCommandBuilder_仕様書.md).
+For more details, see the Japanese [Specification](BIFBrowsePlus/Documents/Specification_ja.md).
 
 ## License
 

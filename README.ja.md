@@ -34,10 +34,10 @@ A tray utility for Windows that adds an editable path box to folder selection di
 
 詳しい仕様や使い方については、以下のドキュメントを参照してください。
 
-- [仕様書（BIFBrowsePlus / BIFBrowsePlusCommandBuilder）](BIFBrowsePlus/Documents/BIFBrowsePlus_BIFBrowsePlusCommandBuilder_仕様書.md)
+- [仕様書（BIFBrowsePlus / BIFBrowsePlusCommandBuilder）](BIFBrowsePlus/Documents/Specification_ja.md)
   ソフトウェアの構成、動作方式、DLLインジェクションやAPIフックの仕組み、セキュリティに関する仕様などを説明しています。
 
-- [説明書（BIFBrowsePlus / BIFBrowsePlusCommandBuilder）](BIFBrowsePlus/Documents/BIFBrowsePlus_BIFBrowsePlusCommandBuilder_説明書.md)
+- [説明書（BIFBrowsePlus / BIFBrowsePlusCommandBuilder）](BIFBrowsePlus/Documents/Manual_ja.md)
   インストール、設定、各機能の使い方、コマンドライン版の実行方法などを説明しています。
 
 ## 主な機能
@@ -87,7 +87,7 @@ BIFBrowsePlusおよび同梱ツール（BIFBrowsePlusCommandBuilderを含む）�
 
 ログ出力は初期設定では無効になっています。有効にした場合は、動作状況の確認を目的として、アプリケーション名や起動時刻などの情報をローカルに記録します。記録したログを外部に送信する機能はありません。
 
-詳しくは[仕様書](BIFBrowsePlus/Documents/BIFBrowsePlus_BIFBrowsePlusCommandBuilder_仕様書.md)を参照してください。
+詳しくは[仕様書](BIFBrowsePlus/Documents/Specification_ja.md)を参照してください。
 
 ## ライセンス
 

@@ -42,8 +42,8 @@
     <MakeDir Directories="$(NativeBinDir)" />
     <Copy SourceFiles="@(NativeBinFiles)" DestinationFolder="$(NativeBinDir)" SkipUnchangedFiles="false" />
     <ItemGroup>
-      <DocumentsFiles Include="..\BIFBrowsePlus\Documents\BIFBrowsePlus_BIFBrowsePlusCommandBuilder_仕様書.md" />
-      <DocumentsFiles Include="..\BIFBrowsePlus\Documents\BIFBrowsePlus_BIFBrowsePlusCommandBuilder_説明書.md" />
+      <DocumentsFiles Include="..\BIFBrowsePlus\Documents\Specification_ja.md" />
+      <DocumentsFiles Include="..\BIFBrowsePlus\Documents\Manual_ja.md" />
    </ItemGroup>
     <MakeDir Directories="$(NativeBinDir)\Documents" />
     <Copy SourceFiles="@(DocumentsFiles)" DestinationFolder="$(NativeBinDir)\Documents" SkipUnchangedFiles="false" />
