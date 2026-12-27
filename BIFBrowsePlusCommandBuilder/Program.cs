@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 [assembly: DefaultDllImportSearchPaths(
     DllImportSearchPath.System32)]
 
-namespace BbpcliHelper;
+namespace BIFBrowsePlusCommandBuilder;
 
 internal static class Program
 {
@@ -65,7 +65,7 @@ internal sealed class MainForm : Form
         Font = new Font(Loc.IsJapanese ? "Meiryo" : "Segoe UI", 9f); // 子コントロールは自動で継承する(pt 指定なのでフォントは DPI に追従)
         Text = Str.Title;
         // ウィンドウ(タイトルバー・タスクバー)のアイコン。exe のアイコンとは別に、フォームへ明示的に設定する
-        using (var iconStream = typeof(MainForm).Assembly.GetManifestResourceStream("BbpcliHelper.ico"))
+        using (var iconStream = typeof(MainForm).Assembly.GetManifestResourceStream("BIFBrowsePlusCommandBuilder.ico"))
             if (iconStream is not null) Icon = new Icon(iconStream);
         FormBorderStyle = FormBorderStyle.Sizable;
         StartPosition = FormStartPosition.Manual;

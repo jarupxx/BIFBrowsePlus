@@ -1,4 +1,4 @@
-# BIFBrowsePlus / BbpcliHelper / bbpcli 仕様書
+# BIFBrowsePlus / BIFBrowsePlusCommandBuilder / bbpcli 仕様書
 
 **バージョン：** 0.2.3
 
@@ -285,7 +285,7 @@ bbpcli は、指定されたアプリを自分で起動し、そのプロセス�
 BIFBrowsePlusおよび同梱ツールは、ローカル環境で動作し、外部サーバーとの通信を必要としません。
 ### ネットワーク通信
 
-BIFBrowsePlus、コマンドライン版、および同梱のコマンドライン作成支援ツール（BbpcliHelper）は、外部サーバーへのネットワーク通信を行いません。
+BIFBrowsePlus、コマンドライン版、および同梱のコマンドライン作成支援ツール（BIFBrowsePlusCommandBuilder）は、外部サーバーへのネットワーク通信を行いません。
 
 また、アップデートの自動確認機能もありません。
 

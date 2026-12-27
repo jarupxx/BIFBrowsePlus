@@ -1,4 +1,4 @@
-namespace BbpcliHelper;
+namespace BIFBrowsePlusCommandBuilder;
 
 /// <summary>表示言語。OS の表示言語が日本語なら日本語、それ以外は英語。</summary>
 internal static class Loc

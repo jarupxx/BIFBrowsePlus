@@ -6,7 +6,7 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "BrowseHookc", "BIFBrowsePlu
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "BrowseHookm", "BIFBrowsePlus\BrowseHookm.vcxproj", "{16EB201C-057C-4C31-A9BA-23FB7AA71F31}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BbpcliHelper", "BbpcliHelper\BbpcliHelper.csproj", "{E33E7134-4EBE-2946-56C4-06DF74F68F3E}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BIFBrowsePlusCommandBuilder", "BIFBrowsePlusCommandBuilder\BIFBrowsePlusCommandBuilder.csproj", "{E33E7134-4EBE-2946-56C4-06DF74F68F3E}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BIFBrowsePlus", "BIFBrowsePlus\BIFBrowsePlus.csproj", "{B7B62BF8-4594-1C08-1986-EF434A366381}"
 	ProjectSection(ProjectDependencies) = postProject
