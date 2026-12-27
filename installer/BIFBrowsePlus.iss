@@ -3,8 +3,9 @@
 ; 個別に実行する場合: ISCC /DMyAppVersion=0.2.1.1 /DPublishDir=publish BIFBrowsePlus.iss
 ;
 ; 方針
-;  ・既定は、現在のユーザーだけに入れます（管理者権限は不要。%LOCALAPPDATA%\Programs\BIFBrowsePlus）。
-;    全ユーザー向け（Program Files）は、画面の選択、または /ALLUSERS で選べます。
+;  ・全ユーザー向けに Program Files へ入れます（管理者権限が必要）。本体は管理者権限で動くため、
+;    ユーザーが書き換えられる場所には入れません（exe や DLL の差し替えによる権限昇格を防ぐ）。
+;  ・以前のユーザー単位版が残っている場合は、中止して、アンインストールを案内します。
 ;  ・設定とログは、アプリが %AppData%\BIFBrowsePlus に保存します。インストール先には置きません。
 ;    更新でも、アンインストールでも、設定は消しません。
 ;  ・更新やアンインストールの前に、起動中のBIFBrowsePlusを「BIFBrowsePlus.exe --exit」で正常に終了させます。
@@ -34,8 +35,9 @@ AppUpdatesURL={#MyAppUrl}/releases
 AppCopyright=Copyright (C) jarupxx 2026
 DefaultDirName={autopf}\{#MyAppName}
 DisableProgramGroupPage=yes
-PrivilegesRequired=lowest
-PrivilegesRequiredOverridesAllowed=commandline dialog
+PrivilegesRequired=admin
+DisableDirPage=yes
+UsePreviousAppDir=yes
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
@@ -70,16 +72,20 @@ Name: "{autoprograms}\{#MyHelperName}"; Filename: "{app}\{#MyHelperExe}"
 
 [Run]
 ; 対話式のインストールの最後に、起動するかを選べる
-Filename: "{app}\{#MyAppExe}"; Description: "{cm:LaunchProgram,{#MyAppName}}"; Flags: nowait postinstall skipifsilent runasoriginaluser
+Filename: "{app}\{#MyAppExe}"; Description: "{cm:LaunchProgram,{#MyAppName}}"; Flags: shellexec nowait postinstall skipifsilent runasoriginaluser
 ; サイレントの更新では、更新前に起動していた場合だけ、起動し直す
-Filename: "{app}\{#MyAppExe}"; Flags: nowait skipifnotsilent runasoriginaluser; Check: WasRunning
+Filename: "{app}\{#MyAppExe}"; Flags: shellexec nowait skipifnotsilent runasoriginaluser; Check: WasRunning
 
 [UninstallRun]
-; 終了 → 自動起動の解除、の順。管理者権限で登録された自動起動は解除できないため、利用者が自分で解除する
+; 終了 → 自動起動の解除、の順（アンインストーラーは管理者権限で動く）
 Filename: "{app}\{#MyAppExe}"; Parameters: "--exit"; RunOnceId: "ExitApp"; Flags: runhidden waituntilterminated
 Filename: "{app}\{#MyAppExe}"; Parameters: "--remove-autostart"; RunOnceId: "RemoveAutoStart"; Flags: runhidden waituntilterminated
 
 [Code]
+const
+  // 以前のユーザー単位インストールの登録先（AppId に対応）
+  OldUserKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{76F2C3FF-C2AE-4B58-BCF9-5C1E5CB9C117}_is1';
+
 var
   WasRunningBeforeInstall: Boolean;
 
@@ -121,6 +127,23 @@ end;
 function InitializeSetup: Boolean;
 begin
   Result := True;
+  // 旧版のアンインストーラーは、ユーザーが書き換えられる場所にあるため、ここ(管理者権限)からは実行しない
+  if RegKeyExists(HKCU, OldUserKey) then
+  begin
+    Log('ユーザー単位の旧版が見つかりました');
+    SuppressibleMsgBox(
+      '以前のバージョンが、現在のユーザー用にインストールされています。' + #13#10 +
+      '新しいバージョンは Program Files にインストールするため、旧バージョンをそのまま更新することはできません。' + #13#10#13#10 +
+      '以下の手順で移行してください。' + #13#10 +
+      '1. トレイアイコンから常駐を終了する' + #13#10 +
+      '2. 旧バージョンをアンインストールする' + #13#10 +
+      '3. このセットアップをもう一度実行する' + #13#10 +
+      '設定ファイルは削除されず、そのまま引き継がれます。' + #13#10 +
+      '※ BbpcliHelper のショートカットは、旧インストール先を参照しているため、作り直しが必要です。',
+      mbError, MB_OK, IDOK);
+    Result := False;
+    Exit;
+  end;
   if not IsDesktopRuntime10Installed then
   begin
     Log('.NET 10 デスクトップ ランタイム（x64）が見つかりません');
