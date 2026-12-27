@@ -13,8 +13,8 @@
 
 #define MyAppName "BIFBrowsePlus"
 #define MyAppExe "BIFBrowsePlus.exe"
-#define MyHelperName "BbpcliHelper"
-#define MyHelperExe "BbpcliHelper.exe"
+#define MyHelperName "BIFBrowsePlusCommandBuilder"
+#define MyHelperExe "BIFBrowsePlusCommandBuilder.exe"
 #define MyAppUrl "https://github.com/jarupxx/BIFBrowsePlus"
 #ifndef MyAppVersion
   #define MyAppVersion "0.0.0"
@@ -58,7 +58,7 @@ Name: "japanese"; MessagesFile: "compiler:Languages\Japanese.isl"
 [Files]
 ; 設定ファイル（bbpsettings.json / Helper.cfg）と BIFBrowsePlus.portable は、含めません。
 ; 含めると、ポータブル動作になったり、利用者の設定を上書きしたりします。
-; BbpcliHelper.exe / .dll / .runtimeconfig.json / .deps.json と bbpcli32/64.exe は、publish フォルダーに入っているので、この1行でまとめて入ります。Documents\ の仕様書・説明書も同様です。
+; BIFBrowsePlusCommandBuilder.exe / .dll / .runtimeconfig.json / .deps.json と bbpcli32/64.exe は、publish フォルダーに入っているので、この1行でまとめて入ります。Documents\ の仕様書・説明書も同様です。
 Source: "{#PublishDir}\*"; DestDir: "{app}"; Excludes: "*.pdb,BIFBrowsePlus.portable,bbpsettings.json,Helper.cfg"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [InstallDelete]
@@ -139,7 +139,7 @@ begin
       '2. 旧バージョンをアンインストールする' + #13#10 +
       '3. このセットアップをもう一度実行する' + #13#10 +
       '設定ファイルは削除されず、そのまま引き継がれます。' + #13#10 +
-      '※ BbpcliHelper のショートカットは、旧インストール先を参照しているため、作り直しが必要です。',
+      '※ BIFBrowsePlus Command Builder のショートカットは、旧インストール先を参照しているため、作り直しが必要です。',
       mbError, MB_OK, IDOK);
     Result := False;
     Exit;

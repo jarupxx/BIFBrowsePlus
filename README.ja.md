@@ -25,7 +25,7 @@ A tray utility for Windows that adds an editable path box to folder selection di
 
 利用環境や目的に応じて、2つの方法を選択できます。
 
-- **BbpcliHelper**：拡張したいアプリの実行ファイル（`.exe`）やショートカット（`.lnk`）をドラッグ＆ドロップするだけで、そのアプリにBIFBrowsePlusの機能を適用して起動できます。まずは困っているアプリひとつで試したい場合に便利です。
+- **BIFBrowsePlus Command Builder**：拡張したいアプリの実行ファイル（`.exe`）やショートカット（`.lnk`）をドラッグ＆ドロップするだけで、そのアプリにBIFBrowsePlusの機能を適用して起動できます。まずは困っているアプリひとつで試したい場合に便利です。
 - **BIFBrowsePlus（常駐版）**：Windowsへのログオン時に起動し、対象となるアプリのフォルダー選択ダイアログを拡張します。複数のアプリで日常的に利用したい場合に適しています。
 
 また、コマンドライン版（bbpcli）も用意しています。ショートカットやスクリプトなどから利用できます。
@@ -34,10 +34,10 @@ A tray utility for Windows that adds an editable path box to folder selection di
 
 詳しい仕様や使い方については、以下のドキュメントを参照してください。
 
-- [仕様書（BIFBrowsePlus / BbpcliHelper）](BIFBrowsePlus/Documents/BIFBrowsePlus_BbpcliHelper_仕様書.md)
+- [仕様書（Specification）](BIFBrowsePlus/Documents/Specification_ja.md)
   ソフトウェアの構成、動作方式、DLLインジェクションやAPIフックの仕組み、セキュリティに関する仕様などを説明しています。
 
-- [説明書（BIFBrowsePlus / BbpcliHelper）](BIFBrowsePlus/Documents/BIFBrowsePlus_BbpcliHelper_説明書.md)
+- [説明書（Manual）](BIFBrowsePlus/Documents/Manual_ja.md)
   インストール、設定、各機能の使い方、コマンドライン版の実行方法などを説明しています。
 
 ## 主な機能
@@ -54,7 +54,7 @@ A tray utility for Windows that adds an editable path box to folder selection di
 
 - Windows 10 / 11
 - **BIFBrowsePlus（常駐版）**：管理者権限が必要です。
-- **bbpcli / BbpcliHelper**：管理者権限は不要です。
+- **bbpcli / BIFBrowsePlus Command Builder**：管理者権限は不要です。
 
 ## ウイルス対策ソフトによる検出について
 
@@ -81,13 +81,13 @@ BIFBrowsePlusは、フォルダー選択ダイアログを拡張するため、�
 
 ## ネットワーク通信とプライバシー
 
-BIFBrowsePlusおよび同梱ツール（BbpcliHelperを含む）は、外部サーバーへのネットワーク通信を行いません。また、アップデートの自動確認機能もありません。
+BIFBrowsePlusおよび同梱ツール（BIFBrowsePlus Command Builderを含む）は、外部サーバーへのネットワーク通信を行いません。また、アップデートの自動確認機能もありません。
 
 利用者のパスワードや個人情報を取得する機能、および利用状況や動作状況などのデータを収集して外部に送信する機能はありません。
 
 ログ出力は初期設定では無効になっています。有効にした場合は、動作状況の確認を目的として、アプリケーション名や起動時刻などの情報をローカルに記録します。記録したログを外部に送信する機能はありません。
 
-詳しくは[仕様書](BIFBrowsePlus/Documents/BIFBrowsePlus_BbpcliHelper_仕様書.md)を参照してください。
+詳しくは[仕様書](BIFBrowsePlus/Documents/Specification_ja.md)を参照してください。
 
 ## ライセンス
 

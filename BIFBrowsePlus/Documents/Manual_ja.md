@@ -1,4 +1,4 @@
-# BIFBrowsePlus / BbpcliHelper / bbpcli 説明書
+# BIFBrowsePlus / BIFBrowsePlus Command Builder / bbpcli 説明書
 
 **バージョン：** 0.2.3
 **ライセンス：** MIT License
@@ -136,11 +136,11 @@ Windowsへのログオン時に、BIFBrowsePlusを自動で起動するかどう
 
 登録した除外設定は、これから起動するアプリに反映されます。すでに入力欄が追加されているアプリには、再起動するまで反映されません。
 
-## 8. BbpcliHelper の使い方
+## 8. BIFBrowsePlus Command Builder の使い方
 
 `bbpcli` を使うと、常駐版を起動せずに、指定したアプリだけに入力欄の追加を試みることができます。
 
-`BbpcliHelper` は、bbpcli 経由でアプリを起動するためのショートカットを登録・管理する GUI ツールです。
+`BIFBrowsePlus Command Builder` は、bbpcli 経由でアプリを起動するためのショートカットを登録・管理する GUI ツールです。
 
 ### 画面の構成
 
@@ -260,7 +260,7 @@ Windowsへのログオン時に、BIFBrowsePlusを自動で起動するかどう
 
 ### 設定の保存先
 
-BbpcliHelper の設定は、次のファイルに保存されます。
+BIFBrowsePlus Command Builder の設定は、次のファイルに保存されます。
 
 `%AppData%\BIFBrowsePlus\Helper.cfg`
 
@@ -272,7 +272,7 @@ BbpcliHelper の設定は、次のファイルに保存されます。
 - 対象アプリのビット数と選択したダイアログの種類に応じて、次のランチャーが使用されます。
   - Classic：`bbpclic32.exe` / `bbpclic64.exe`
   - Modern：`bbpclim32.exe` / `bbpclim64.exe`
-- ランチャーは `BbpcliHelper.exe` と同じフォルダーから検索されます。
+- ランチャーは `BIFBrowsePlusCommandBuilder.exe` と同じフォルダーから検索されます。
 - `bbpcli` と同じフォルダーに、対応する `BrowseHook` の DLL が必要です。
 - 常駐版の除外ルール（署名など）は適用されず、指定したアプリに入力欄の追加を試みます。
 - 追加に失敗した場合は警告が表示されますが、アプリは入力欄なしで起動します。
@@ -447,7 +447,7 @@ BIFBrowsePlusおよび同梱ツールは、ローカル環境で動作します�
 
 ### ネットワーク通信
 
-BIFBrowsePlus、コマンドライン版、および同梱のコマンドライン作成支援ツール（BbpcliHelper）は、外部サーバーへのネットワーク通信を行いません。
+BIFBrowsePlus、コマンドライン版、および同梱のコマンドライン作成支援ツール（BIFBrowsePlus Command Builder）は、外部サーバーへのネットワーク通信を行いません。
 
 また、アップデートの自動確認機能もありません。
 

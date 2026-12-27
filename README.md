@@ -23,7 +23,7 @@ In addition to typing or pasting a folder path directly, you can switch between 
 
 Choose the method that best suits your needs.
 
-- **BbpcliHelper**: Simply drag and drop an application's executable file (`.exe`) or shortcut (`.lnk`) onto BbpcliHelper. It will launch the application with BIFBrowsePlus enabled. This is an easy way to try the feature with just one application that you want to improve.
+- **BIFBrowsePlus Command Builder**: Simply drag and drop an application's executable file (`.exe`) or shortcut (`.lnk`) onto BIFBrowsePlus Command Builder. It will launch the application with BIFBrowsePlus enabled. This is an easy way to try the feature with just one application that you want to improve.
 - **BIFBrowsePlus (Resident Version)**: Runs at Windows logon and extends folder selection dialogs in supported applications. Ideal if you want to use BIFBrowsePlus with multiple applications regularly.
 
 A command-line version (`bbpcli`) is also available for use with shortcuts and scripts.
@@ -32,10 +32,10 @@ A command-line version (`bbpcli`) is also available for use with shortcuts and s
 
 Detailed documentation is available in Japanese only.
 
-- [Specification (BIFBrowsePlus / BbpcliHelper)](BIFBrowsePlus/Documents/BIFBrowsePlus_BbpcliHelper_仕様書.md)
+- [Specification](BIFBrowsePlus/Documents/Specification_ja.md)
   Describes the software architecture, operation, DLL injection, API hooking, and security-related specifications.
 
-- [User Guide (BIFBrowsePlus / BbpcliHelper)](BIFBrowsePlus/Documents/BIFBrowsePlus_BbpcliHelper_説明書.md)
+- [User Guide](BIFBrowsePlus/Documents/Manual_ja.md)
   Explains installation, configuration, features, and command-line usage.
 
 ## Key Features
@@ -50,7 +50,7 @@ Detailed documentation is available in Japanese only.
 
 - **OS:** Windows 10 / 11
 - **BIFBrowsePlus (Tray edition):** Requires administrator privileges at startup.
-- **bbpcli / BbpcliHelper:** Do not require administrator privileges.
+- **bbpcli / BIFBrowsePlus Command Builder:** Do not require administrator privileges.
 
 ## Antivirus Detections
 
@@ -77,7 +77,7 @@ The source code is publicly available on GitHub, so you can review it or build t
 
 ## Network Communication & Privacy
 
-BIFBrowsePlus and its bundled tools, including BbpcliHelper, do not communicate with external servers.
+BIFBrowsePlus and its bundled tools, including BIFBrowsePlus Command Builder, do not communicate with external servers.
 
 There is no automatic update-checking functionality.
 
@@ -85,7 +85,7 @@ BIFBrowsePlus does not collect passwords or personal information, and it does no
 
 Logging is disabled by default. If enabled by the user, the application records information such as application names and startup times locally. There is no functionality to send these logs externally.
 
-For more details, see the Japanese [Specification](BIFBrowsePlus/Documents/BIFBrowsePlus_BbpcliHelper_仕様書.md).
+For more details, see the Japanese [Specification](BIFBrowsePlus/Documents/Specification_ja.md).
 
 ## License
 

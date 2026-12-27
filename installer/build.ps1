@@ -59,13 +59,9 @@ else {
 }
 
 # Required files must be present before packaging
-foreach ($f in @("BIFBrowsePlus.exe", "BIFBrowsePlus.dll", "BIFBrowsePlus.runtimeconfig.json", "bbpsettings.json.default", "Documents\MinHook-LICENSE.txt", "LICENSE.txt", "BbpcliHelper.exe", "BbpcliHelper.dll", "BbpcliHelper.runtimeconfig.json", "BbpcliHelper.deps.json", "README.ja.md", "README.md")) {
+foreach ($f in @("BIFBrowsePlus.exe", "BIFBrowsePlus.dll", "BIFBrowsePlus.runtimeconfig.json", "bbpsettings.json.default", "Documents\Manual_ja.md", "Documents\Specification_ja.md", "Documents\MinHook-LICENSE.txt", "LICENSE.txt", "BIFBrowsePlusCommandBuilder.exe", "BIFBrowsePlusCommandBuilder.dll", "BIFBrowsePlusCommandBuilder.runtimeconfig.json", "BIFBrowsePlusCommandBuilder.deps.json", "README.ja.md", "README.md")) {
     if (-not (Test-Path (Join-Path $publish $f))) { throw "Missing in publish output: $f" }
 }
-
-# Documents (Japanese file names): count by wildcard instead of writing the names here
-$docs = @(Get-ChildItem -LiteralPath (Join-Path $publish "Documents") -Filter "BIFBrowsePlus_BbpcliHelper_*.md" -ErrorAction SilentlyContinue)
-if ($docs.Count -lt 2) { throw "Missing documents in publish output: Documents\BIFBrowsePlus_BbpcliHelper_*.md (found $($docs.Count), expected 2)" }
 
 # Build the installer
 Write-Host "ISCC: $Iscc"

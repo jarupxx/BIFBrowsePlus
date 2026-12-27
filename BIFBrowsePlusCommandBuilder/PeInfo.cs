@@ -1,4 +1,4 @@
-namespace BbpcliHelper;
+namespace BIFBrowsePlusCommandBuilder;
 
 public enum PeArch { Unknown, X86, X64, Arm64, AnyCpu }
 

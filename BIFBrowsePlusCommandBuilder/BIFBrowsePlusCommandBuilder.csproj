@@ -6,10 +6,10 @@
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AssemblyName>BbpcliHelper</AssemblyName>
-    <RootNamespace>BbpcliHelper</RootNamespace>
+    <AssemblyName>BIFBrowsePlusCommandBuilder</AssemblyName>
+    <RootNamespace>BIFBrowsePlusCommandBuilder</RootNamespace>
     <ApplicationHighDpiMode>SystemAware</ApplicationHighDpiMode>
-    <ApplicationIcon>BbpcliHelper.ico</ApplicationIcon>
+    <ApplicationIcon>BIFBrowsePlusCommandBuilder.ico</ApplicationIcon>
     <Description>Folder-selection dialogs get an edit box (BIF_EDITBOX). </Description>
     <Copyright>Copyright © jarupxx 2026</Copyright>
     <VersionPrefix>0.2.3</VersionPrefix>
@@ -42,15 +42,15 @@
     <MakeDir Directories="$(NativeBinDir)" />
     <Copy SourceFiles="@(NativeBinFiles)" DestinationFolder="$(NativeBinDir)" SkipUnchangedFiles="false" />
     <ItemGroup>
-      <DocumentsFiles Include="..\BIFBrowsePlus\Documents\BIFBrowsePlus_BbpcliHelper_仕様書.md" />
-      <DocumentsFiles Include="..\BIFBrowsePlus\Documents\BIFBrowsePlus_BbpcliHelper_説明書.md" />
+      <DocumentsFiles Include="..\BIFBrowsePlus\Documents\Specification_ja.md" />
+      <DocumentsFiles Include="..\BIFBrowsePlus\Documents\Manual_ja.md" />
    </ItemGroup>
     <MakeDir Directories="$(NativeBinDir)\Documents" />
     <Copy SourceFiles="@(DocumentsFiles)" DestinationFolder="$(NativeBinDir)\Documents" SkipUnchangedFiles="false" />
   </Target>
 
   <ItemGroup>
-    <EmbeddedResource Include="BbpcliHelper.ico" LogicalName="BbpcliHelper.ico" />
+    <EmbeddedResource Include="BIFBrowsePlusCommandBuilder.ico" LogicalName="BIFBrowsePlusCommandBuilder.ico" />
   </ItemGroup>
 
 </Project>

@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 [assembly: DefaultDllImportSearchPaths(
     DllImportSearchPath.System32)]
 
-namespace BbpcliHelper;
+namespace BIFBrowsePlusCommandBuilder;
 
 internal static class Program
 {
@@ -65,7 +65,7 @@ internal sealed class MainForm : Form
         Font = new Font(Loc.IsJapanese ? "Meiryo" : "Segoe UI", 9f); // 子コントロールは自動で継承する(pt 指定なのでフォントは DPI に追従)
         Text = Str.Title;
         // ウィンドウ(タイトルバー・タスクバー)のアイコン。exe のアイコンとは別に、フォームへ明示的に設定する
-        using (var iconStream = typeof(MainForm).Assembly.GetManifestResourceStream("BbpcliHelper.ico"))
+        using (var iconStream = typeof(MainForm).Assembly.GetManifestResourceStream("BIFBrowsePlusCommandBuilder.ico"))
             if (iconStream is not null) Icon = new Icon(iconStream);
         FormBorderStyle = FormBorderStyle.Sizable;
         StartPosition = FormStartPosition.Manual;
@@ -377,7 +377,7 @@ internal sealed class MainForm : Form
     private static string ResolveBbpcli(string name)
     {
         string p = Path.Combine(AppContext.BaseDirectory, name);
-        if (!File.Exists(p)) throw new FileNotFoundException(Str.BbpcliMissing(name));
+        if (!File.Exists(p)) throw new FileNotFoundException(Str.BuilderMissing(name));
         return p;
     }
 
@@ -452,7 +452,7 @@ internal sealed class MainForm : Form
         if (string.Equals(Path.GetFileName(currentExe), newName, StringComparison.OrdinalIgnoreCase))
             return Str.AlreadyKind(name, newKind);
 
-        // 元のランチャーと同じフォルダーを優先し、無ければヘルパーと同じフォルダーから探す
+        // 元のランチャーと同じフォルダーを優先し、無ければ BIFBrowsePlus Command Builder と同じフォルダーから探す
         string candidate = Path.Combine(Path.GetDirectoryName(currentExe) ?? "", newName);
         string newExe = File.Exists(candidate) ? candidate : ResolveBbpcli(newName);
 

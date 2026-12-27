@@ -1,5 +1,5 @@
 name: Build native binaries
-description: Build the C++ projects (BrowseHookc/m / BIFInject / bbpclic/m) for x64 and x86, and the .NET BbpcliHelper, into BIFBrowsePlus/native/bin
+description: Build the C++ projects (BrowseHookc/m / BIFInject / bbpclic/m) for x64 and x86, and the .NET BIFBrowsePlusCommandBuilder, into BIFBrowsePlus/native/bin
 
 runs:
   using: composite
@@ -25,11 +25,11 @@ runs:
           }
         }
 
-        # BbpcliHelper（.NET 10 / AnyCPU）は1回だけビルドする。
+        # BIFBrowsePlusCommandBuilder（.NET 10 / AnyCPU）は1回だけビルドする。
         # csproj の CopyToNativeBin ターゲットが、exe/dll/runtimeconfig/deps を BIFBrowsePlus\native\bin へコピーする
-        dotnet build BbpcliHelper\BbpcliHelper.csproj -c Release --nologo -v:m
+        dotnet build BIFBrowsePlusCommandBuilder\BIFBrowsePlusCommandBuilder.csproj -c Release --nologo -v:m
         if ($LASTEXITCODE -ne 0) {
-          throw 'BbpcliHelper build failed'
+          throw 'BIFBrowsePlusCommandBuilder build failed'
         }
 
         # csproj が publish フォルダーへコピーするファイルが、全部できたか確認する
@@ -45,21 +45,16 @@ runs:
           'BrowseHookc64.dll',
           'BrowseHookm32.dll',
           'BrowseHookm64.dll',
-          'BbpcliHelper.deps.json',
-          'BbpcliHelper.dll',
-          'BbpcliHelper.exe',
-          'BbpcliHelper.runtimeconfig.json'
+          'BIFBrowsePlusCommandBuilder.deps.json',
+          'BIFBrowsePlusCommandBuilder.dll',
+          'BIFBrowsePlusCommandBuilder.exe',
+          'BIFBrowsePlusCommandBuilder.runtimeconfig.json'
+          'Documents\Manual_ja.md',
+          'Documents\Specification_ja.md'
         )
         foreach ($f in $expectedFiles) {
           $targetPath = Join-Path $bin $f
           if (-not (Test-Path -LiteralPath $targetPath)) {
             throw "Missing native output: $f"
           }
-        }
-
-        # 仕様書・説明書(日本語ファイル名)は、名前を書かずにワイルドカードで数だけ確認する
-        $docsDir = Join-Path $bin 'Documents'
-        $docs = @(Get-ChildItem -LiteralPath $docsDir -Filter 'BIFBrowsePlus_BbpcliHelper_*.md' -ErrorAction SilentlyContinue)
-        if ($docs.Count -lt 2) {
-          throw "Missing documents in native\bin\Documents (found $($docs.Count), expected 2)"
         }
