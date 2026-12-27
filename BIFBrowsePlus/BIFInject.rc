@@ -11,11 +11,11 @@
 #if defined(_WIN64) || defined(BBP_X64)
  #define BBP_INTERNAL_STR "BIFInject64\0"
  #define BBP_ORIGINAL_STR "BIFInject64.exe\0"
- #define BBP_DESC_STR     "BIFBrowsePlus DLL injection helper (64-bit)\0"
+ #define BBP_DESC_STR     "BIFBrowsePlus helper for injecting SHBrowseForFolderA/W hook DLLs (64-bit)\0"
 #else
  #define BBP_INTERNAL_STR "BIFInject32\0"
  #define BBP_ORIGINAL_STR "BIFInject32.exe\0"
- #define BBP_DESC_STR     "BIFBrowsePlus DLL injection helper (32-bit)\0"
+ #define BBP_DESC_STR     "BIFBrowsePlus helper for injecting SHBrowseForFolderA/W hook DLLs (32-bit)\0"
 #endif
 
 VS_VERSION_INFO VERSIONINFO

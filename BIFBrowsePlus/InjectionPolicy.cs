@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Security.Principal;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace BIFBrowsePlus;
 
@@ -43,6 +44,21 @@ internal sealed class InjectionPolicy
     readonly uint _ownSession = (uint)Process.GetCurrentProcess().SessionId;
     readonly string _windowsDir = WithSep(Environment.GetFolderPath(Environment.SpecialFolder.Windows));
     readonly string _ownDir = WithSep(AppContext.BaseDirectory);
+
+    // ドライブ直下か Program Files 直下の WindowsApps。別ドライブへ導入したアプリも対象にする。
+    // 途中の階層にある同名フォルダーは対象にしない
+    static readonly Regex WindowsAppsPath = new(
+        @"^[A-Z]:\\(Program Files\\)?WindowsApps\\",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
+
+    // Program Files の場所を変更した環境向け。ProgramW6432 は、32ビットで動いていても 64ビット側を指す
+    static readonly string SystemWindowsApps = Path.Combine(
+        Environment.GetEnvironmentVariable("ProgramW6432")
+            ?? Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+        "WindowsApps") + "\\";
+
+    internal static bool IsInWindowsApps(string path) =>
+        path.StartsWith(SystemWindowsApps, StringComparison.OrdinalIgnoreCase) || WindowsAppsPath.IsMatch(path);
 
     static string WithSep(string p) => p.EndsWith('\\') ? p : p + "\\";
     static Decision Skip(string reason, string path = "") => new(false, reason, 0, path);
@@ -119,6 +135,8 @@ internal sealed class InjectionPolicy
         var name = Path.GetFileName(path);
         if (cfg.Names.Contains(name)) return Skip("excluded name", path);
         if (cfg.MatchesPath(path)) return Skip("excluded path", path);
+        if (cfg.Raw.ExcludeWindowsApps && IsInWindowsApps(path))
+            return Skip("WindowsApps", path);
         if (cfg.Raw.ExcludeSigned && PeSignature.HasEmbeddedSignature(path))
             return Skip("signed (embedded)", path);
 

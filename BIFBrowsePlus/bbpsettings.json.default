@@ -9,6 +9,9 @@
   // 埋め込み署名(有効性は問わない)があるアプリを除外する。
   "excludeSigned": true,
 
+  // WindowsApps フォルダー(ストアアプリなどの導入先)にあるアプリを除外する。
+  "excludeWindowsApps": true,
+
   // 除外するアプリ名(ファイル名・大文字小文字無視)。
   "excludeNames": [
     "EasyAntiCheat.exe",
@@ -20,6 +23,9 @@
   // 除外するパス。ワイルドカード(* ?)と環境変数が使える。
   // ワイルドカードなしの場合は「そのフォルダー配下すべて(またはそのファイル)」。
   "excludePaths": [],
+
+  // ログを出力する。ログは1日1ファイルで、直近7日分を保存する。
+  "logEnabled": false,
 
   // Error / Info / Debug。Debug では除外した理由も記録する。
   "logLevel": "Info",

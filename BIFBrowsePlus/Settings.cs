@@ -13,12 +13,18 @@ internal sealed class Settings
     /// <summary>埋め込み署名(有効性は問わない)があるアプリを除外する。</summary>
     public required bool ExcludeSigned { get; set; }
 
+    /// <summary>WindowsApps フォルダーにあるアプリを除外する(設定ファイルの直接編集でのみ変更)。</summary>
+    public required bool ExcludeWindowsApps { get; set; }
+
     /// <summary>除外するアプリ名(ファイル名・大文字小文字無視)。</summary>
     public required List<string> ExcludeNames { get; set; }
 
     /// <summary>除外するパス。ワイルドカード(* ?)と環境変数が使える。
     /// ワイルドカードなしの場合は「そのフォルダー配下すべて(またはそのファイル)」。</summary>
     public required List<string> ExcludePaths { get; set; }
+
+    /// <summary>ログを出力する。</summary>
+    public required bool LogEnabled { get; set; }
 
     /// <summary>Error / Info / Debug。Debug では除外した理由も記録する。</summary>
     public required LogLevel LogLevel { get; set; }
@@ -90,7 +96,7 @@ internal sealed class SettingsStore : IDisposable
         Directory.CreateDirectory(dir);
 
         _current = TryLoad() ?? new CompiledSettings(ConfigStore.DefaultSettings());
-        Log.Level = _current.Raw.LogLevel;
+        Log.Apply(_current.Raw.LogEnabled, _current.Raw.LogLevel);
 
         _debounce = new System.Threading.Timer(_ => Reload(), null, Timeout.Infinite, Timeout.Infinite);
         _watcher = new FileSystemWatcher(dir, ConfigStore.FileName)
@@ -131,10 +137,11 @@ internal sealed class SettingsStore : IDisposable
         return true;
     }
 
-    /// <summary>設定画面の内容(除外アプリ名・除外パス・配色・バックアップ・ダイアログの種類)をまとめて保存する(他のキーは保持する)。
+    /// <summary>設定画面の内容(除外アプリ名・除外パス・配色・バックアップ・ダイアログの種類・ログ)をまとめて保存する(他のキーは保持する)。
     /// 空白・重複(大文字小文字無視)は取り除く。保存時にコメントは失われる。</summary>
     public void SaveUiSettings(IEnumerable<string> names, IEnumerable<string> paths, ColorModeSetting colorMode,
-                               double backupStableHours, int backupKeep, HookMode dialogMode)
+                               double backupStableHours, int backupKeep, HookMode dialogMode,
+                               bool logEnabled, LogLevel logLevel)
     {
         lock (ConfigStore.WriteGate)
         {
@@ -149,6 +156,8 @@ internal sealed class SettingsStore : IDisposable
             obj[ConfigSchema.BackupStableHours] = backupStableHours;
             obj[ConfigSchema.BackupKeep] = backupKeep;
             obj[ConfigSchema.DialogMode] = dialogMode.ToString();
+            obj[ConfigSchema.LogEnabled] = logEnabled;
+            obj[ConfigSchema.LogLevelKey] = logLevel.ToString();
             ConfigStore.WriteText(obj.ToJsonString(ConfigStore.JsonOptions));
         }
         Reload();
@@ -170,7 +179,7 @@ internal sealed class SettingsStore : IDisposable
         var c = TryLoad();
         if (c is null) return;                       // 失敗時は直前の設定を維持
         _current = c;
-        Log.Level = c.Raw.LogLevel;
+        Log.Apply(c.Raw.LogEnabled, c.Raw.LogLevel);
         Log.Write(LogLevel.Info, Str.LogSettingsReloaded);
     }
 

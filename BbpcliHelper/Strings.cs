@@ -22,7 +22,7 @@ internal static class Str
 
     // ---- メイン画面 ----
     public static string Title => T("bbpcli ヘルパー", "bbpcli Helper");
-    public static string DropHint => T("ここに .lnk または .exe ファイルを\nドラッグ&ドロップ", "Drag and drop a .lnk or .exe file\nhere");
+    public static string DropHint => T("ここに .lnk または .exe ファイルを\nドラッグ＆ドロップ", "Drag and drop a .lnk or .exe file\nhere");
     public static string GroupDialog => T("ダイアログの種類", "Dialog type");
     public static string RbClassic => T("Classic（従来のダイアログ）", "Classic (The traditional folder dialog)");
     public static string RbModern => T("Modern（新しいダイアログ）", "Modern (The modern folder dialog)");

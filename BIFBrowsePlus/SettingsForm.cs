@@ -4,7 +4,7 @@ using System.Security.Principal;
 namespace BIFBrowsePlus;
 
 /// <summary>設定画面。カテゴリー一覧(左) + 選択カテゴリーの編集パネル(右)の2ペイン構成。
-/// 除外アプリ名 / 除外パス / 自動起動 / バージョン情報。</summary>
+/// 除外アプリ名 / 除外パス / 自動起動 / 上級者向け設定 / バックアップ / バージョン情報 など。</summary>
 internal sealed class SettingsForm : Form
 {
     const string RepoUrl = "https://github.com/jarupxx/BIFBrowsePlus";
@@ -12,7 +12,7 @@ internal sealed class SettingsForm : Form
     const string AppTitle = "BIFBrowsePlus";
 
     // Categories の並びと一致させる
-    const int CatDialog = 0, CatNames = 1, CatPaths = 2, CatDisplay = 3, CatAutoStart = 4, CatBackup = 5, CatAbout = 6;
+    const int CatDialog = 0, CatNames = 1, CatPaths = 2, CatDisplay = 3, CatAutoStart = 4, CatAdvanced = 5, CatBackup = 6, CatAbout = 7;
     const int ListNames = 0, ListPaths = 1;     // _lists の添字(カテゴリー番号とは別)
 
     readonly record struct Category(string Label, string Desc);
@@ -24,6 +24,7 @@ internal sealed class SettingsForm : Form
         new(Str.CatPathsLabel, Str.CatPathsDesc),
         new(Str.CatThemeLabel, Str.CatThemeDesc),
         new(Str.CatAutoStartLabel, Str.CatAutoStartDesc),
+        new(Str.CatAdvancedLabel, Str.CatAdvancedDesc),
         new(Str.CatBackupLabel, Str.CatBackupDesc),
         new(Str.CatAboutLabel, Str.CatAboutDesc),
     ];
@@ -62,6 +63,14 @@ internal sealed class SettingsForm : Form
     static readonly int[] BackupKeepChoices = [3, 5, 10, 20, 50];
     static readonly string[] RestoreScopeLabels = [Str.ScopeAll, Str.ScopeExclusionsOnly, Str.ScopeExceptExclusions];   // BackupService.RestoreScope の順
 
+    // コンボの並び順(記録の多い順)。LogLevelValues と ラベルは同じ順
+    static readonly LogLevel[] LogLevelValues = [LogLevel.Debug, LogLevel.Info, LogLevel.Error];
+    static readonly string[] LogLevelLabels = [Str.LogLevelDebug, Str.LogLevelInfo, Str.LogLevelError];
+
+    readonly Panel _advancedPanel = new();
+    readonly CheckBox _chkLogEnabled = new() { Text = Str.ChkLogEnabled };
+    readonly ComboBox _cmbLogLevel = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+
     readonly Panel _backupPanel = new();
     readonly ComboBox _cmbBackupHours = new() { DropDownStyle = ComboBoxStyle.DropDownList };
     readonly ComboBox _cmbBackupKeep = new() { DropDownStyle = ComboBoxStyle.DropDownList };
@@ -72,6 +81,7 @@ internal sealed class SettingsForm : Form
     List<BackupService.BackupEntry> _backupChoices = [];
     readonly Label _lblBackupLatest = new();
     readonly Button _btnRestore = new() { Text = Str.BtnRestore, Enabled = false };
+    readonly Button _btnReset = new() { Text = Str.BtnResetTemplate };
     readonly Font _italicFont;
 
     readonly Panel _startupPanel = new();
@@ -103,7 +113,7 @@ internal sealed class SettingsForm : Form
         MaximizeBox = false;
         MinimizeBox = false;
         StartPosition = FormStartPosition.CenterScreen;
-        ClientSize = new Size(S(720), S(430));
+        ClientSize = new Size(S(720), S(470));
         _boldFont = new Font(Font, FontStyle.Bold);
         _italicFont = new Font(Font, FontStyle.Italic);
 
@@ -111,6 +121,7 @@ internal sealed class SettingsForm : Form
         _cmbColorMode.SelectedIndex = (int)cur.ColorMode;
         LoadDialogMode(cur.DialogMode);
         LoadBackupSettings();
+        LoadLogSettings(cur);
 
         foreach (var c in Categories) _catList.Items.Add(c.Label);
         _catList.SelectedIndexChanged += (_, _) => RenderCategory(_catList.SelectedIndex);
@@ -119,7 +130,7 @@ internal sealed class SettingsForm : Form
 
     void BuildLayout()
     {
-        const int W = 720, H = 430, LW = 170, SP = 8;
+        const int W = 720, H = 470, LW = 170, SP = 8;
         int RX = LW + SP, RW = W - RX - SP;
         int panelTop = SP + 60, panelH = H - panelTop - 48;
 
@@ -203,6 +214,19 @@ internal sealed class SettingsForm : Form
         _startupPanel.Controls.AddRange([_rbAutoOff, _rbAutoOn, hintOn, _lblAutoStatus, autoNote]);
         Controls.Add(_startupPanel);
 
+        // ---- 上級者向け設定パネル ----
+        _advancedPanel.Bounds = R(RX, panelTop, RW, panelH);
+        _chkLogEnabled.Bounds = R(0, 0, RW, 24);
+        int llw = Loc.IsJapanese ? 80 : 72;
+        var lblLevel = new Label { Text = Str.LogLevelLabel, Bounds = R(22, 36, llw, 20) };
+        _cmbLogLevel.Bounds = R(22 + llw + 4, 32, 220, 24);
+        _cmbLogLevel.Items.AddRange(LogLevelLabels);
+        var linkAdvancedLogDir = MakeLink(Str.LinkLogDir, 0, 68, () => OpenFolder(Log.LogDirectory));
+        var logNote = new Label { Text = Str.NoteLog, Bounds = R(0, 104, RW, 72) };
+        _chkLogEnabled.CheckedChanged += (_, _) => _cmbLogLevel.Enabled = _chkLogEnabled.Checked;
+        _advancedPanel.Controls.AddRange([_chkLogEnabled, lblLevel, _cmbLogLevel, linkAdvancedLogDir, logNote]);
+        Controls.Add(_advancedPanel);
+
         // ---- バックアップパネル ----
         int comboW = (int)(RW * 0.42), restoreW = (int)(RW * 0.7);
         _backupPanel.Bounds = R(RX, panelTop, RW, panelH);
@@ -226,6 +250,10 @@ internal sealed class SettingsForm : Form
         _cmbRestoreDate.SelectedIndexChanged += (_, _) => UpdateRestoreButton();
         _cmbRestoreScope.SelectedIndexChanged += (_, _) => UpdateRestoreButton();
         _btnRestore.Click += (_, _) => RestoreSelectedBackup();
+        var resetSeparator = new Label { BorderStyle = BorderStyle.Fixed3D, Bounds = R(0, 290, RW, 2) };
+        _btnReset.Bounds = R(0, 302, restoreW, 26);
+        _btnReset.Click += (_, _) => ResetToTemplate();
+        _backupPanel.Controls.AddRange([resetSeparator, _btnReset]);
         _backupPanel.Controls.AddRange([hdrAuto, lblHours, _cmbBackupHours, lblKeep, _cmbBackupKeep,
             linkBackupFolder, linkBackupNow, _lblBackupLatest, separator,
             hdrRestore, _cmbRestoreDate, _cmbRestoreScope, _btnRestore]);
@@ -283,6 +311,7 @@ internal sealed class SettingsForm : Form
         _listPanel.Visible = index is CatNames or CatPaths;
         _displayPanel.Visible = index == CatDisplay;
         _startupPanel.Visible = index == CatAutoStart;
+        _advancedPanel.Visible = index == CatAdvanced;
         _backupPanel.Visible = index == CatBackup;
         _aboutPanel.Visible = index == CatAbout;
 
@@ -313,6 +342,15 @@ internal sealed class SettingsForm : Form
     {
         _rbClassic.Checked = mode == HookMode.Classic;
         _rbModern.Checked = mode == HookMode.Modern;
+    }
+
+    // ================================================================ ログ
+
+    void LoadLogSettings(Settings cur)
+    {
+        _chkLogEnabled.Checked = cur.LogEnabled;
+        _cmbLogLevel.SelectedIndex = Math.Max(0, Array.IndexOf(LogLevelValues, cur.LogLevel));
+        _cmbLogLevel.Enabled = cur.LogEnabled;
     }
 
     // ================================================================ 除外リストの編集
@@ -569,6 +607,27 @@ internal sealed class SettingsForm : Form
                         MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 
+    /// <summary>設定を bbpsettings.json.default の値に戻す(直前の内容は backup フォルダーに残す)。</summary>
+    void ResetToTemplate()
+    {
+        var answer = MessageBox.Show(this, Str.ConfirmReset, Str.ResetTitle,
+            MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
+        if (answer != DialogResult.Yes) return;
+
+        if (!ConfigStore.TryResetToTemplate(out string error))
+        {
+            MessageBox.Show(this, Str.ResetFailed(error), Str.ResetTitle,
+                            MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return;
+        }
+
+        _store.Reload();
+        ReloadFromStore();                       // 戻した内容を、この画面へ反映する
+        RenderCategory(_catList.SelectedIndex);
+        MessageBox.Show(this, Str.ResetDone, Str.ResetTitle,
+                        MessageBoxButtons.OK, MessageBoxIcon.Information);
+    }
+
     /// <summary>設定ファイルの現在の内容(復元後など)で、この画面の編集中の値を置き換える。</summary>
     void ReloadFromStore()
     {
@@ -581,6 +640,7 @@ internal sealed class SettingsForm : Form
         _cmbColorMode.SelectedIndex = (int)cur.ColorMode;
         LoadDialogMode(cur.DialogMode);
         LoadBackupSettings();
+        LoadLogSettings(cur);
     }
 
     // ================================================================ 保存
@@ -592,7 +652,9 @@ internal sealed class SettingsForm : Form
             _store.SaveUiSettings(_lists[ListNames], _lists[ListPaths], (ColorModeSetting)_cmbColorMode.SelectedIndex,
                                   _backupHoursValues[Math.Max(0, _cmbBackupHours.SelectedIndex)],
                                   _backupKeepValues[Math.Max(0, _cmbBackupKeep.SelectedIndex)],
-                                  SelectedDialogMode);
+                                  SelectedDialogMode,
+                                  _chkLogEnabled.Checked,
+                                  LogLevelValues[Math.Max(0, _cmbLogLevel.SelectedIndex)]);
         }
         catch (Exception ex)
         {

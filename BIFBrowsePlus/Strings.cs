@@ -21,7 +21,6 @@ internal static class Str
     public static string MenuResume => T("再開", "Resume");
     public static string MenuSettings => T("設定を表示(&C)", "&Settings");
     public static string MenuRegisterExclusion => T("除外アプリに登録", "Add to excluded apps");
-    public static string MenuResetSettings => T("設定をひな形に戻す…", "Reset settings to template…");
     public static string MenuOpenSettings => T("設定ファイルを開く", "Open settings file");
     public static string MenuExit => T("常駐の終了(&X)", "E&xit");
     public static string TrayTipActive => T("BIFBrowsePlus - 有効", "BIFBrowsePlus - Active");        // 63文字以内
@@ -37,12 +36,6 @@ internal static class Str
           "There is no app to register.\nActivate the target app, then open the menu again.");
     public static string ExclusionRegistered(string v) => T($"除外に登録しました: {v}", $"Added to exclusions: {v}");
     public static string ExclusionAlready(string v) => T($"すでに登録されています: {v}", $"Already registered: {v}");
-    public static string ConfirmReset =>
-        T("設定をひな形の内容に戻します。除外リストも初期状態になります。\n現在の内容は、backup フォルダーに「復元前の設定」として残ります。\n\nよろしいですか?",
-          "Settings will be reset to the template. The exclusion lists will also return to their initial state.\nThe current settings are kept in the backup folder as \"Before restore\".\n\nContinue?");
-    public static string ResetDone => T("設定をひな形の内容に戻しました", "Settings were reset to the template");
-    public static string ResetFailed(string error) => T("設定を戻せませんでした: " + error, "Could not reset settings: " + error);
-
     public static string LogStarted(int pid) => T($"起動しました (pid={pid})", $"Started (pid={pid})");
     public static string LogPaused => T("一時停止", "Paused");
     public static string LogResumed => T("再開", "Resumed");
@@ -202,6 +195,10 @@ internal static class Str
     public static string CatAutoStartDesc =>
         T("Windowsへのログオン時に、BIFBrowsePlusを自動で起動するかどうかを設定します。\r\n自動起動は、管理者権限（最上位の特権）で登録されます。",
           "Choose whether BIFBrowsePlus starts automatically when you sign in to Windows.\r\nAuto-start is registered with administrator rights (highest privileges).");
+    public static string CatAdvancedLabel => T("上級者向け設定", "Advanced");
+    public static string CatAdvancedDesc =>
+        T("動作に詳しい方向けの設定です。\r\n通常は変更不要です。",
+          "Settings for users familiar with how the app works.\r\nYou normally do not need to change them.");
     public static string CatBackupLabel => T("バックアップ", "Backup");
     public static string CatBackupDesc =>
         T("設定ファイルのバックアップと復元を行います。\r\nバックアップは、設定ファイルと同じ場所の backup フォルダーに保存されます。\r\nバックアップには、保存済みの設定が含まれます。",
@@ -239,8 +236,8 @@ internal static class Str
         T("※ 変更を反映するには、BIFBrowsePlusを再起動してください。\r\n※ 変更は「保存して閉じる」または「適用」を押すと保存されます。",
           "* Restart BIFBrowsePlus to apply the change.\r\n* Changes are saved when you press \"Save and close\" or \"Apply\".");
     public static string HintAutoStart =>
-        T("ログオンの10秒後に起動します。\r\n組織の設定によっては、登録できない場合があります。",
-          "Starts 10 seconds after sign-in.\r\nRegistration may not be possible depending on your organization's policy.");
+        T("ログオンの60秒後に起動します。\r\n組織の設定によっては、登録できない場合があります。",
+          "Starts 60 seconds after sign-in.\r\nRegistration may not be possible depending on your organization's policy.");
     public static string NoteAutoStart =>
         T("※ 実行ファイルを移動すると、次回の起動時に登録内容を自動で更新します。\r\n※ 変更は「保存して閉じる」または「適用」を押すと反映されます。",
           "* If you move the executable, the registration is updated at the next startup.\r\n* Changes take effect when you press \"Save and close\" or \"Apply\".");
@@ -259,6 +256,25 @@ internal static class Str
     public static string LatestBackup => T("最新のバックアップ: ", "Latest backup: ");
     public static string LatestStable => T("最新の安定版: ", "Latest stable: ");
     public static string None => T("なし", "None");
+
+    public static string ChkLogEnabled => T("ログを出力する", "Write a log");
+    public static string LogLevelLabel => T("ログレベル:", "Log level:");
+    public static string LogLevelDebug => T("デバッグ(すべて記録)", "Debug (record everything)");
+    public static string LogLevelInfo => T("情報以上", "Info and above");
+    public static string LogLevelError => T("エラーのみ", "Errors only");
+    public static string NoteLog =>
+        T("※ ログは1日ごとに1ファイル作成し、直近7日分を保存します。\r\n※ 「デバッグ」では、除外した理由も記録します。\r\n※ 変更は「保存して閉じる」または「適用」を押すと反映されます。",
+          "* One log file is created per day, and the last 7 days are kept.\r\n* \"Debug\" also records why apps were excluded.\r\n* Changes take effect when you press \"Save and close\" or \"Apply\".");
+
+    public static string BtnResetTemplate => T("設定をひな形に戻す…", "Reset settings to template…");
+    public static string ConfirmReset =>
+        T("設定をひな形の内容に戻します。除外リストも初期状態になります。\n現在の内容は、backup フォルダーに「復元前の設定」として残ります。\nこの画面で保存していない変更は失われます。\n\nよろしいですか?",
+          "Settings will be reset to the template. The exclusion lists will also return to their initial state.\nThe current settings are kept in the backup folder as \"Before restore\".\nUnsaved changes on this screen will be lost.\n\nContinue?");
+    public static string ResetTitle => T("設定をひな形に戻す", "Reset settings to template");
+    public static string ResetDone =>
+        T("設定をひな形の内容に戻しました。\n配色の変更は、再起動後に反映されます。\nダイアログの種類は、これ以降に起動したアプリから反映されます。",
+          "Settings were reset to the template.\nColor changes take effect after a restart.\nThe dialog type applies to apps started from now on.");
+    public static string ResetFailed(string error) => T("設定を戻せませんでした。\n\n" + error, "Could not reset settings.\n\n" + error);
 
     public static string LinkSettingsDir => T("設定フォルダーを表示📂", "Open settings folder📂");
     public static string LinkLogDir => T("ログフォルダーを表示📂", "Open log folder📂");
