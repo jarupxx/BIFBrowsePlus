@@ -21,7 +21,7 @@ internal static class Str
     public static string OpenWithName => T("「プログラムから開く」", "\"Open with\"");
 
     // ---- メイン画面 ----
-    public static string Title => T("bbpcli ヘルパー", "bbpcli Helper");
+    public static string Title => T("BIFBrowsePlus Command Builder", "BIFBrowsePlus Command Builder");
     public static string DropHint => T("ここに .lnk または .exe ファイルを\nドラッグ＆ドロップ", "Drag and drop a .lnk or .exe file\nhere");
     public static string GroupDialog => T("ダイアログの種類", "Dialog type");
     public static string RbClassic => T("Classic（従来のダイアログ）", "Classic (The traditional folder dialog)");
@@ -67,8 +67,8 @@ internal static class Str
 
     public static string InvalidExtension(string raw) => T($"拡張子が不正です: {raw}", $"Invalid extension: {raw}");
     public static string EnterExtension => T("拡張子を入力してください", "Please enter at least one extension");
-    public static string BbpcliMissing(string name) =>
-        T($"{name} がヘルパーと同じフォルダーにありません", $"{name} was not found in the same folder as the helper");
+    public static string BuilderMissing(string name) =>
+        T($"{name} が BIFBrowsePlus Command Builder と同じフォルダーにありません", $"{name} was not found in the same folder as the BIFBrowsePlus Command Builder");
     public static string WScriptUnavailable => T("WScript.Shell が使えません", "WScript.Shell is not available");
     public static string ShortcutTargetUnavailable =>
         T("リンク先を取得できません(ストアアプリや特殊フォルダーは非対応)",

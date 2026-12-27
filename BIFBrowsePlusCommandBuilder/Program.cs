@@ -377,7 +377,7 @@ internal sealed class MainForm : Form
     private static string ResolveBbpcli(string name)
     {
         string p = Path.Combine(AppContext.BaseDirectory, name);
-        if (!File.Exists(p)) throw new FileNotFoundException(Str.BbpcliMissing(name));
+        if (!File.Exists(p)) throw new FileNotFoundException(Str.BuilderMissing(name));
         return p;
     }
 
@@ -452,7 +452,7 @@ internal sealed class MainForm : Form
         if (string.Equals(Path.GetFileName(currentExe), newName, StringComparison.OrdinalIgnoreCase))
             return Str.AlreadyKind(name, newKind);
 
-        // 元のランチャーと同じフォルダーを優先し、無ければヘルパーと同じフォルダーから探す
+        // 元のランチャーと同じフォルダーを優先し、無ければ BIFBrowsePlus Command Builder と同じフォルダーから探す
         string candidate = Path.Combine(Path.GetDirectoryName(currentExe) ?? "", newName);
         string newExe = File.Exists(candidate) ? candidate : ResolveBbpcli(newName);
 
