@@ -34,10 +34,10 @@ A tray utility for Windows that adds an editable path box to folder selection di
 
 詳しい仕様や使い方については、以下のドキュメントを参照してください。
 
-- [仕様書（BIFBrowsePlus / BIFBrowsePlusCommandBuilder）](BIFBrowsePlus/Documents/Specification_ja.md)
+- [仕様書（Specification）](BIFBrowsePlus/Documents/Specification_ja.md)
   ソフトウェアの構成、動作方式、DLLインジェクションやAPIフックの仕組み、セキュリティに関する仕様などを説明しています。
 
-- [説明書（BIFBrowsePlus / BIFBrowsePlusCommandBuilder）](BIFBrowsePlus/Documents/Manual_ja.md)
+- [説明書（Manual）](BIFBrowsePlus/Documents/Manual_ja.md)
   インストール、設定、各機能の使い方、コマンドライン版の実行方法などを説明しています。
 
 ## 主な機能

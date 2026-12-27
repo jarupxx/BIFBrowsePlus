@@ -32,10 +32,10 @@ A command-line version (`bbpcli`) is also available for use with shortcuts and s
 
 Detailed documentation is available in Japanese only.
 
-- [Specification (BIFBrowsePlus / BIFBrowsePlusCommandBuilder)](BIFBrowsePlus/Documents/Specification_ja.md)
+- [Specification](BIFBrowsePlus/Documents/Specification_ja.md)
   Describes the software architecture, operation, DLL injection, API hooking, and security-related specifications.
 
-- [User Guide (BIFBrowsePlus / BIFBrowsePlusCommandBuilder)](BIFBrowsePlus/Documents/Manual_ja.md)
+- [User Guide](BIFBrowsePlus/Documents/Manual_ja.md)
   Explains installation, configuration, features, and command-line usage.
 
 ## Key Features
