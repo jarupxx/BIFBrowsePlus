@@ -8,6 +8,8 @@ on:
 
 permissions:
   contents: write
+  id-token: write       # 証明の署名に使うトークン
+  attestations: write   # 証明の保存
 
 jobs:
   release:
@@ -48,6 +50,14 @@ jobs:
       - name: Zip
         shell: pwsh
         run: Compress-Archive -Path publish/* -DestinationPath BIFBrowsePlus-${{ github.ref_name }}-win-x64.zip
+
+      # 配布するファイルに、どのワークフローでビルドしたかの証明を付ける
+      - name: Attest build provenance
+        uses: actions/attest@v4
+        with:
+          subject-path: |
+            BIFBrowsePlus-${{ github.ref_name }}-win-x64.zip
+            installer/Output/BIFBrowsePlus-*-x64-setup.exe
 
       - name: Upload to GitHub Release
         uses: softprops/action-gh-release@v2
